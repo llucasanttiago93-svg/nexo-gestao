@@ -19,7 +19,11 @@ export default function Reports() {
   return (
     <div className="min-h-full bg-slate-50">
       <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
-        <ReportsHeader onResetPeriod={reports.resetFilters} />
+        <ReportsHeader
+          onResetPeriod={reports.resetFilters}
+          onExport={reports.exportReport}
+          canExport={reports.canExport}
+        />
 
         <div className="mb-6">
           <ReportFilters filters={reports.filters} onChange={reports.setFilters} />

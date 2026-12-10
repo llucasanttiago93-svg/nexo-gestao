@@ -3,6 +3,7 @@ import { Package } from "lucide-react";
 import { StockBadge } from "@/features/products/components/StockBadge";
 
 import type { Product } from "@/features/products/products.types";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface ProductMobileListProps {
   products: Product[];
@@ -13,6 +14,8 @@ export function ProductMobileList({
   products,
   onProductClick,
 }: ProductMobileListProps) {
+  const { formatCurrency } = useSettings();
+
   return (
     <div className="divide-y divide-[var(--color-border-light)] md:hidden">
       {products.map((product) => (
@@ -134,11 +137,4 @@ function EmptyProducts() {
       </p>
     </div>
   );
-}
-
-function formatCurrency(value: number) {
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
 }

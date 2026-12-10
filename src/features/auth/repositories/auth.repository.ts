@@ -19,6 +19,20 @@ export async function findAuthenticatedUser(): Promise<User | null> {
   return user;
 }
 
+/**
+ * Id do usuário da sessão guardada no navegador, sem ir ao servidor de login.
+ * Serve para filtrar consultas: quem garante o acesso é o RLS, que confere o token.
+ */
+export async function findSessionUserId(): Promise<string | null> {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    throw error;
+  }
+
+  return data.session?.user.id ?? null;
+}
+
 export async function findSession(): Promise<Session | null> {
   const {
     data: { session },

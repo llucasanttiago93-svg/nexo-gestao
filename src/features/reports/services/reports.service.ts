@@ -1,3 +1,4 @@
+import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
 import {
   findCompletedMovementsBetween,
   findPayablesCreatedBetween,
@@ -26,9 +27,9 @@ import type {
 } from "@/features/reports/reports.types";
 
 export async function getReportSummary(filters: ReportFilters): Promise<ReportSummary> {
-  const orders = await findReportOrders(filters);
+  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
   const paymentTotals = await getOrderPaymentTotals(orders.map((order) => order.id));
-  const payables = summarizePayables(await findPayablesCreatedBetween(filters));
+  const payables = summarizePayables(await findPayablesCreatedBetween(await getCurrentOrganizationId(), filters));
   const received = sumBy(orders, (order) => paymentTotals.get(order.id)?.received ?? 0);
 
   return {
@@ -41,20 +42,20 @@ export async function getReportSummary(filters: ReportFilters): Promise<ReportSu
 }
 
 export async function getRevenueReport(filters: ReportFilters): Promise<RevenueReportPoint[]> {
-  const orders = await findReportOrders(filters);
+  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
   const paymentTotals = await getOrderPaymentTotals(orders.map((order) => order.id));
 
   return groupRevenueByDay(orders, paymentTotals);
 }
 
 export async function getCashFlowReport(filters: ReportFilters): Promise<CashFlowReportPoint[]> {
-  return buildCashFlowSeries(await findCompletedMovementsBetween(filters));
+  return buildCashFlowSeries(await findCompletedMovementsBetween(await getCurrentOrganizationId(), filters));
 }
 
 /** DRE simplificada: receita, custo dos produtos vendidos e despesas pagas. */
 export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
   const summary = await getReportSummary(filters);
-  const orders = await findReportOrders(filters);
+  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
   const items = await findOrderItemsByOrders(orders.map((order) => order.id));
   const costByProduct = await getProductCostMap(uniqueIds(items.map((item) => item.product_id)));
 

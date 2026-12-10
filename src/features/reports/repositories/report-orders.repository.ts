@@ -30,10 +30,14 @@ export interface CustomerNameRow {
 }
 
 /** Pedidos não cancelados do período, com os filtros de cliente e forma de pagamento. */
-export async function findReportOrders(filters: ReportFilters): Promise<ReportOrderRow[]> {
+export async function findReportOrders(
+  organizationId: string,
+  filters: ReportFilters,
+): Promise<ReportOrderRow[]> {
   let query = supabase
     .from("orders")
     .select("id, customer_id, payment_method, total, discount, shipping, created_at, status, payment_status")
+    .eq("organization_id", organizationId)
     .gte("created_at", `${filters.startDate}T00:00:00`)
     .lte("created_at", `${filters.endDate}T23:59:59`)
     .neq("status", "cancelled")

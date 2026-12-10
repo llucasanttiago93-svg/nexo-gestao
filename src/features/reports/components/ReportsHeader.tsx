@@ -3,7 +3,13 @@ import { BarChart3, CalendarDays, Download } from "lucide-react";
 const BUTTON =
   "inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50";
 
-export function ReportsHeader({ onResetPeriod }: { onResetPeriod: () => void }) {
+interface ReportsHeaderProps {
+  onResetPeriod: () => void;
+  onExport: () => void;
+  canExport: boolean;
+}
+
+export function ReportsHeader({ onResetPeriod, onExport, canExport }: ReportsHeaderProps) {
   return (
     <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <div>
@@ -22,7 +28,7 @@ export function ReportsHeader({ onResetPeriod }: { onResetPeriod: () => void }) 
           Período atual
         </button>
 
-        <button type="button" className={BUTTON}>
+        <button type="button" onClick={onExport} disabled={!canExport} className={`${BUTTON} disabled:cursor-not-allowed disabled:opacity-50`}>
           <Download size={16} />
           Exportar
         </button>

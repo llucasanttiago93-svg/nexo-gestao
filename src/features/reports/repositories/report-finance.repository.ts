@@ -51,10 +51,14 @@ export async function findInstallmentsByReceivables(receivableIds: string[]): Pr
 }
 
 /** Contas a pagar criadas no período. */
-export async function findPayablesCreatedBetween(period: ReportPeriod): Promise<ReportPayableRow[]> {
+export async function findPayablesCreatedBetween(
+  organizationId: string,
+  period: ReportPeriod,
+): Promise<ReportPayableRow[]> {
   const { data, error } = await supabase
     .from("accounts_payable")
     .select("total_amount, status")
+    .eq("organization_id", organizationId)
     .gte("created_at", `${period.startDate}T00:00:00`)
     .lte("created_at", `${period.endDate}T23:59:59`);
 
@@ -64,10 +68,14 @@ export async function findPayablesCreatedBetween(period: ReportPeriod): Promise<
 }
 
 /** Movimentações concluídas do período, sem transferências entre contas. */
-export async function findCompletedMovementsBetween(period: ReportPeriod): Promise<ReportMovementRow[]> {
+export async function findCompletedMovementsBetween(
+  organizationId: string,
+  period: ReportPeriod,
+): Promise<ReportMovementRow[]> {
   const { data, error } = await supabase
     .from("cash_movements")
     .select("movement_date, type, amount, transfer_id")
+    .eq("organization_id", organizationId)
     .gte("movement_date", period.startDate)
     .lte("movement_date", period.endDate)
     .eq("status", "completed")

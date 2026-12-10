@@ -1,16 +1,11 @@
 import type { Order } from "@/features/orders/orders.types";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface OrderMobileListProps {
   orders: Order[];
   onView: (orderId: string) => void;
 }
 
-function formatCurrency(value: number) {
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
 
 const statusLabels: Record<
   Order["status"],
@@ -28,6 +23,8 @@ export function OrderMobileList({
   orders,
   onView,
 }: OrderMobileListProps) {
+  const { formatCurrency } = useSettings();
+
   return (
     <div className="divide-y divide-[var(--color-border-light)] md:hidden">
       {orders.map((order) => (

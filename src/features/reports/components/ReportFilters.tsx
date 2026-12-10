@@ -1,120 +1,62 @@
+import { useCustomersQuery } from "@/features/customers/hooks/customers.queries";
+import {
+  REPORT_CUSTOMER_OPTIONS_LIMIT,
+  REPORT_PAYMENT_METHOD_OPTIONS,
+} from "@/features/reports/reports.constants";
+
+import type { ReactNode } from "react";
 import type { ReportFilters as ReportFiltersType } from "@/features/reports/reports.types";
 
 interface ReportFiltersProps {
   filters: ReportFiltersType;
-  onChange: (
-    filters: ReportFiltersType,
-  ) => void;
+  onChange: (filters: ReportFiltersType) => void;
 }
 
-export function ReportFilters({
-  filters,
-  onChange,
-}: ReportFiltersProps) {
-  function updateFilter(
-    field: keyof ReportFiltersType,
-    value: string,
-  ) {
-    onChange({
-      ...filters,
-      [field]: value,
-    });
-  }
+const FIELD_CLASS =
+  "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+export function ReportFilters({ filters, onChange }: ReportFiltersProps) {
+  const customersQuery = useCustomersQuery({ pageSize: REPORT_CUSTOMER_OPTIONS_LIMIT });
+  const customers = customersQuery.data?.customers ?? [];
+  const update = (field: keyof ReportFiltersType, value: string) => onChange({ ...filters, [field]: value });
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Data inicial
-          </label>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Field label="Data inicial">
+          <input type="date" value={filters.startDate} onChange={(e) => update("startDate", e.target.value)} className={FIELD_CLASS} />
+        </Field>
 
-          <input
-            type="date"
-            value={filters.startDate}
-            onChange={(event) =>
-              updateFilter(
-                "startDate",
-                event.target.value,
-              )
-            }
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
+        <Field label="Data final">
+          <input type="date" value={filters.endDate} onChange={(e) => update("endDate", e.target.value)} className={FIELD_CLASS} />
+        </Field>
 
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Data final
-          </label>
-
-          <input
-            type="date"
-            value={filters.endDate}
-            onChange={(event) =>
-              updateFilter(
-                "endDate",
-                event.target.value,
-              )
-            }
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Cliente
-          </label>
-
-          <select
-            value={filters.customerId ?? ""}
-            onChange={(event) =>
-              updateFilter(
-                "customerId",
-                event.target.value,
-              )
-            }
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          >
-            <option value="">
-              Todos os clientes
-            </option>
+        <Field label="Cliente">
+          <select value={filters.customerId ?? ""} onChange={(e) => update("customerId", e.target.value)} className={FIELD_CLASS}>
+            <option value="">Todos os clientes</option>
+            {customers.map((customer) => (
+              <option key={customer.id} value={customer.id}>{customer.name}</option>
+            ))}
           </select>
-        </div>
+        </Field>
 
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-slate-700">
-            Forma de pagamento
-          </label>
-
-          <select
-            value={filters.paymentMethod ?? ""}
-            onChange={(event) =>
-              updateFilter(
-                "paymentMethod",
-                event.target.value,
-              )
-            }
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          >
-            <option value="">
-              Todas
-            </option>
-            <option value="pix">Pix</option>
-            <option value="credit_card">
-              Cartão de crédito
-            </option>
-            <option value="debit_card">
-              Cartão de débito
-            </option>
-            <option value="cash">Dinheiro</option>
-            <option value="bank_transfer">
-              Transferência
-            </option>
-            <option value="boleto">
-              Boleto
-            </option>
+        <Field label="Forma de pagamento">
+          <select value={filters.paymentMethod ?? ""} onChange={(e) => update("paymentMethod", e.target.value)} className={FIELD_CLASS}>
+            <option value="">Todas</option>
+            {REPORT_PAYMENT_METHOD_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
           </select>
-        </div>
+        </Field>
       </div>
     </div>
   );

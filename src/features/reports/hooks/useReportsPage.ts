@@ -11,7 +11,9 @@ import {
   useReportSummaryQuery,
   useRevenueReportQuery,
 } from "@/features/reports/hooks/reports.queries";
+import { buildReportExportRows, buildReportFileName } from "@/features/reports/reports.export";
 import { getCurrentMonthPeriod } from "@/features/reports/services/reports.period.service";
+import { downloadCsv, toCsv } from "@/utils/csv";
 
 import type { ReportFilters } from "@/features/reports/reports.types";
 
@@ -35,18 +37,34 @@ export function useReportsPage() {
   );
 
   const revenue = useRevenueReportQuery(effectiveFilters);
+  const summary = useReportSummaryQuery(effectiveFilters).data;
+  const products = useProductSalesReportQuery(effectiveFilters);
+  const customers = useCustomerSalesReportQuery(effectiveFilters);
+
+  const exportReport = () => {
+    const rows = buildReportExportRows({
+      filters: effectiveFilters,
+      summary,
+      products: products.data ?? [],
+      customers: customers.data ?? [],
+    });
+
+    downloadCsv(buildReportFileName(effectiveFilters), toCsv(rows));
+  };
   const totalOrders = revenue.data?.reduce((total, item) => total + (item.orders ?? 0), 0) ?? 0;
 
   return {
     filters: effectiveFilters,
     setFilters,
     resetFilters: () => setFilters(getInitialFilters()),
-    summary: useReportSummaryQuery(effectiveFilters).data,
+    summary,
     totalOrders,
     revenue,
     cashFlow: useCashFlowReportQuery(effectiveFilters),
-    products: useProductSalesReportQuery(effectiveFilters),
-    customers: useCustomerSalesReportQuery(effectiveFilters),
+    products,
+    customers,
+    exportReport,
+    canExport: Boolean(products.data && customers.data),
     categories: useCategorySalesReportQuery(effectiveFilters),
     paymentMethods: usePaymentMethodReportQuery(effectiveFilters),
     dre: useDreReportQuery(effectiveFilters),

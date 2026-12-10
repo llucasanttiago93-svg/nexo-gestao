@@ -1,3 +1,4 @@
+import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
 import {
   findCustomerNames,
   findOrderItemsByOrders,
@@ -22,7 +23,7 @@ import type {
 } from "@/features/reports/reports.types";
 
 export async function getProductSalesReport(filters: ReportFilters): Promise<ProductSalesReport[]> {
-  const orders = await findReportOrders(filters);
+  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
   if (orders.length === 0) return [];
 
   const items = await findOrderItemsByOrders(orders.map((order) => order.id));
@@ -34,7 +35,7 @@ export async function getProductSalesReport(filters: ReportFilters): Promise<Pro
 }
 
 export async function getCustomerSalesReport(filters: ReportFilters): Promise<CustomerSalesReport[]> {
-  const orders = await findReportOrders(filters);
+  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
   const customers = await findCustomerNames(uniqueIds(orders.map((order) => order.customer_id)));
   const customerNames = new Map(customers.map((customer) => [customer.id, customer.name]));
 
@@ -42,7 +43,7 @@ export async function getCustomerSalesReport(filters: ReportFilters): Promise<Cu
 }
 
 export async function getCategorySalesReport(filters: ReportFilters): Promise<CategorySalesReport[]> {
-  const orders = await findReportOrders(filters);
+  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
   if (orders.length === 0) return [];
 
   const items = await findOrderItemsByOrders(orders.map((order) => order.id));
@@ -56,5 +57,5 @@ export async function getCategorySalesReport(filters: ReportFilters): Promise<Ca
 }
 
 export async function getPaymentMethodReport(filters: ReportFilters): Promise<PaymentMethodReport[]> {
-  return groupPaymentMethods(await findReportOrders(filters));
+  return groupPaymentMethods(await findReportOrders(await getCurrentOrganizationId(), filters));
 }

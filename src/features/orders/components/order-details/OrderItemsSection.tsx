@@ -1,8 +1,8 @@
 import { Package } from "lucide-react";
 
-import { formatBRL } from "@/features/orders/components/order-details/order-details.format";
 
 import type { OrderItem } from "@/features/orders/orders.types";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 const HEADER_CLASS =
   "px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]";
@@ -20,6 +20,7 @@ function ItemName({ item }: { item: OrderItem }) {
 }
 
 function ItemsTable({ items }: { items: OrderItem[] }) {
+  const { formatCurrency } = useSettings();
   return (
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[650px]">
@@ -42,10 +43,10 @@ function ItemsTable({ items }: { items: OrderItem[] }) {
                 {item.quantity}
               </td>
               <td className="px-5 py-4 text-right text-sm text-[var(--color-text-secondary)]">
-                {formatBRL(item.unitPrice)}
+                {formatCurrency(item.unitPrice)}
               </td>
               <td className="px-5 py-4 text-right text-sm font-semibold text-[var(--color-text-primary)]">
-                {formatBRL(item.totalPrice)}
+                {formatCurrency(item.totalPrice)}
               </td>
             </tr>
           ))}
@@ -56,6 +57,7 @@ function ItemsTable({ items }: { items: OrderItem[] }) {
 }
 
 function ItemsMobileList({ items }: { items: OrderItem[] }) {
+  const { formatCurrency } = useSettings();
   return (
     <div className="divide-y divide-[var(--color-border-light)] md:hidden">
       {items.map((item) => (
@@ -66,15 +68,15 @@ function ItemsMobileList({ items }: { items: OrderItem[] }) {
             </div>
 
             <p className="shrink-0 text-sm font-semibold text-[var(--color-text-primary)]">
-              {formatBRL(item.totalPrice)}
+              {formatCurrency(item.totalPrice)}
             </p>
           </div>
 
           <div className="mt-3 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
             <span>
-              {item.quantity} x {formatBRL(item.unitPrice)}
+              {item.quantity} x {formatCurrency(item.unitPrice)}
             </span>
-            <span>Total: {formatBRL(item.totalPrice)}</span>
+            <span>Total: {formatCurrency(item.totalPrice)}</span>
           </div>
         </div>
       ))}

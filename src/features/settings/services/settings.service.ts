@@ -1,33 +1,28 @@
-import { supabase } from "@/lib/supabase";
-
-import { getCurrentUserId } from "@/features/organization/organization.auth";
+import { getCurrentUserId } from "@/features/auth/services/current-user.service";
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
+import {
+  findCompanyPreferencesByOrganization,
+  findCompanyProfileByOrganization,
+  upsertCompanyPreferences,
+  upsertCompanyProfile,
+} from "@/features/settings/repositories/settings.repository";
 
 import type {
   CompanyPreferences,
-  CompanyPreferencesFormData,
   CompanyProfile,
-} from "../settings.types";
-
+} from "@/features/settings/settings.types";
 import type {
   CompanyPreferencesSchema,
   CompanyProfileSchema,
-} from "../settings.schema";
+} from "@/features/settings/settings.schema";
+
+/** Remove espaços e transforma texto vazio em `null`. */
+function optionalText(value: string | undefined): string | null {
+  return value?.trim() || null;
+}
 
 export async function getCompanyProfile(): Promise<CompanyProfile | null> {
-  const userId = await getCurrentUserId();
-
-  const { data, error } = await supabase
-    .from("company_profiles")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
+  return findCompanyProfileByOrganization(await getCurrentOrganizationId());
 }
 
 export async function saveCompanyProfile(
@@ -36,52 +31,27 @@ export async function saveCompanyProfile(
   const userId = await getCurrentUserId();
   const organizationId = await getCurrentOrganizationId();
 
-  const payload = {
+  // user_id registra quem salvou por último; a linha é da empresa.
+  return upsertCompanyProfile({
     user_id: userId,
     organization_id: organizationId,
     name: formData.name.trim(),
-    document: formData.document?.trim() || null,
-    email: formData.email?.trim() || null,
-    phone: formData.phone?.trim() || null,
-    logo_url: formData.logo_url?.trim() || null,
-    zip_code: formData.zip_code?.trim() || null,
-    address: formData.address?.trim() || null,
-    number: formData.number?.trim() || null,
-    complement: formData.complement?.trim() || null,
-    neighborhood: formData.neighborhood?.trim() || null,
-    city: formData.city?.trim() || null,
+    document: optionalText(formData.document),
+    email: optionalText(formData.email),
+    phone: optionalText(formData.phone),
+    logo_url: optionalText(formData.logo_url),
+    zip_code: optionalText(formData.zip_code),
+    address: optionalText(formData.address),
+    number: optionalText(formData.number),
+    complement: optionalText(formData.complement),
+    neighborhood: optionalText(formData.neighborhood),
+    city: optionalText(formData.city),
     state: formData.state?.trim().toUpperCase() || null,
-  };
-
-  const { data, error } = await supabase
-    .from("company_profiles")
-    .upsert(payload, {
-      onConflict: "user_id",
-    })
-    .select("*")
-    .single();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
+  });
 }
 
 export async function getCompanyPreferences(): Promise<CompanyPreferences | null> {
-  const userId = await getCurrentUserId();
-
-  const { data, error } = await supabase
-    .from("company_preferences")
-    .select("*")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
+  return findCompanyPreferencesByOrganization(await getCurrentOrganizationId());
 }
 
 export async function saveCompanyPreferences(
@@ -90,29 +60,12 @@ export async function saveCompanyPreferences(
   const userId = await getCurrentUserId();
   const organizationId = await getCurrentOrganizationId();
 
-  const payload: CompanyPreferencesFormData & {
-    user_id: string;
-    organization_id: string;
-  } = {
+  return upsertCompanyPreferences({
     user_id: userId,
     organization_id: organizationId,
     currency: formData.currency,
     date_format: formData.date_format,
     timezone: formData.timezone,
     default_page: formData.default_page,
-  };
-
-  const { data, error } = await supabase
-    .from("company_preferences")
-    .upsert(payload, {
-      onConflict: "user_id",
-    })
-    .select("*")
-    .single();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
+  });
 }

@@ -25,7 +25,7 @@ export async function getCurrentOrganization(): Promise<Organization> {
 }
 
 export async function getCurrentOrganizationMember(): Promise<OrganizationMember> {
-  const member = await findFirstOrganizationMember();
+  const member = await findFirstOrganizationMember(await getCurrentUserId());
 
   if (!member) {
     throw new Error(

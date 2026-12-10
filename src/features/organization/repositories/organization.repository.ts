@@ -20,11 +20,13 @@ export async function findFirstOrganization(): Promise<Organization | null> {
   return data as Organization | null;
 }
 
-/** O RLS limita a consulta aos vínculos do usuário logado. */
-export async function findFirstOrganizationMember(): Promise<OrganizationMember | null> {
+/** Vínculo do próprio usuário (o RLS também mostra outros membros a quem pode ver a equipe). */
+export async function findFirstOrganizationMember(userId: string): Promise<OrganizationMember | null> {
   const { data, error } = await supabase
     .from("organization_members")
     .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle();
 

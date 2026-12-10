@@ -375,6 +375,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '023 PDV (frente de caixa)', '023_pos_sale.sql',
            EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'create_pos_sale' AND pronamespace = 'public'::regnamespace)
+    UNION ALL
+    SELECT '024 Fornecedores', '024_suppliers.sql',
+           to_regclass('public.suppliers') IS NOT NULL
   ) m
 )
 

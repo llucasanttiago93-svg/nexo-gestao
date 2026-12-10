@@ -8,6 +8,7 @@ export type ModuleSlug =
   | "reports"
   | "users"
   | "pos"
+  | "purchases"
   | "invoices"
   | "marketplaces"
   | "shipping"

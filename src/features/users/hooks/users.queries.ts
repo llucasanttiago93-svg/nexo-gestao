@@ -17,7 +17,7 @@ export function useOrganizationUsers(organizationId: string | null) {
 
     queryFn: () => {
       if (!organizationId) {
-        throw new Error("Organização não identificada.");
+        throw new Error("Não foi possível identificar sua empresa. Entre de novo no sistema.");
       }
 
       return getOrganizationUsers(organizationId);

@@ -44,8 +44,10 @@ export function DreReportSection({ dre, isLoading }: DreReportSectionProps) {
               <BarChart3 size={19} className="text-slate-600" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">DRE simplificada</h2>
-              <p className="mt-1 text-sm text-slate-500">Visão resumida da formação do resultado.</p>
+              <h2 className="text-base font-semibold text-slate-900">Lucro do período (DRE)</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Quanto entrou com vendas, quanto saiu com custos e despesas, e o que sobrou de lucro.
+              </p>
             </div>
           </div>
         </div>

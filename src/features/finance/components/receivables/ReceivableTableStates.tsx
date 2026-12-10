@@ -46,7 +46,7 @@ export function ReceivableTableEmpty() {
       <h3 className="mt-3 text-sm font-semibold text-gray-900">Nenhuma conta a receber</h3>
 
       <p className="mx-auto mt-1 max-w-sm text-sm text-gray-500">
-        Não existem contas a receber para os filtros selecionados.
+        Nada a receber com esses filtros. As vendas a prazo aparecem aqui automaticamente.
       </p>
     </div>
   );

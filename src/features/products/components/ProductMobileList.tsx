@@ -137,6 +137,9 @@ function EmptyProducts() {
       <p className="text-sm text-[var(--color-text-secondary)]">
         Nenhum produto encontrado.
       </p>
+      <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+        Confira a busca e os filtros, ou cadastre um produto em "Novo produto".
+      </p>
     </div>
   );
 }

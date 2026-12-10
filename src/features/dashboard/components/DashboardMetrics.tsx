@@ -53,7 +53,7 @@ export function DashboardMetrics({ metrics }: { metrics: Metrics }) {
       icon: <Users size={20} />,
     },
     {
-      title: "Ticket médio",
+      title: "Valor médio por venda",
       value: formatCurrency(metrics.averageTicket),
       current: metrics.averageTicket,
       previous: metrics.previousAverageTicket,

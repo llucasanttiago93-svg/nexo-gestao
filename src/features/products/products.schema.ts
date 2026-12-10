@@ -7,7 +7,7 @@ export const productSchema = z.object({
 
   sku: z
     .string()
-    .min(2, "Informe um SKU válido."),
+    .min(2, "Informe o código do produto (pelo menos 2 caracteres)."),
 
   categoryId: z
     .string()

@@ -15,7 +15,7 @@ export function ActivityList({ result, isFetching, onPageChange }: ActivityListP
     return (
       <EmptyState
         title="Histórico ainda não ativado"
-        description="O registro de alterações começa a funcionar depois que a migração 022 for aplicada no banco."
+        description="O histórico ainda não está ligado nesta conta. Fale com o suporte."
       />
     );
   }

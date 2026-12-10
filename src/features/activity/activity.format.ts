@@ -31,7 +31,7 @@ const FIELD_LABELS: Record<string, string> = {
   stock: "estoque",
   stock_quantity: "estoque",
   min_stock: "estoque mínimo",
-  sku: "SKU",
+  sku: "Código (SKU)",
   status: "status",
   payment_status: "pagamento",
   payment_method: "forma de pagamento",

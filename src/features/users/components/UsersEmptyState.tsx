@@ -4,7 +4,7 @@ export function UsersEmptyState() {
   return (
     <EmptyState
       title="Nenhum usuário encontrado"
-      description="Ainda não existem outros usuários vinculados a esta organização."
+      description="Só você usa o sistema por enquanto. Convide sua equipe no botão Convidar usuário."
     />
   );
 }

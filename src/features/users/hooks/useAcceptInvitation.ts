@@ -42,7 +42,7 @@ export function useAcceptInvitation() {
         if (cancelled) return;
 
         setStatus("success");
-        setMessage("Convite aceito! Seu acesso à organização foi liberado.");
+        setMessage("Convite aceito! Seu acesso à empresa foi liberado.");
 
         window.setTimeout(() => {
           if (!cancelled) navigate("/dashboard", { replace: true });

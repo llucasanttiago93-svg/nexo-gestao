@@ -21,6 +21,13 @@ Toda regra de negócio nova (cálculo, validação, status) ganha teste.
 1. **Arquitetura por features**: cada funcionalidade de negócio vive em `src/features/<feature>/`.
 2. **Camadas**: cada arquivo tem um papel só, e só conversa com a camada vizinha.
 3. **Responsabilidade única (SRP)**: arquivos e funções pequenos, cada um fazendo uma coisa.
+4. **Simples de usar**: quem usa o sistema é dono de pequeno negócio, não especialista.
+   Toda tela nova ou alterada deve ser intuitiva:
+   - título + uma frase curta dizendo para que a tela serve;
+   - linguagem do dia a dia; termo técnico só com explicação curta (ex.: "SKU (código do produto)");
+   - lista vazia diz o que fazer a seguir ("Cadastre o primeiro produto...");
+   - mensagem de erro diz o que aconteceu e o que fazer, sem código técnico;
+   - botões com verbo claro ("Registrar compra", "Ajustar estoque").
 
 ## Estrutura de pastas
 

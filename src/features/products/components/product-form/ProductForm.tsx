@@ -57,7 +57,11 @@ export function ProductForm({
             />
           </ProductField>
 
-          <ProductField label="SKU" error={errors.sku?.message}>
+          <ProductField
+            label="Código (SKU)"
+            hint="Código único do produto. Pode ser o código de barras da etiqueta."
+            error={errors.sku?.message}
+          >
             <input
               {...register("sku")}
               type="text"
@@ -71,8 +75,15 @@ export function ProductForm({
             error={errors.categoryId?.message}
           />
 
-          <NumberField name="price" label="Preço" currency register={register} errors={errors} />
-          <NumberField name="costPrice" label="Preço de custo" currency register={register} errors={errors} />
+          <NumberField name="price" label="Preço de venda" currency register={register} errors={errors} hint="Quanto o cliente paga." />
+          <NumberField
+            name="costPrice"
+            label="Preço de custo"
+            currency
+            register={register}
+            errors={errors}
+            hint="Quanto você paga ao fornecedor. Usado para calcular o lucro."
+          />
           <NumberField
             name="stock"
             label={lockStock ? stockLabel : "Estoque"}
@@ -80,9 +91,19 @@ export function ProductForm({
             errors={errors}
             disabled={lockStock}
           />
-          <NumberField name="minStock" label="Estoque mínimo" register={register} errors={errors} />
+          <NumberField
+            name="minStock"
+            label="Estoque mínimo"
+            register={register}
+            errors={errors}
+            hint="O painel avisa quando o estoque chegar nesse número."
+          />
 
-          <ProductField label="Status" error={errors.status?.message}>
+          <ProductField
+            label="Situação"
+            hint="Produto inativo não aparece para venda."
+            error={errors.status?.message}
+          >
             <select
               {...register("status")}
               className={productInputClass(Boolean(errors.status))}

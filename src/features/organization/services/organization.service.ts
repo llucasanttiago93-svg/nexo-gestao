@@ -17,7 +17,7 @@ export async function getCurrentOrganization(): Promise<Organization> {
 
   if (!organization) {
     throw new Error(
-      "Nenhuma organização foi encontrada para o usuário autenticado.",
+      "Sua conta ainda não está ligada a nenhuma empresa. Peça um convite a quem administra o sistema.",
     );
   }
 
@@ -29,7 +29,7 @@ export async function getCurrentOrganizationMember(): Promise<OrganizationMember
 
   if (!member) {
     throw new Error(
-      "O usuário autenticado não possui vínculo com uma organização.",
+      "Sua conta ainda não está ligada a nenhuma empresa. Peça um convite a quem administra o sistema.",
     );
   }
 
@@ -60,7 +60,7 @@ export async function getCurrentOrganizationId(): Promise<string> {
   const organizationId = await findCachedOrganizationId(await getCurrentUserId());
 
   if (!organizationId) {
-    throw new Error("O usuário autenticado não possui vínculo com uma organização.");
+    throw new Error("Sua conta ainda não está ligada a nenhuma empresa. Peça um convite a quem administra o sistema.");
   }
 
   return organizationId;

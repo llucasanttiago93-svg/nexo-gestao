@@ -9,7 +9,7 @@ export function UsersAccessCard() {
   return (
     <Card
       title="Usuários e permissões"
-      description="Gerencie quem tem acesso à sua organização e quais ações cada pessoa pode realizar."
+      description="Gerencie quem tem acesso à sua empresa e quais ações cada pessoa pode realizar."
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">

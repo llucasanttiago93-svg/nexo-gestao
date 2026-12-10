@@ -14,6 +14,7 @@ interface NumberFieldProps {
   errors: FieldErrors<ProductFormData>;
   /** Valores monetários mostram "R$" e aceitam centavos. */
   currency?: boolean;
+  hint?: string;
   /** Campo só de leitura (ex.: estoque calculado pelas variações). */
   disabled?: boolean;
 }
@@ -26,6 +27,7 @@ export function NumberField({
   errors,
   currency = false,
   disabled = false,
+  hint,
 }: NumberFieldProps) {
   const error = errors[name]?.message;
 
@@ -48,7 +50,7 @@ export function NumberField({
   );
 
   return (
-    <ProductField label={label} error={error}>
+    <ProductField label={label} error={error} hint={hint}>
       {currency ? (
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-secondary)]">

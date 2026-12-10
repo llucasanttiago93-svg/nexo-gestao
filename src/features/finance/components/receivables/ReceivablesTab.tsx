@@ -18,7 +18,7 @@ export function ReceivablesTab({ tab, accounts }: ReceivablesTabProps) {
     <div className="space-y-6">
       <FinanceSectionTitle
         title="Contas a receber"
-        description="Acompanhe valores em aberto, vencimentos e recebimentos."
+        description="O que seus clientes ainda vão te pagar, com as datas de vencimento."
         aside={<div className="text-sm text-gray-500">{countLabel(tab.receivables.length)}</div>}
       />
 

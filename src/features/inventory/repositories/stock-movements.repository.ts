@@ -16,7 +16,7 @@ interface StockMovementRow {
   created_at: string;
 }
 
-const NOT_ACTIVATED = "O histórico de estoque ainda não foi ativado no banco (migração 027).";
+const NOT_ACTIVATED = "O histórico de estoque ainda não está ligado nesta conta. Fale com o suporte.";
 const MISSING_CODES = new Set(["42P01", "PGRST205", "PGRST202"]);
 
 function mapMovement(row: StockMovementRow): StockMovement {

@@ -14,8 +14,10 @@ function RecentOrdersEmpty() {
   return (
     <div className="flex min-h-48 items-center justify-center px-5 text-center">
       <div>
-        <p className="text-sm font-medium text-[var(--color-text-primary)]">Nenhum pedido encontrado</p>
-        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">Os pedidos realizados aparecerão aqui.</p>
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">Nenhum pedido ainda</p>
+        <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+          Faça uma venda no PDV ou crie um pedido em Pedidos. As últimas vendas aparecem aqui.
+        </p>
       </div>
     </div>
   );

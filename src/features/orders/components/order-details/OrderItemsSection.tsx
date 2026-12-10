@@ -13,7 +13,7 @@ function ItemName({ item }: { item: OrderItem }) {
       <p className="text-sm font-medium text-[var(--color-text-primary)]">{item.productName}</p>
 
       {item.sku && (
-        <p className="mt-1 text-xs text-[var(--color-text-muted)]">SKU: {item.sku}</p>
+        <p className="mt-1 text-xs text-[var(--color-text-muted)]">Código: {item.sku}</p>
       )}
     </>
   );

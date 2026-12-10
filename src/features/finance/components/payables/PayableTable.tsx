@@ -35,8 +35,10 @@ function EmptyState() {
         <CalendarDays size={22} className="text-slate-400" />
       </div>
 
-      <h3 className="text-sm font-semibold text-slate-900">Nenhuma conta a pagar encontrada</h3>
-      <p className="mt-1 max-w-sm text-sm text-slate-500">As contas a pagar cadastradas aparecerão aqui.</p>
+      <h3 className="text-sm font-semibold text-slate-900">Nenhuma conta a pagar</h3>
+      <p className="mt-1 max-w-sm text-sm text-slate-500">
+        Cadastre contas como aluguel, luz e fornecedores em "+ Nova conta". As compras registradas também aparecem aqui.
+      </p>
     </div>
   );
 }

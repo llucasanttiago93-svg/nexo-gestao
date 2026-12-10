@@ -14,7 +14,7 @@ export async function getCurrentUserId(): Promise<string> {
   const user = await findAuthenticatedUser();
 
   if (!user) {
-    throw new Error("Usuário não autenticado.");
+    throw new Error("Sua sessão expirou. Entre de novo no sistema.");
   }
 
   return user.id;

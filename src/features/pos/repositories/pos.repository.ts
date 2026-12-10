@@ -19,7 +19,7 @@ export async function callCreatePosSale(input: PosSaleInput): Promise<PosSaleRes
   });
 
   if (error?.code === "PGRST202") {
-    throw new Error("O PDV ainda não foi ativado no banco (migração 023).");
+    throw new Error("O PDV ainda não está ligado nesta conta. Fale com o suporte.");
   }
 
   throwIfError(error, "Não foi possível finalizar a venda");

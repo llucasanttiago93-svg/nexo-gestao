@@ -16,7 +16,7 @@ import type {
 } from "@/features/purchases/purchases.types";
 import type { PageWindow } from "@/utils/pagination";
 
-const NOT_ACTIVATED = "As compras ainda não foram ativadas no banco (migração 025).";
+const NOT_ACTIVATED = "As compras ainda não estão ligadas nesta conta. Fale com o suporte.";
 const MISSING_CODES = new Set(["42P01", "PGRST205", "PGRST202"]);
 
 function assertActivated(code: string | undefined) {

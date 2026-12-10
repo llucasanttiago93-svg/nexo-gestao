@@ -24,7 +24,7 @@ export function ProductTable({
         <thead>
           <tr className="border-b border-[var(--color-border)] bg-slate-50">
             <TableHeader>Produto</TableHeader>
-            <TableHeader>SKU</TableHeader>
+            <TableHeader>Código</TableHeader>
             <TableHeader>Categoria</TableHeader>
             <TableHeader>Preço</TableHeader>
             <TableHeader>Estoque</TableHeader>
@@ -127,6 +127,9 @@ function EmptyProducts() {
     <div className="px-4 py-12 text-center">
       <p className="text-sm text-[var(--color-text-secondary)]">
         Nenhum produto encontrado.
+      </p>
+      <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+        Confira a busca e os filtros, ou cadastre um produto em "Novo produto".
       </p>
     </div>
   );

@@ -24,7 +24,7 @@ export function PayablesTab({ tab, accounts, categories }: PayablesTabProps) {
     <div className="space-y-6">
       <FinanceSectionTitle
         title="Contas a pagar"
-        description="Gerencie despesas, vencimentos e pagamentos."
+        description="O que sua empresa precisa pagar: despesas, fornecedores e parcelas."
         aside={
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
             <div className="text-sm text-gray-500">{countLabel(tab.payables.length)}</div>

@@ -20,7 +20,7 @@ export function CartItemsMobileList({ cart }: { cart: OrderCart }) {
               <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                 {item.productName}
               </p>
-              <p className="mt-1 text-xs text-[var(--color-text-muted)]">SKU: {item.sku}</p>
+              <p className="mt-1 text-xs text-[var(--color-text-muted)]">Código: {item.sku}</p>
             </div>
 
             <button

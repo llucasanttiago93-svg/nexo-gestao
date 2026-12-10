@@ -26,7 +26,9 @@ Toda regra de negócio nova (cálculo, validação, status) ganha teste.
    - título + uma frase curta dizendo para que a tela serve;
    - linguagem do dia a dia; termo técnico só com explicação curta (ex.: "SKU (código do produto)");
    - lista vazia diz o que fazer a seguir ("Cadastre o primeiro produto...");
-   - mensagem de erro diz o que aconteceu e o que fazer, sem código técnico;
+   - erro nunca mostra detalhe técnico (migração, código, tabela, "autenticado"): diz em palavras
+     simples que algo deu errado, que o responsável pelo sistema foi avisado, e oferece opções
+     ligadas ao que a pessoa fazia (tentar de novo, voltar, salvar depois...);
    - botões com verbo claro ("Registrar compra", "Ajustar estoque").
 
 ## Estrutura de pastas

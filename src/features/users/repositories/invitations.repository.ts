@@ -10,6 +10,20 @@ interface InviteFunctionResponse {
 
 const FALLBACK_INVITE_ERROR = "Não foi possível enviar o convite.";
 
+/** Lê a mensagem de erro que a Edge Function devolveu no corpo da resposta. */
+async function readFunctionErrorMessage(error: { context?: unknown }): Promise<string | null> {
+  if (!(error.context instanceof Response)) {
+    return null;
+  }
+
+  try {
+    const body = (await error.context.json()) as InviteFunctionResponse;
+    return body.error ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** Chama a Edge Function que cria o convite e envia o e-mail. */
 export async function sendInvitation(
   input: InviteOrganizationUserInput,
@@ -21,7 +35,8 @@ export async function sendInvitation(
     );
 
   if (error) {
-    throw new Error(error.message || FALLBACK_INVITE_ERROR);
+    const message = await readFunctionErrorMessage(error);
+    throw new Error(message ?? FALLBACK_INVITE_ERROR);
   }
 
   if (!data?.success) {

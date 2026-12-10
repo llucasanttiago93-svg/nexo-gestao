@@ -50,3 +50,13 @@ export interface SubscriptionAccess {
   isActive: boolean;
   subscription: Subscription | null;
 }
+
+/** Recursos com limite por plano (migração 021). */
+export type PlanResource = "products" | "orders" | "users";
+
+/** Quanto a empresa usa de um recurso e o limite do plano (`null` = sem limite). */
+export interface ResourceUsage {
+  resource: PlanResource;
+  used: number;
+  limit: number | null;
+}

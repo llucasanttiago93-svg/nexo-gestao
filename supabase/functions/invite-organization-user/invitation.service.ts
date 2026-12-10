@@ -146,6 +146,11 @@ export async function createOrganizationInvitation({
     if (createError || !invitation) {
         console.error("Erro ao registrar convite:", createError);
 
+        // Limite de usuários do plano (migração 021): a mensagem já vem pronta.
+        if (createError?.code === "NXLIM") {
+            return { success: false, error: createError.message };
+        }
+
         return {
             success: false,
             error: "Não foi possível registrar o convite.",
@@ -154,8 +159,10 @@ export async function createOrganizationInvitation({
 
     // Enviar o convite por e-mail.
 
+    // Endereço do sistema em produção (variável SITE_URL da Edge Function).
+    const siteUrl = (Deno.env.get("SITE_URL") ?? "http://localhost:5173").replace(/\/$/, "");
     const redirectTo =
-  `http://localhost:5173/accept-invitation?invitation=${invitation.id}`;
+        `${siteUrl}/accept-invitation?invitation=${invitation.id}`;
 
 
     const { error: inviteError } =

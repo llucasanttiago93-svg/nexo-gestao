@@ -5,9 +5,11 @@ import {
   Routes,
 } from "react-router-dom";
 
+import { ModuleGate } from "@/app/ModuleGate";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { protectedRoutes, publicRoutes } from "@/app/routes";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CreateOrganization } from "@/pages/onboarding/CreateOrganization";
 
 const redirectToDashboard = <Navigate to="/dashboard" replace />;
 
@@ -21,13 +23,26 @@ export function AppRouter() {
 
         <Route path="/" element={redirectToDashboard} />
 
-        {protectedRoutes.map(({ path, title, element }) => (
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute onboarding>
+              <CreateOrganization />
+            </ProtectedRoute>
+          }
+        />
+
+        {protectedRoutes.map(({ path, title, element, module, allowWhenInactive }) => (
           <Route
             key={path}
             path={path}
             element={
               <ProtectedRoute>
-                <AppLayout currentPage={title}>{element}</AppLayout>
+                <AppLayout currentPage={title}>
+                  <ModuleGate module={module} allowWhenInactive={allowWhenInactive}>
+                    {element}
+                  </ModuleGate>
+                </AppLayout>
               </ProtectedRoute>
             }
           />

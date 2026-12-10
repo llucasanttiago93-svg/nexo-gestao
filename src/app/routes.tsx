@@ -15,7 +15,10 @@ import { ProductEdit } from "@/pages/products/ProductEdit";
 import { Products } from "@/pages/products/Products";
 import Reports from "@/pages/reports/Reports";
 import Settings from "@/pages/settings/Settings";
+import { Subscription } from "@/pages/subscription/Subscription";
 import { Users } from "@/pages/users/Users";
+
+import type { ModuleSlug } from "@/features/subscription/subscription.types";
 
 export interface AppRoute {
   path: string;
@@ -25,6 +28,10 @@ export interface AppRoute {
 export interface ProtectedAppRoute extends AppRoute {
   /** Título exibido no cabeçalho e no breadcrumb. */
   title: string;
+  /** Módulo do plano necessário para abrir a tela. */
+  module?: ModuleSlug;
+  /** Continua acessível com a assinatura vencida. */
+  allowWhenInactive?: boolean;
 }
 
 /** Rotas abertas, sem layout e sem exigir login. */
@@ -35,22 +42,23 @@ export const publicRoutes: AppRoute[] = [
 
 /** Rotas que exigem login e usam o layout da aplicação. */
 export const protectedRoutes: ProtectedAppRoute[] = [
-  { path: "/dashboard", title: "Visão geral", element: <Dashboard /> },
+  { path: "/dashboard", title: "Visão geral", module: "dashboard", element: <Dashboard /> },
 
-  { path: "/products", title: "Produtos", element: <Products /> },
-  { path: "/products/new", title: "Novo produto", element: <ProductCreate /> },
-  { path: "/products/:id/edit", title: "Editar produto", element: <ProductEdit /> },
+  { path: "/products", title: "Produtos", module: "products", element: <Products /> },
+  { path: "/products/new", title: "Novo produto", module: "products", element: <ProductCreate /> },
+  { path: "/products/:id/edit", title: "Editar produto", module: "products", element: <ProductEdit /> },
 
-  { path: "/orders", title: "Pedidos", element: <Orders /> },
-  { path: "/orders/new", title: "Novo pedido", element: <OrderCreate /> },
-  { path: "/orders/:id", title: "Detalhes do pedido", element: <OrderDetails /> },
+  { path: "/orders", title: "Pedidos", module: "orders", element: <Orders /> },
+  { path: "/orders/new", title: "Novo pedido", module: "orders", element: <OrderCreate /> },
+  { path: "/orders/:id", title: "Detalhes do pedido", module: "orders", element: <OrderDetails /> },
 
-  { path: "/customers", title: "Clientes", element: <Customers /> },
-  { path: "/customers/new", title: "Novo cliente", element: <CustomerCreate /> },
-  { path: "/customers/:id/edit", title: "Editar cliente", element: <CustomerEdit /> },
+  { path: "/customers", title: "Clientes", module: "customers", element: <Customers /> },
+  { path: "/customers/new", title: "Novo cliente", module: "customers", element: <CustomerCreate /> },
+  { path: "/customers/:id/edit", title: "Editar cliente", module: "customers", element: <CustomerEdit /> },
 
-  { path: "/finance", title: "Financeiro", element: <Finance /> },
-  { path: "/reports", title: "Relatórios", element: <Reports /> },
-  { path: "/users", title: "Usuários", element: <Users /> },
-  { path: "/settings", title: "Configurações", element: <Settings /> },
+  { path: "/finance", title: "Financeiro", module: "finance", element: <Finance /> },
+  { path: "/reports", title: "Relatórios", module: "reports", element: <Reports /> },
+  { path: "/users", title: "Usuários", module: "users", element: <Users /> },
+  { path: "/settings", title: "Configurações", allowWhenInactive: true, element: <Settings /> },
+  { path: "/subscription", title: "Assinatura", allowWhenInactive: true, element: <Subscription /> },
 ];

@@ -52,3 +52,20 @@ export async function findOrganizationIdByMember(
 
   return data?.organization_id ?? null;
 }
+
+/** Cria a empresa de quem se cadastrou sem convite (função do banco, migração 020). */
+export async function createOrganizationForCurrentUser(
+  name: string,
+  document: string | null,
+): Promise<string> {
+  const { data, error } = await supabase.rpc("create_my_organization", {
+    p_name: name,
+    p_document: document,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data as string;
+}

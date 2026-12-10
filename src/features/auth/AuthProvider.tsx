@@ -1,5 +1,7 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useEffect,
+  useRef,
   useState,
   type PropsWithChildren,
 } from "react";
@@ -20,6 +22,8 @@ import {
 export function AuthProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const lastUserId = useRef<string | null>(null);
 
   useEffect(() => {
     findSession()
@@ -28,9 +32,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
       .finally(() => setLoading(false));
 
     return subscribeToAuthChanges((_event, nextSession) => {
+      const nextUserId = nextSession?.user.id ?? null;
+
+      // Outro usuário (ou ninguém): o cache não pode mostrar dados da empresa anterior.
+      if (lastUserId.current !== null && lastUserId.current !== nextUserId) {
+        queryClient.clear();
+      }
+
+      lastUserId.current = nextUserId;
       setSession(nextSession);
     });
-  }, []);
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider

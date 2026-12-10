@@ -4,6 +4,7 @@ import {
   getCurrentOrganization,
   getCurrentOrganizationId,
   getCurrentOrganizationMember,
+  hasOrganization,
 } from "@/features/organization/services/organization.service";
 
 export const organizationQueryKeys = {
@@ -17,6 +18,9 @@ export const organizationQueryKeys = {
 
   currentMember: () =>
     [...organizationQueryKeys.all, "current-member"] as const,
+
+  membership: () =>
+    [...organizationQueryKeys.all, "membership"] as const,
 };
 
 export function useCurrentOrganizationQuery() {
@@ -37,5 +41,14 @@ export function useCurrentOrganizationMemberQuery() {
   return useQuery({
     queryKey: organizationQueryKeys.currentMember(),
     queryFn: getCurrentOrganizationMember,
+  });
+}
+/** Se o usuário já tem empresa (usado para mandar ao cadastro da empresa). */
+export function useHasOrganizationQuery(enabled: boolean) {
+  return useQuery({
+    queryKey: organizationQueryKeys.membership(),
+    queryFn: hasOrganization,
+    enabled,
+    staleTime: Infinity,
   });
 }

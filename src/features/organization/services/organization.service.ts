@@ -1,5 +1,6 @@
 import { getCurrentUserId } from "@/features/auth/services/current-user.service";
 import {
+  createOrganizationForCurrentUser,
   findFirstOrganization,
   findFirstOrganizationMember,
   findOrganizationIdByMember,
@@ -55,4 +56,22 @@ export async function getTenantScope(): Promise<TenantScope> {
     userId: await getCurrentUserId(),
     organizationId: await getCurrentOrganizationId(),
   };
+}
+
+/** O usuário logado já faz parte de alguma empresa? */
+export async function hasOrganization(): Promise<boolean> {
+  return (await findOrganizationIdByMember(await getCurrentUserId())) !== null;
+}
+
+/** Regra: nome com pelo menos 2 letras; documento opcional, só números. */
+export async function createMyOrganization(name: string, document: string): Promise<string> {
+  const cleanName = name.trim();
+
+  if (cleanName.length < 2) {
+    throw new Error("Informe o nome da empresa.");
+  }
+
+  const digits = document.replace(/\D/g, "");
+
+  return createOrganizationForCurrentUser(cleanName, digits || null);
 }

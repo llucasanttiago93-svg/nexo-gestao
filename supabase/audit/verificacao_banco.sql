@@ -378,6 +378,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '024 Fornecedores', '024_suppliers.sql',
            to_regclass('public.suppliers') IS NOT NULL
+    UNION ALL
+    SELECT '025 Compras', '025_purchases.sql',
+           EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'create_purchase' AND pronamespace = 'public'::regnamespace)
   ) m
 )
 

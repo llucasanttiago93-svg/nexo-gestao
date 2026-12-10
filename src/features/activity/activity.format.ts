@@ -3,6 +3,7 @@ import type { ActivityAction, ActivityEntry } from "@/features/activity/activity
 export const ACTIVITY_AREAS: Record<string, string> = {
   customers: "Cliente",
   suppliers: "Fornecedor",
+  purchases: "Compra",
   products: "Produto",
   categories: "Categoria",
   orders: "Pedido",

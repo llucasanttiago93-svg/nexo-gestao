@@ -6,6 +6,9 @@ import { Login } from "@/pages/auth/Login";
 import { CustomerCreate } from "@/pages/customers/CustomerCreate";
 import { CustomerEdit } from "@/pages/customers/CustomerEdit";
 import { Customers } from "@/pages/customers/Customers";
+import { PurchaseCreate } from "@/pages/purchases/PurchaseCreate";
+import { PurchaseDetails } from "@/pages/purchases/PurchaseDetails";
+import { Purchases } from "@/pages/purchases/Purchases";
 import { SupplierCreate } from "@/pages/suppliers/SupplierCreate";
 import { SupplierEdit } from "@/pages/suppliers/SupplierEdit";
 import { Suppliers } from "@/pages/suppliers/Suppliers";
@@ -65,6 +68,9 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/customers/new", title: "Novo cliente", module: "customers", permission: "customers.create", element: <CustomerCreate /> },
   { path: "/customers/:id/edit", title: "Editar cliente", module: "customers", permission: "customers.edit", element: <CustomerEdit /> },
 
+  { path: "/purchases", title: "Compras", module: "purchases", permission: "purchases.view", element: <Purchases /> },
+  { path: "/purchases/new", title: "Nova compra", module: "purchases", permission: "purchases.create", element: <PurchaseCreate /> },
+  { path: "/purchases/:id", title: "Detalhes da compra", module: "purchases", permission: "purchases.view", element: <PurchaseDetails /> },
   { path: "/suppliers", title: "Fornecedores", module: "purchases", permission: "purchases.view", element: <Suppliers /> },
   { path: "/suppliers/new", title: "Novo fornecedor", module: "purchases", permission: "purchases.create", element: <SupplierCreate /> },
   { path: "/suppliers/:id/edit", title: "Editar fornecedor", module: "purchases", permission: "purchases.edit", element: <SupplierEdit /> },

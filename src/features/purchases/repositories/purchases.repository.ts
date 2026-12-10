@@ -1,0 +1,112 @@
+import { throwIfError } from "@/lib/database-error";
+import { supabase } from "@/lib/supabase";
+
+import {
+  mapPurchase,
+  mapPurchaseItem,
+  type PurchaseItemRow,
+  type PurchaseRow,
+} from "@/features/purchases/repositories/purchase.mapper";
+
+import type {
+  CreatePurchaseInput,
+  CreatePurchaseResult,
+  Purchase,
+  PurchaseDetails,
+} from "@/features/purchases/purchases.types";
+import type { PageWindow } from "@/utils/pagination";
+
+const NOT_ACTIVATED = "As compras ainda não foram ativadas no banco (migração 025).";
+const MISSING_CODES = new Set(["42P01", "PGRST205", "PGRST202"]);
+
+function assertActivated(code: string | undefined) {
+  if (code && MISSING_CODES.has(code)) throw new Error(NOT_ACTIVATED);
+}
+
+export async function findPurchasesPage(
+  organizationId: string,
+  window: PageWindow,
+): Promise<{ purchases: Purchase[]; total: number }> {
+  const { data, error, count } = await supabase
+    .from("purchases")
+    .select("*, suppliers(name), purchase_items(count)", { count: "exact" })
+    .eq("organization_id", organizationId)
+    .order("purchase_date", { ascending: false })
+    .order("number", { ascending: false })
+    .range(window.from, window.to);
+
+  assertActivated(error?.code);
+  throwIfError(error, "Não foi possível carregar as compras");
+
+  return {
+    purchases: ((data ?? []) as PurchaseRow[]).map(mapPurchase),
+    total: count ?? 0,
+  };
+}
+
+export async function findPurchaseById(
+  organizationId: string,
+  purchaseId: string,
+): Promise<PurchaseDetails> {
+  const { data, error } = await supabase
+    .from("purchases")
+    .select("*, suppliers(name), purchase_items(id, product_id, quantity, unit_cost, total, products(name, sku))")
+    .eq("id", purchaseId)
+    .eq("organization_id", organizationId)
+    .single();
+
+  assertActivated(error?.code);
+  throwIfError(error, "Não foi possível carregar a compra");
+
+  const row = data as PurchaseRow & { purchase_items: PurchaseItemRow[] };
+  const items = (row.purchase_items ?? []).map(mapPurchaseItem);
+
+  return { ...mapPurchase({ ...row, purchase_items: [{ count: items.length }] }), items };
+}
+
+/** Conta as compras do fornecedor (0 se as compras ainda não existem no banco). */
+export async function countSupplierPurchases(
+  organizationId: string,
+  supplierId: string,
+): Promise<number> {
+  const { count, error } = await supabase
+    .from("purchases")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", organizationId)
+    .eq("supplier_id", supplierId);
+
+  if (error && MISSING_CODES.has(error.code)) return 0;
+
+  throwIfError(error, "Não foi possível verificar as compras do fornecedor");
+
+  return count ?? 0;
+}
+
+interface CreatePurchaseRow {
+  purchase_id: string;
+  number: number;
+  total: number | string;
+}
+
+/** Função do banco que registra a compra inteira numa transação (migração 025). */
+export async function callCreatePurchase(input: CreatePurchaseInput): Promise<CreatePurchaseResult> {
+  const { data, error } = await supabase.rpc("create_purchase", {
+    p_supplier_id: input.supplierId,
+    p_items: input.items.map((item) => ({
+      product_id: item.productId,
+      quantity: item.quantity,
+      unit_cost: item.unitCost,
+    })),
+    p_purchase_date: input.purchaseDate,
+    p_installments: input.installments,
+    p_first_due_date: input.firstDueDate || null,
+    p_notes: input.notes.trim() || null,
+  });
+
+  assertActivated(error?.code);
+  throwIfError(error, "Não foi possível registrar a compra");
+
+  const row = data as CreatePurchaseRow;
+
+  return { purchaseId: row.purchase_id, number: row.number, total: Number(row.total) };
+}

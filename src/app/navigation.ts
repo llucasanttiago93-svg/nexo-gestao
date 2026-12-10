@@ -10,6 +10,7 @@ import {
   ShoppingCart,
   UserCog,
   Users,
+  PackagePlus,
   Truck,
   type LucideIcon,
 } from "lucide-react";
@@ -45,7 +46,13 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
     ],
   },
   { title: "Catálogo", items: [{ to: "/products", label: "Produtos", icon: Package, module: "products", permission: "products.view" }] },
-  { title: "Compras", items: [{ to: "/suppliers", label: "Fornecedores", icon: Truck, module: "purchases", permission: "purchases.view" }] },
+  {
+    title: "Compras",
+    items: [
+      { to: "/purchases", label: "Compras", icon: PackagePlus, module: "purchases", permission: "purchases.view" },
+      { to: "/suppliers", label: "Fornecedores", icon: Truck, module: "purchases", permission: "purchases.view" },
+    ],
+  },
   { title: "Financeiro", items: [{ to: "/finance", label: "Financeiro", icon: CircleDollarSign, module: "finance", permission: "finance.view" }] },
   { title: "Análises", items: [{ to: "/reports", label: "Relatórios", icon: BarChart3, module: "reports", permission: "reports.view" }] },
 ];

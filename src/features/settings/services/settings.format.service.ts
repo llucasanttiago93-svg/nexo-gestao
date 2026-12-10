@@ -19,6 +19,14 @@ function getDateParts(
   value: string | Date,
   timezone: string,
 ): DateParts | null {
+  // Data sem hora ("2026-12-10"): é o dia do calendário, sem fuso.
+  // Converter para Date a trataria como meia-noite UTC e mostraria o dia anterior no Brasil.
+  const plainDate = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) : null;
+
+  if (plainDate) {
+    return { year: plainDate[1], month: plainDate[2], day: plainDate[3] };
+  }
+
   const date = value instanceof Date ? value : new Date(value);
 
   if (Number.isNaN(date.getTime())) {

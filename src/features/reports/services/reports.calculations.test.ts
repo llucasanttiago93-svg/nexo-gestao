@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  buildCashFlowSeries,
+  buildPaymentTotals,
+  groupRevenueByDay,
+  summarizePayables,
+  uniqueIds,
+} from "@/features/reports/services/reports.calculations";
+import {
+  calculateCostOfGoods,
+  groupCategorySales,
+  groupPaymentMethods,
+  groupProductSales,
+} from "@/features/reports/services/reports.sales.calculations";
+
+import type { ReportOrderItemRow, ReportOrderRow } from "@/features/reports/repositories/report-orders.repository";
+
+function pedido(id: string, total: number, extra: Partial<ReportOrderRow> = {}): ReportOrderRow {
+  return {
+    id,
+    customer_id: null,
+    payment_method: null,
+    total,
+    discount: 0,
+    shipping: 0,
+    created_at: "2026-01-10T12:00:00",
+    status: "completed",
+    payment_status: "paid",
+    ...extra,
+  };
+}
+
+function item(order_id: string, product_id: string | null, quantity: number, total_price: number): ReportOrderItemRow {
+  return { order_id, product_id, product_name: product_id ?? "Avulso", sku: null, quantity, unit_price: 0, total_price };
+}
+
+describe("pagamentos por pedido", () => {
+  it("soma o recebido e o que falta receber, ignorando contas canceladas", () => {
+    const totals = buildPaymentTotals(
+      [
+        { id: "r1", order_id: "o1", total_amount: 300, status: "partially_paid" },
+        { id: "r2", order_id: "o1", total_amount: 50, status: "cancelled" },
+        { id: "r3", order_id: "o2", total_amount: 80, status: "open" },
+      ],
+      [
+        { receivable_id: "r1", amount: 100, paid_amount: 100, status: "paid" },
+        { receivable_id: "r1", amount: 200, paid_amount: 50, status: "partially_paid" },
+      ],
+    );
+
+    expect(totals.get("o1")).toEqual({ received: 150, receivable: 150 });
+    // Sem parcelas, vale o valor total da conta.
+    expect(totals.get("o2")).toEqual({ received: 0, receivable: 80 });
+  });
+});
+
+describe("relatórios", () => {
+  it("separa despesas pagas e a pagar (sem contar canceladas)", () => {
+    expect(
+      summarizePayables([
+        { total_amount: 100, status: "paid" },
+        { total_amount: "40", status: "open" },
+        { total_amount: 60, status: "cancelled" },
+      ]),
+    ).toEqual({ expenses: 200, paidExpenses: 100, payable: 40 });
+  });
+
+  it("agrupa o faturamento por dia, em ordem", () => {
+    const pedidos = [
+      pedido("o2", 50, { created_at: "2026-01-11T09:00:00" }),
+      pedido("o1", 100),
+      pedido("o3", 25),
+    ];
+    const totals = new Map([["o1", { received: 100, receivable: 0 }]]);
+
+    expect(groupRevenueByDay(pedidos, totals)).toEqual([
+      { date: "2026-01-10", revenue: 125, received: 100, orders: 2 },
+      { date: "2026-01-11", revenue: 50, received: 0, orders: 1 },
+    ]);
+  });
+
+  it("acumula o saldo do fluxo de caixa", () => {
+    const serie = buildCashFlowSeries([
+      { movement_date: "2026-01-01", type: "income", amount: 100, transfer_id: null },
+      { movement_date: "2026-01-02", type: "expense", amount: 30, transfer_id: null },
+      { movement_date: "2026-01-02", type: "income", amount: 10, transfer_id: null },
+    ]);
+
+    expect(serie.map((ponto) => ponto.balance)).toEqual([100, 80]);
+  });
+
+  it("calcula margem por produto usando o custo atual", () => {
+    const custos = new Map([["p1", 20]]);
+    const [produto] = groupProductSales([item("o1", "p1", 2, 100), item("o2", "p1", 1, 50)], custos);
+
+    expect(produto).toMatchObject({ quantity: 3, revenue: 150, cost: 60, grossProfit: 90, margin: 60 });
+    expect(calculateCostOfGoods([item("o1", "p1", 2, 100), item("o1", null, 5, 10)], custos)).toBe(40);
+  });
+
+  it("conta pedidos distintos por categoria", () => {
+    const categorias = new Map([
+      ["p1", { categoryId: "c1", categoryName: "Roupas" }],
+      ["p2", { categoryId: "c1", categoryName: "Roupas" }],
+    ]);
+    const [roupas] = groupCategorySales(
+      [item("o1", "p1", 1, 50), item("o1", "p2", 1, 30), item("o2", "p1", 1, 50)],
+      categorias,
+    );
+
+    expect(roupas).toMatchObject({ categoryId: "c1", orders: 2, revenue: 130 });
+  });
+
+  it("agrupa por forma de pagamento, com 'Não informado' para vazio", () => {
+    const resultado = groupPaymentMethods([
+      pedido("o1", 100, { payment_method: "pix" }),
+      pedido("o2", 30, { payment_method: "  " }),
+      pedido("o3", 20, { payment_method: "pix" }),
+    ]);
+
+    expect(resultado).toEqual([
+      { paymentMethod: "pix", orders: 2, revenue: 120 },
+      { paymentMethod: "Não informado", orders: 1, revenue: 30 },
+    ]);
+  });
+
+  it("remove ids repetidos e vazios", () => {
+    expect(uniqueIds(["a", null, "b", "a", ""])).toEqual(["a", "b"]);
+  });
+});

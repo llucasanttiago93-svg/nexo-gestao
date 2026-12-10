@@ -65,6 +65,14 @@ export default defineConfig([
     },
   },
   {
+    // Testes: blocos describe/it longos são normais.
+    files: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      'max-lines-per-function': 'off',
+      'max-lines': ['error', { max: 400, ...SIZE_OPTIONS }],
+    },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     rules: restrictImports({ paths: [SUPABASE], patterns: [RELATIVE] }),
   },

@@ -11,8 +11,10 @@ boa parte delas automaticamente: `npm run lint` precisa terminar sem erros.
 - `npm run dev`: servidor de desenvolvimento
 - `npm run build`: checagem de tipos + build de produção
 - `npm run lint`: regras de estilo e arquitetura
+- `npm test`: testes automáticos (Vitest), arquivos `*.test.ts` ao lado do código testado
 
-Depois de qualquer mudança, rode `npx tsc -b` e `npm run lint`.
+Depois de qualquer mudança, rode `npx tsc -b`, `npm run lint` e `npm test`.
+Toda regra de negócio nova (cálculo, validação, status) ganha teste.
 
 ## Princípios
 

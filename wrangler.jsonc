@@ -1,0 +1,11 @@
+// Publicação na Cloudflare (Workers com arquivos estáticos).
+// O build (npm run build) gera a pasta dist; o Worker só serve esses arquivos.
+{
+  "name": "nexo-gestao",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Rotas como /products/123 abrem o index.html (o React cuida da navegação).
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -372,6 +372,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '022 Histórico de alterações', '022_audit_log.sql',
            to_regclass('public.audit_logs') IS NOT NULL
+    UNION ALL
+    SELECT '023 PDV (frente de caixa)', '023_pos_sale.sql',
+           EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'create_pos_sale' AND pronamespace = 'public'::regnamespace)
   ) m
 )
 

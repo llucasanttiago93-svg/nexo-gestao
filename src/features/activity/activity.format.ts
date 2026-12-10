@@ -26,6 +26,7 @@ const FIELD_LABELS: Record<string, string> = {
   description: "descrição",
   price: "preço",
   cost_price: "custo",
+  stock: "estoque",
   stock_quantity: "estoque",
   min_stock: "estoque mínimo",
   sku: "SKU",

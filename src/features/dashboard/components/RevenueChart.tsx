@@ -9,7 +9,7 @@ import {
 } from "recharts";
 
 import type { DashboardChartItem } from "@/features/dashboard/dashboard.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface RevenueChartProps {
   data: DashboardChartItem[];

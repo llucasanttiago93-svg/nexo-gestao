@@ -1,114 +1,61 @@
-import { supabase } from "@/lib/supabase";
-
+import { getTenantScope } from "@/features/organization/services/organization.service";
 import {
-  getCurrentOrganizationId,
-  getCurrentUserId,
-} from "../orders.auth";
+  createOrderWithItems,
+  updateOrderFields,
+} from "@/features/orders/repositories/orders.repository";
 
 import type {
   OrderCreateItem,
   OrderStatus,
   PaymentStatus,
-} from "../orders.types";
+} from "@/features/orders/orders.types";
 
-export async function createOrder(params: {
+export interface CreateOrderInput {
   customerId: string;
   items: OrderCreateItem[];
   discount: number;
   shipping: number;
   paymentMethod: string | null;
   notes: string;
-}): Promise<string> {
-  const {
-    data,
-    error,
-  } = await supabase.rpc(
-    "create_order_with_items",
-    {
-      p_customer_id: params.customerId,
-      p_items: params.items.map(
-        (item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-        }),
-      ),
-      p_discount: params.discount,
-      p_shipping: params.shipping,
-      p_payment_method:
-        params.paymentMethod,
-      p_notes: params.notes,
-    },
-  );
+}
 
-  if (error) {
-    throw new Error(
-      `Não foi possível criar o pedido: ${error.message}`,
-    );
+/** Cria o pedido e devolve o id gerado. Preços e totais são calculados no banco. */
+export async function createOrder(input: CreateOrderInput): Promise<string> {
+  const orderId = await createOrderWithItems({
+    ...input,
+    items: input.items.map(({ productId, quantity }) => ({
+      productId,
+      quantity,
+    })),
+  });
+
+  if (!orderId) {
+    throw new Error("O pedido foi processado, mas o ID não foi retornado.");
   }
 
-  if (!data) {
-    throw new Error(
-      "O pedido foi processado, mas o ID não foi retornado.",
-    );
-  }
-
-  return data as string;
+  return orderId;
 }
 
 export async function updateOrderStatus(
   orderId: string,
   status: OrderStatus,
 ): Promise<void> {
-  const userId = await getCurrentUserId();
-  const organizationId =
-    await getCurrentOrganizationId();
-
-  const { error } = await supabase
-    .from("orders")
-    .update({
-      status,
-      updated_at:
-        new Date().toISOString(),
-    })
-    .eq("id", orderId)
-    .eq("user_id", userId)
-    .eq(
-      "organization_id",
-      organizationId,
-    );
-
-  if (error) {
-    throw new Error(
-      `Não foi possível atualizar o status do pedido: ${error.message}`,
-    );
-  }
+  await updateOrderFields(
+    await getTenantScope(),
+    orderId,
+    { status },
+    "Não foi possível atualizar o status do pedido",
+  );
 }
 
 export async function updateOrderPaymentStatus(
   orderId: string,
   paymentStatus: PaymentStatus,
 ): Promise<void> {
-  const userId = await getCurrentUserId();
-  const organizationId =
-    await getCurrentOrganizationId();
-
-  const { error } = await supabase
-    .from("orders")
-    .update({
-      payment_status: paymentStatus,
-      updated_at:
-        new Date().toISOString(),
-    })
-    .eq("id", orderId)
-    .eq("user_id", userId)
-    .eq(
-      "organization_id",
-      organizationId,
-    );
-
-  if (error) {
-    throw new Error(
-      `Não foi possível atualizar o pagamento do pedido: ${error.message}`,
-    );
-  }
+  await updateOrderFields(
+    await getTenantScope(),
+    orderId,
+    { payment_status: paymentStatus },
+    "Não foi possível atualizar o pagamento do pedido",
+  );
 }

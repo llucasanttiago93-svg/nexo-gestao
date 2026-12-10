@@ -1,19 +1,16 @@
+import { InviteUserFields } from "@/features/users/components/InviteUserFields";
+import {
+  useInviteUserForm,
+  type InviteRoleOption,
+} from "@/features/users/hooks/useInviteUserForm";
 
-import { useState } from "react";
+import type { InviteOrganizationUserInput } from "@/features/users/users.types";
 
 interface InviteUserModalProps {
-  roles: Array<{
-    id: string;
-    name: string;
-    slug?: string;
-  }>;
+  roles: InviteRoleOption[];
   isSubmitting: boolean;
   onClose: () => void;
-  onSubmit: (input: {
-    name: string;
-    email: string;
-    roleId: string;
-  }) => void;
+  onSubmit: (input: InviteOrganizationUserInput) => void;
 }
 
 export function InviteUserModal({
@@ -22,46 +19,7 @@ export function InviteUserModal({
   onClose,
   onSubmit,
 }: InviteUserModalProps) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [roleId, setRoleId] = useState(
-    roles.find((role) => role.slug !== "owner")?.id ?? "",
-  );
-  const [error, setError] = useState("");
-
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const normalizedName = name.trim();
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (normalizedName.length < 2) {
-      setError("Informe o nome do usuário.");
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setError("Informe um e-mail válido.");
-      return;
-    }
-
-    if (!roleId) {
-      setError("Selecione um perfil.");
-      return;
-    }
-
-    if (roles.find((role) => role.id === roleId)?.slug === "owner") {
-      setError("Não é permitido convidar outro proprietário.");
-      return;
-    }
-
-    setError("");
-    onSubmit({
-      name: normalizedName,
-      email: normalizedEmail,
-      roleId,
-    });
-  }
+  const form = useInviteUserForm(roles, onSubmit);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -73,10 +31,7 @@ export function InviteUserModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2
-              id="invite-user-title"
-              className="text-xl font-semibold text-gray-900"
-            >
+            <h2 id="invite-user-title" className="text-xl font-semibold text-gray-900">
               Convidar usuário
             </h2>
             <p className="mt-1 text-sm text-gray-500">
@@ -95,80 +50,19 @@ export function InviteUserModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="invite-name"
-              className="mb-1 block text-sm font-medium text-gray-700"
-            >
-              Nome
-            </label>
-            <input
-              id="invite-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={100}
-              required
-              disabled={isSubmitting}
-              autoComplete="name"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              placeholder="Nome do usuário"
-            />
-          </div>
+        <form onSubmit={form.handleSubmit} className="mt-6 space-y-4">
+          <InviteUserFields
+            fields={form.fields}
+            roles={roles}
+            disabled={isSubmitting}
+            onNameChange={form.setName}
+            onEmailChange={form.setEmail}
+            onRoleChange={form.setRoleId}
+          />
 
-          <div>
-            <label
-              htmlFor="invite-email"
-              className="mb-1 block text-sm font-medium text-gray-700"
-            >
-              E-mail
-            </label>
-            <input
-              id="invite-email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              maxLength={254}
-              required
-              disabled={isSubmitting}
-              autoComplete="email"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              placeholder="usuario@empresa.com"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="invite-role"
-              className="mb-1 block text-sm font-medium text-gray-700"
-            >
-              Perfil de acesso
-            </label>
-            <select
-              id="invite-role"
-              value={roleId}
-              onChange={(event) => setRoleId(event.target.value)}
-              required
-              disabled={isSubmitting}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="" disabled>
-                Selecione um perfil
-              </option>
-
-              {roles
-                .filter((role) => role.slug !== "owner")
-                .map((role) => (
-                  <option key={role.id} value={role.id}>
-                    {role.name}
-                  </option>
-                ))}
-            </select>
-          </div>
-
-          {error && (
+          {form.error && (
             <p role="alert" className="text-sm text-red-600">
-              {error}
+              {form.error}
             </p>
           )}
 

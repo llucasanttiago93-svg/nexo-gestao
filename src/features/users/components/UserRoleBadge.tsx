@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/Badge";
 
-import type { UserRoleSlug } from "../users.types";
+import type { UserRoleSlug } from "@/features/users/users.types";
 
 interface UserRoleBadgeProps {
   role: UserRoleSlug;

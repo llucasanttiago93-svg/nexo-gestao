@@ -1,0 +1,124 @@
+/**
+ * Cálculos financeiros dos relatórios: funções puras, sem banco e sem React.
+ */
+import type {
+  ReportInstallmentRow,
+  ReportMovementRow,
+  ReportPayableRow,
+  ReportReceivableRow,
+} from "@/features/reports/repositories/report-finance.repository";
+import type { ReportOrderRow } from "@/features/reports/repositories/report-orders.repository";
+import type { CashFlowReportPoint, RevenueReportPoint } from "@/features/reports/reports.types";
+
+export interface OrderPaymentTotals {
+  received: number;
+  receivable: number;
+}
+
+export function toNumber(value: number | string | null | undefined): number {
+  return Number(value ?? 0);
+}
+
+export function sumBy<T>(items: T[], getValue: (item: T) => number): number {
+  return items.reduce((total, item) => total + getValue(item), 0);
+}
+
+/** Ids distintos, ignorando vazios. */
+export function uniqueIds(ids: (string | null)[]): string[] {
+  return Array.from(new Set(ids.filter((id): id is string => Boolean(id))));
+}
+
+export function sortByRevenueDesc<T extends { revenue: number }>(items: Iterable<T>): T[] {
+  return Array.from(items).sort((a, b) => b.revenue - a.revenue);
+}
+
+function groupInstallments(installments: ReportInstallmentRow[]) {
+  const byReceivable = new Map<string, ReportInstallmentRow[]>();
+  for (const installment of installments) {
+    const current = byReceivable.get(installment.receivable_id) ?? [];
+    current.push(installment);
+    byReceivable.set(installment.receivable_id, current);
+  }
+  return byReceivable;
+}
+
+/**
+ * Quanto de cada pedido já foi recebido e quanto falta receber, somando as contas a
+ * receber ativas do pedido. Sem parcelas, vale o valor total da conta.
+ */
+export function buildPaymentTotals(
+  receivables: ReportReceivableRow[],
+  installments: ReportInstallmentRow[],
+): Map<string, OrderPaymentTotals> {
+  const byReceivable = groupInstallments(installments);
+  const totals = new Map<string, OrderPaymentTotals>();
+
+  for (const receivable of receivables) {
+    if (!receivable.order_id) continue;
+    if (receivable.status === "cancelled" || receivable.status === "refunded") continue;
+
+    const rows = byReceivable.get(receivable.id) ?? [];
+    const received = sumBy(rows, (row) => toNumber(row.paid_amount));
+    const total = rows.length > 0 ? sumBy(rows, (row) => toNumber(row.amount)) : toNumber(receivable.total_amount);
+
+    const current = totals.get(receivable.order_id) ?? { received: 0, receivable: 0 };
+    current.received += received;
+    current.receivable += Math.max(total - received, 0);
+    totals.set(receivable.order_id, current);
+  }
+
+  return totals;
+}
+
+export function summarizePayables(payables: ReportPayableRow[]) {
+  const amountOf = (item: ReportPayableRow) => toNumber(item.total_amount);
+
+  return {
+    expenses: sumBy(payables, amountOf),
+    paidExpenses: sumBy(payables.filter((item) => item.status === "paid"), amountOf),
+    payable: sumBy(
+      payables.filter((item) => item.status !== "paid" && item.status !== "cancelled"),
+      amountOf,
+    ),
+  };
+}
+
+export function groupRevenueByDay(
+  orders: ReportOrderRow[],
+  paymentTotals: Map<string, OrderPaymentTotals>,
+): RevenueReportPoint[] {
+  const grouped = new Map<string, RevenueReportPoint>();
+
+  for (const order of orders) {
+    const date = order.created_at.slice(0, 10);
+    const current = grouped.get(date) ?? { date, revenue: 0, received: 0, orders: 0 };
+    current.revenue += toNumber(order.total);
+    current.received += paymentTotals.get(order.id)?.received ?? 0;
+    current.orders += 1;
+    grouped.set(date, current);
+  }
+
+  return Array.from(grouped.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Entradas e saídas por dia, com saldo acumulado. */
+export function buildCashFlowSeries(movements: ReportMovementRow[]): CashFlowReportPoint[] {
+  const grouped = new Map<string, CashFlowReportPoint>();
+
+  for (const movement of movements) {
+    const date = movement.movement_date;
+    const current = grouped.get(date) ?? { date, income: 0, expense: 0, balance: 0 };
+    const amount = toNumber(movement.amount);
+    if (movement.type === "income") current.income += amount;
+    else current.expense += amount;
+    grouped.set(date, current);
+  }
+
+  let balance = 0;
+  return Array.from(grouped.values())
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((item) => {
+      balance += item.income - item.expense;
+      return { ...item, balance };
+    });
+}

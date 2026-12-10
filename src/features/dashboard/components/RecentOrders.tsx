@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import type { DashboardOrder } from "@/features/dashboard/dashboard.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface RecentOrdersProps {
   orders: DashboardOrder[];

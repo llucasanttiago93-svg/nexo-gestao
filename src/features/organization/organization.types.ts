@@ -13,3 +13,8 @@ export interface OrganizationMember {
   created_at: string;
   updated_at: string;
 }
+/** Usuário e organização usados para filtrar as consultas de um tenant. */
+export interface TenantScope {
+  userId: string;
+  organizationId: string;
+}

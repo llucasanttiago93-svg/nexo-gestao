@@ -1,6 +1,6 @@
 import type { Order } from "@/features/orders/orders.types";
 
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface OrderTableProps {
   orders: Order[];

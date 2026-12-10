@@ -1,7 +1,7 @@
 import { Package } from "lucide-react";
 
 import type { ProductSalesReport as ProductSalesReportType } from "@/features/reports/reports.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface ProductSalesReportProps {
   data: ProductSalesReportType[];

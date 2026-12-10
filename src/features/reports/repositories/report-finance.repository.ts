@@ -1,0 +1,80 @@
+import { supabase } from "@/lib/supabase";
+
+import type { ReportPeriod } from "@/features/reports/reports.types";
+
+export interface ReportReceivableRow {
+  id: string;
+  order_id: string | null;
+  total_amount: number | string;
+  status: string;
+}
+
+export interface ReportInstallmentRow {
+  receivable_id: string;
+  amount: number | string;
+  paid_amount: number | string;
+  status: string;
+}
+
+export interface ReportPayableRow {
+  total_amount: number | string;
+  status: string;
+}
+
+export interface ReportMovementRow {
+  movement_date: string;
+  type: string;
+  amount: number | string;
+  transfer_id: string | null;
+}
+
+export async function findReceivablesByOrders(orderIds: string[]): Promise<ReportReceivableRow[]> {
+  const { data, error } = await supabase
+    .from("accounts_receivable")
+    .select("id, order_id, total_amount, status")
+    .in("order_id", orderIds);
+
+  if (error) throw error;
+
+  return (data ?? []) as ReportReceivableRow[];
+}
+
+export async function findInstallmentsByReceivables(receivableIds: string[]): Promise<ReportInstallmentRow[]> {
+  const { data, error } = await supabase
+    .from("accounts_receivable_installments")
+    .select("receivable_id, amount, paid_amount, status")
+    .in("receivable_id", receivableIds);
+
+  if (error) throw error;
+
+  return (data ?? []) as ReportInstallmentRow[];
+}
+
+/** Contas a pagar criadas no período. */
+export async function findPayablesCreatedBetween(period: ReportPeriod): Promise<ReportPayableRow[]> {
+  const { data, error } = await supabase
+    .from("accounts_payable")
+    .select("total_amount, status")
+    .gte("created_at", `${period.startDate}T00:00:00`)
+    .lte("created_at", `${period.endDate}T23:59:59`);
+
+  if (error) throw error;
+
+  return (data ?? []) as ReportPayableRow[];
+}
+
+/** Movimentações concluídas do período, sem transferências entre contas. */
+export async function findCompletedMovementsBetween(period: ReportPeriod): Promise<ReportMovementRow[]> {
+  const { data, error } = await supabase
+    .from("cash_movements")
+    .select("movement_date, type, amount, transfer_id")
+    .gte("movement_date", period.startDate)
+    .lte("movement_date", period.endDate)
+    .eq("status", "completed")
+    .is("transfer_id", null)
+    .order("movement_date", { ascending: true });
+
+  if (error) throw error;
+
+  return (data ?? []) as ReportMovementRow[];
+}

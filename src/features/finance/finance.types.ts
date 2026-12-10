@@ -202,36 +202,3 @@ export interface CashFlowPoint {
   expense: number;
   balance?: number;
 }
-
-// =====================================================
-// PAGAMENTO
-// =====================================================
-
-export interface PayInstallmentInput {
-  installmentId: string;
-  financialAccountId: string;
-  amount: number;
-}
-
-// =====================================================
-// CRIAR CONTA A RECEBER A PARTIR DE PEDIDO
-// =====================================================
-
-export interface CreateReceivableFromOrderInput {
-  orderId: string;
-  dueDate?: string;
-  paymentMethod?: string | null;
-}
-
-// =====================================================
-// CRIAR CONTA A PAGAR
-// =====================================================
-
-export interface CreatePayableInput {
-  description: string;
-  amount: number;
-  dueDate: string;
-  installments: number;
-  categoryId?: string | null;
-  notes?: string | null;
-}

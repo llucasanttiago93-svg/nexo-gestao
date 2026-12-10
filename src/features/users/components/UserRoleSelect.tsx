@@ -1,4 +1,4 @@
-import type { UserRole } from "../users.types";
+import type { UserRole } from "@/features/users/users.types";
 
 interface UserRoleSelectProps {
   roles: UserRole[];

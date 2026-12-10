@@ -1,0 +1,45 @@
+import { useState } from "react";
+
+import { useOrdersQuery } from "@/features/orders/hooks/orders.queries";
+import { useDebounce } from "@/hooks/useDebounce";
+
+import type {
+  OrderStatus,
+  PaymentStatus,
+} from "@/features/orders/orders.types";
+
+/** Busca, filtros e página da listagem; mudar um filtro volta para a página 1. */
+export function useOrdersList() {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<OrderStatus | "all">("all");
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "all">("all");
+  const [page, setPage] = useState(1);
+
+  const debouncedSearch = useDebounce(search, 200);
+
+  const query = useOrdersQuery({
+    search: debouncedSearch,
+    status,
+    paymentStatus,
+    page,
+    pageSize: 10,
+  });
+
+  function withPageReset<T>(setter: (value: T) => void) {
+    return (value: T) => {
+      setter(value);
+      setPage(1);
+    };
+  }
+
+  return {
+    query,
+    search,
+    status,
+    paymentStatus,
+    setPage,
+    setSearch: withPageReset(setSearch),
+    setStatus: withPageReset(setStatus),
+    setPaymentStatus: withPageReset(setPaymentStatus),
+  };
+}

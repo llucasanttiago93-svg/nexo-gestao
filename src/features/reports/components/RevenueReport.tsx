@@ -10,7 +10,7 @@ import {
 
 import type { RevenueReportPoint } from "@/features/reports/reports.types";
 
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface RevenueReportProps {
   data: RevenueReportPoint[];

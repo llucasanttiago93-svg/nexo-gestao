@@ -1,0 +1,139 @@
+import {
+  throwIfError,
+  UNIQUE_VIOLATION,
+} from "@/lib/database-error";
+import { supabase } from "@/lib/supabase";
+
+import {
+  mapProduct,
+  PRODUCT_SELECT,
+  type ProductRow,
+  type ProductWritePayload,
+} from "@/features/products/repositories/product.mapper";
+
+import type {
+  GetProductsParams,
+  Product,
+} from "@/features/products/products.types";
+import type { PageWindow } from "@/utils/pagination";
+
+type ProductFilters = Pick<GetProductsParams, "search" | "categoryId" | "status">;
+
+interface ProductOwner {
+  userId: string;
+  organizationId: string;
+}
+
+function toProduct(data: unknown): Product {
+  return mapProduct(data as ProductRow);
+}
+
+export async function findProductsPage(
+  organizationId: string,
+  window: PageWindow,
+  filters: ProductFilters,
+): Promise<{ products: Product[]; total: number }> {
+  let query = supabase
+    .from("products")
+    .select(PRODUCT_SELECT, { count: "exact" })
+    .eq("organization_id", organizationId);
+
+  const search = filters.search?.trim();
+
+  if (search) {
+    query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+  }
+
+  if (filters.categoryId) {
+    query = query.eq("category_id", filters.categoryId);
+  }
+
+  if (filters.status && filters.status !== "all") {
+    query = query.eq("status", filters.status);
+  }
+
+  const { data, error, count } = await query
+    .order("created_at", { ascending: false })
+    .range(window.from, window.to);
+
+  throwIfError(error, "Não foi possível carregar os produtos");
+
+  return {
+    products: (data ?? []).map(toProduct),
+    total: count ?? 0,
+  };
+}
+
+export async function findProductById(
+  organizationId: string,
+  productId: string,
+): Promise<Product> {
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("id", productId)
+    .eq("organization_id", organizationId)
+    .single();
+
+  throwIfError(error, "Não foi possível carregar o produto");
+
+  return toProduct(data);
+}
+
+export async function insertProduct(
+  owner: ProductOwner,
+  payload: ProductWritePayload,
+): Promise<Product> {
+  const { data, error } = await supabase
+    .from("products")
+    .insert({
+      user_id: owner.userId,
+      organization_id: owner.organizationId,
+      ...payload,
+    })
+    .select(PRODUCT_SELECT)
+    .single();
+
+  if (error?.code === UNIQUE_VIOLATION) {
+    throw new Error("Já existe um produto com esse SKU.");
+  }
+
+  throwIfError(error, "Não foi possível criar o produto");
+
+  return toProduct(data);
+}
+
+export async function updateProductById(
+  organizationId: string,
+  productId: string,
+  payload: ProductWritePayload,
+): Promise<Product> {
+  const { data, error } = await supabase
+    .from("products")
+    .update({ ...payload, updated_at: new Date().toISOString() })
+    .eq("id", productId)
+    .eq("organization_id", organizationId)
+    .select(PRODUCT_SELECT)
+    .single();
+
+  if (error?.code === UNIQUE_VIOLATION) {
+    throw new Error("Já existe outro produto com esse SKU.");
+  }
+
+  throwIfError(error, "Não foi possível atualizar o produto");
+
+  return toProduct(data);
+}
+
+export async function deleteProductById(
+  organizationId: string,
+  productId: string,
+): Promise<void> {
+  const { error } = await supabase
+    .from("products")
+    .delete()
+    .eq("id", productId)
+    .eq("organization_id", organizationId);
+
+  throwIfError(error, "Não foi possível excluir o produto");
+}

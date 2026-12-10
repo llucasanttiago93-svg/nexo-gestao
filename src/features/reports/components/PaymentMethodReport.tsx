@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 import type { PaymentMethodReport as PaymentMethodReportType } from "@/features/reports/reports.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface PaymentMethodReportProps {
   data: PaymentMethodReportType[];

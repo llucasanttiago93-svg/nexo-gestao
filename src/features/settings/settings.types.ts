@@ -1,4 +1,4 @@
-import type { CompanyProfileSchema } from "./settings.schema";
+import type { CompanyProfileSchema } from "@/features/settings/settings.schema";
 
 export interface CompanyProfile {
   id: string;

@@ -9,7 +9,7 @@ import {
 } from "recharts";
 
 import type { CashFlowReportPoint } from "@/features/reports/reports.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface CashFlowReportProps {
   data: CashFlowReportPoint[];

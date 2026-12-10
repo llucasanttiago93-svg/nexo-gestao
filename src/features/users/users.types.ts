@@ -33,3 +33,8 @@ export interface UserPermissionKey {
   module: string;
   action: string;
 }
+export interface InviteOrganizationUserInput {
+  name: string;
+  email: string;
+  roleId: string;
+}

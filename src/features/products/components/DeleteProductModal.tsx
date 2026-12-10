@@ -3,7 +3,7 @@ import { AlertTriangle } from "lucide-react";
 
 import { Modal } from "@/components/ui/Modal";
 
-import { useDeleteProductMutation } from "@/features/products/products.mutations";
+import { useDeleteProductMutation } from "@/features/products/hooks/products.mutations";
 
 interface DeleteProductModalProps {
   open: boolean;

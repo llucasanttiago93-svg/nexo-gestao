@@ -4,7 +4,7 @@ import type { Product } from "@/features/products/products.types";
 
 import { StockBadge } from "@/features/products/components/StockBadge";
 
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface ProductTableProps {
   products: Product[];

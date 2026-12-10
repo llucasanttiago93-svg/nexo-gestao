@@ -1,6 +1,6 @@
 import { Filter, X } from "lucide-react";
 
-import { useProductCategoriesQuery } from "@/features/categories/categories.queries";
+import { useProductCategoriesQuery } from "@/features/categories/hooks/categories.queries";
 
 interface ProductFiltersProps {
   categoryId: string;

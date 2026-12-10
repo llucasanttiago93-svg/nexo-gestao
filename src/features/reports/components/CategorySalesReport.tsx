@@ -9,7 +9,7 @@ import {
 } from "recharts";
 
 import type { CategorySalesReport as CategorySalesReportType } from "@/features/reports/reports.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface CategorySalesReportProps {
   data: CategorySalesReportType[];

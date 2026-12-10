@@ -1,10 +1,10 @@
-import { UserRoleBadge } from "./UserRoleBadge";
-import { UserRoleSelect } from "./UserRoleSelect";
+import { UserRoleBadge } from "@/features/users/components/UserRoleBadge";
+import { UserRoleSelect } from "@/features/users/components/UserRoleSelect";
 
 import type {
   OrganizationUser,
   UserRole,
-} from "../users.types";
+} from "@/features/users/users.types";
 
 interface UsersTableProps {
   users: OrganizationUser[];

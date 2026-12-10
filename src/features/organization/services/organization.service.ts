@@ -1,52 +1,58 @@
-import { supabase } from "@/lib/supabase";
+import { getCurrentUserId } from "@/features/auth/services/current-user.service";
+import {
+  findFirstOrganization,
+  findFirstOrganizationMember,
+  findOrganizationIdByMember,
+} from "@/features/organization/repositories/organization.repository";
 
 import type {
   Organization,
   OrganizationMember,
-} from "../organization.types";
+  TenantScope,
+} from "@/features/organization/organization.types";
 
 export async function getCurrentOrganization(): Promise<Organization> {
-  const { data, error } = await supabase
-    .from("organizations")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
+  const organization = await findFirstOrganization();
 
-  if (error) {
-    throw error;
-  }
-
-  if (!data) {
+  if (!organization) {
     throw new Error(
       "Nenhuma organização foi encontrada para o usuário autenticado.",
     );
   }
 
-  return data as Organization;
-}
-
-export async function getCurrentOrganizationId(): Promise<string> {
-  const organization = await getCurrentOrganization();
-
-  return organization.id;
+  return organization;
 }
 
 export async function getCurrentOrganizationMember(): Promise<OrganizationMember> {
-  const { data, error } = await supabase
-    .from("organization_members")
-    .select("*")
-    .limit(1)
-    .maybeSingle();
+  const member = await findFirstOrganizationMember();
 
-  if (error) {
-    throw error;
-  }
-
-  if (!data) {
+  if (!member) {
     throw new Error(
       "O usuário autenticado não possui vínculo com uma organização.",
     );
   }
 
-  return data as OrganizationMember;
+  return member;
+}
+
+/**
+ * Organização atual: o primeiro vínculo do usuário em `organization_members`,
+ * o mesmo critério da função `get_user_organization_id()` usada pelo RLS no banco.
+ */
+export async function getCurrentOrganizationId(): Promise<string> {
+  const organizationId = await findOrganizationIdByMember(await getCurrentUserId());
+
+  if (!organizationId) {
+    throw new Error("O usuário autenticado não possui vínculo com uma organização.");
+  }
+
+  return organizationId;
+}
+
+/** Usuário logado + organização atual: o escopo de toda consulta de dados da empresa. */
+export async function getTenantScope(): Promise<TenantScope> {
+  return {
+    userId: await getCurrentUserId(),
+    organizationId: await getCurrentOrganizationId(),
+  };
 }

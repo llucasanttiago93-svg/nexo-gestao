@@ -1,7 +1,7 @@
 import { Users } from "lucide-react";
 
 import type { CustomerSalesReport as CustomerSalesReportType } from "@/features/reports/reports.types";
-import { useSettings } from "@/features/settings/SettingsContext";
+import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface CustomerSalesReportProps {
   data: CustomerSalesReportType[];

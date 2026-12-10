@@ -1,82 +1,15 @@
-
-import { useState } from "react";
-
-import {
-  useAvailableUserRoles,
-  useOrganizationUsers,
-} from "@/features/users/users.queries";
-import {
-  useInviteOrganizationUser,
-  useUpdateUserRole,
-} from "@/features/users/users.mutations";
-import { UsersEmptyState } from "@/features/users/components/UsersEmptyState";
-import { UsersTable } from "@/features/users/components/UsersTable";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { InviteUserModal } from "@/features/users/components/InviteUserModal";
-
-import { useAuth } from "@/features/auth/AuthContext";
-import { useCurrentOrganizationIdQuery } from "@/features/organization/organization.queries";
+import { UsersEmptyState } from "@/features/users/components/UsersEmptyState";
+import { UsersFeedbackBanner } from "@/features/users/components/UsersFeedbackBanner";
+import { UsersTable } from "@/features/users/components/UsersTable";
+import { useUsersPage } from "@/features/users/hooks/useUsersPage";
 
 export function Users() {
   const { user } = useAuth();
+  const page = useUsersPage();
 
-  const organizationIdQuery = useCurrentOrganizationIdQuery();
-  const organizationId = organizationIdQuery.data ?? null;
-
-  const usersQuery = useOrganizationUsers(organizationId);
-  const rolesQuery = useAvailableUserRoles();
-
-  const updateRoleMutation = useUpdateUserRole();
-  const inviteMutation = useInviteOrganizationUser();
-
-  const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
-  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
-
-  function handleRoleChange(userId: string, roleId: string) {
-    if (!organizationId) return;
-
-    setUpdatingUserId(userId);
-
-    updateRoleMutation.mutate(
-      { organizationId, userId, roleId },
-      {
-        onSettled: () => setUpdatingUserId(null),
-      },
-    );
-  }
-
-  function handleInvite(input: {
-    name: string;
-    email: string;
-    roleId: string;
-  }) {
-    setFeedback(null);
-
-    inviteMutation.mutate(input, {
-      onSuccess: () => {
-        setIsInviteModalOpen(false);
-        setFeedback({
-          type: "success",
-          message: "Convite enviado com sucesso.",
-        });
-      },
-      onError: (error) => {
-        setFeedback({
-          type: "error",
-          message: error.message || "Não foi possível enviar o convite.",
-        });
-      },
-    });
-  }
-
-  if (
-    organizationIdQuery.isLoading ||
-    usersQuery.isLoading ||
-    rolesQuery.isLoading
-  ) {
+  if (page.isLoading) {
     return (
       <div className="flex min-h-[300px] items-center justify-center">
         <p className="text-sm text-gray-500">Carregando usuários...</p>
@@ -84,11 +17,7 @@ export function Users() {
     );
   }
 
-  if (
-    organizationIdQuery.isError ||
-    usersQuery.isError ||
-    rolesQuery.isError
-  ) {
+  if (page.isError) {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6">
         <h2 className="font-semibold text-red-800">
@@ -100,9 +29,6 @@ export function Users() {
       </div>
     );
   }
-
-  const users = usersQuery.data ?? [];
-  const roles = rolesQuery.data ?? [];
 
   return (
     <div className="space-y-6">
@@ -116,47 +42,33 @@ export function Users() {
 
         <button
           type="button"
-          onClick={() => {
-            setFeedback(null);
-            setIsInviteModalOpen(true);
-          }}
+          onClick={page.openInvite}
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
         >
           Convidar usuário
         </button>
       </div>
 
-      {feedback && (
-        <div
-          role="status"
-          className={`rounded-lg border p-3 text-sm ${
-            feedback.type === "success"
-              ? "border-green-200 bg-green-50 text-green-800"
-              : "border-red-200 bg-red-50 text-red-800"
-          }`}
-        >
-          {feedback.message}
-        </div>
-      )}
+      {page.feedback && <UsersFeedbackBanner feedback={page.feedback} />}
 
-      {users.length === 0 ? (
+      {page.users.length === 0 ? (
         <UsersEmptyState />
       ) : (
         <UsersTable
-          users={users}
-          roles={roles}
+          users={page.users}
+          roles={page.roles}
           currentUserId={user?.id ?? null}
-          updatingUserId={updatingUserId}
-          onRoleChange={handleRoleChange}
+          updatingUserId={page.updatingUserId}
+          onRoleChange={page.changeRole}
         />
       )}
 
-      {isInviteModalOpen && (
+      {page.isInviteModalOpen && (
         <InviteUserModal
-          roles={roles}
-          isSubmitting={inviteMutation.isPending}
-          onClose={() => setIsInviteModalOpen(false)}
-          onSubmit={handleInvite}
+          roles={page.roles}
+          isSubmitting={page.isInviting}
+          onClose={page.closeInvite}
+          onSubmit={page.invite}
         />
       )}
     </div>

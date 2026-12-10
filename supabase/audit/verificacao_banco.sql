@@ -348,6 +348,31 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
               ELSE 'Nenhum gatilho em auth.users: novos usuários podem ficar sem perfil/empresa' END
   FROM pg_trigger tg
   WHERE tg.tgrelid = 'auth.users'::regclass AND NOT tg.tgisinternal
+
+  UNION ALL
+  -- 15. Migrações novas já aplicadas?
+  SELECT 15, '15. Migrações', m.item,
+         CASE WHEN m.aplicada THEN 'OK' ELSE 'ATENÇÃO' END,
+         CASE WHEN m.aplicada THEN 'Aplicada' ELSE 'Pendente: rode ' || m.arquivo || ' no SQL Editor' END
+  FROM (
+    SELECT '019 Funções filtram só pela empresa' AS item,
+           '019_functions_scope_by_organization.sql' AS arquivo,
+           NOT EXISTS (
+             SELECT 1 FROM pg_proc p
+             WHERE p.pronamespace = 'public'::regnamespace
+               AND p.proname IN ('create_order_with_items', 'pay_receivable_installment', 'pay_payable_installment')
+               AND pg_get_functiondef(p.oid) ~* 'user_id\s*=\s*v_user_id'
+           ) AS aplicada
+    UNION ALL
+    SELECT '020 Planos e assinaturas', '020_plans_and_subscriptions.sql',
+           to_regclass('public.organization_subscriptions') IS NOT NULL
+    UNION ALL
+    SELECT '021 Limites do plano', '021_plan_limits.sql',
+           EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'enforce_products_plan_limit')
+    UNION ALL
+    SELECT '022 Histórico de alterações', '022_audit_log.sql',
+           to_regclass('public.audit_logs') IS NOT NULL
+  ) m
 )
 
 SELECT

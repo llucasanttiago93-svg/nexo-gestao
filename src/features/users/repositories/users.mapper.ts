@@ -44,6 +44,7 @@ export function mapOrganizationUser(
     organizationId: row.organization_id,
     roleId: row.role_id,
     role: mapRole(roleRow),
+    fullName: null,
     createdAt: row.created_at,
   };
 }

@@ -1,4 +1,9 @@
-import { FOOTER_NAVIGATION, MAIN_NAVIGATION, type NavigationItem } from "@/app/navigation";
+import {
+  FOOTER_NAVIGATION,
+  MAIN_NAVIGATION,
+  MOBILE_TAB_PATHS,
+  type NavigationItem,
+} from "@/app/navigation";
 import { usePermissions } from "@/features/permissions/hooks/usePermissions";
 import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
 
@@ -13,5 +18,10 @@ export function useNavigation() {
     items: section.items.filter(isVisible),
   })).filter((section) => section.items.length > 0);
 
-  return { sections, footer: FOOTER_NAVIGATION.filter(isVisible) };
+  const visibleItems = sections.flatMap((section) => section.items);
+  const tabs = MOBILE_TAB_PATHS
+    .map((path) => visibleItems.find((item) => item.to === path))
+    .filter((item): item is NavigationItem => Boolean(item));
+
+  return { sections, footer: FOOTER_NAVIGATION.filter(isVisible), tabs };
 }

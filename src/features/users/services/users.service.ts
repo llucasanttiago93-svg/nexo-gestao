@@ -1,4 +1,5 @@
 import { findOrganizationMembers, updateMemberRole } from "@/features/users/repositories/members.repository";
+import { findProfileNames } from "@/features/users/repositories/profiles.repository";
 import { findAssignableRoles } from "@/features/users/repositories/roles.repository";
 
 import type {
@@ -6,10 +7,16 @@ import type {
   UserRole,
 } from "@/features/users/users.types";
 
-export function getOrganizationUsers(
+export async function getOrganizationUsers(
   organizationId: string,
 ): Promise<OrganizationUser[]> {
-  return findOrganizationMembers(organizationId);
+  const members = await findOrganizationMembers(organizationId);
+  const names = await findProfileNames(members.map((member) => member.userId));
+
+  return members.map((member) => ({
+    ...member,
+    fullName: names.get(member.userId)?.trim() || null,
+  }));
 }
 
 export function getAvailableUserRoles(): Promise<UserRole[]> {

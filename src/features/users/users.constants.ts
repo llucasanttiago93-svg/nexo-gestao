@@ -12,3 +12,12 @@ export const ROLE_LABELS: Record<UserRoleSlug, string> = {
 export function getRoleLabel(role: string | null | undefined): string {
   return role ? (ROLE_LABELS[role as UserRoleSlug] ?? role) : "";
 }
+
+/** Nome exibido para um membro da equipe. */
+export function getMemberDisplayName(fullName: string | null, isCurrentUser: boolean): string {
+  if (isCurrentUser) {
+    return fullName ? `${fullName} (você)` : "Você";
+  }
+
+  return fullName ?? "Usuário sem nome";
+}

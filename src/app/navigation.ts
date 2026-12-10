@@ -51,3 +51,6 @@ export const FOOTER_NAVIGATION: NavigationItem[] = [
   { to: "/subscription", label: "Assinatura", icon: CreditCard },
   { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
 ];
+
+/** Atalhos da barra inferior no celular, na ordem em que aparecem (até 4 + "Mais"). */
+export const MOBILE_TAB_PATHS = ["/dashboard", "/orders", "/products", "/finance"];

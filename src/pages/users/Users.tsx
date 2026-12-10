@@ -2,6 +2,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { InviteUserModal } from "@/features/users/components/InviteUserModal";
 import { UsersEmptyState } from "@/features/users/components/UsersEmptyState";
 import { UsersFeedbackBanner } from "@/features/users/components/UsersFeedbackBanner";
+import { UsersMobileList } from "@/features/users/components/UsersMobileList";
 import { UsersTable } from "@/features/users/components/UsersTable";
 import { useUsersPage } from "@/features/users/hooks/useUsersPage";
 import { Can } from "@/features/permissions/components/Can";
@@ -57,13 +58,22 @@ export function Users() {
       {page.users.length === 0 ? (
         <UsersEmptyState />
       ) : (
-        <UsersTable
-          users={page.users}
-          roles={page.roles}
-          currentUserId={user?.id ?? null}
-          updatingUserId={page.updatingUserId}
-          onRoleChange={page.changeRole}
-        />
+        <>
+          <UsersTable
+            users={page.users}
+            roles={page.roles}
+            currentUserId={user?.id ?? null}
+            updatingUserId={page.updatingUserId}
+            onRoleChange={page.changeRole}
+          />
+          <UsersMobileList
+            users={page.users}
+            roles={page.roles}
+            currentUserId={user?.id ?? null}
+            updatingUserId={page.updatingUserId}
+            onRoleChange={page.changeRole}
+          />
+        </>
       )}
 
       {page.isInviteModalOpen && (

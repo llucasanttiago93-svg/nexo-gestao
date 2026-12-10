@@ -6,7 +6,7 @@ export function CreateOrganization() {
   const form = useCreateOrganizationForm();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
+    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-8">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white">

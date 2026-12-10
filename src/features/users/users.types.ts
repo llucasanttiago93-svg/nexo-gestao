@@ -18,6 +18,8 @@ export interface OrganizationUser {
   organizationId: string;
   roleId: string;
   role: UserRole;
+  /** Nome do perfil (profiles.full_name); vazio se a pessoa não informou. */
+  fullName: string | null;
   createdAt: string;
 }
 

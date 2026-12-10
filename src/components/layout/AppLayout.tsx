@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
 import { MobileMenu } from "@/components/layout/MobileMenu";
+import { MobileTabBar } from "@/components/layout/MobileTabBar";
 import { Sidebar } from "@/components/layout/Sidebar";
 
 interface AppLayoutProps {
@@ -18,8 +19,8 @@ export function AppLayout({
     useState(false);
 
   return (
-    <div className="min-h-screen bg-[var(--color-background)]">
-      <div className="flex min-h-screen">
+    <div className="min-h-dvh bg-[var(--color-background)]">
+      <div className="flex min-h-dvh">
         <Sidebar />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -28,7 +29,7 @@ export function AppLayout({
           />
 
           <main className="min-w-0 flex-1 overflow-x-hidden">
-            <div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-[1600px] px-3 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 md:pb-6 lg:p-8">
               <Breadcrumbs currentPage={currentPage} />
 
               {children}
@@ -36,6 +37,8 @@ export function AppLayout({
           </main>
         </div>
       </div>
+
+      <MobileTabBar onMoreClick={() => setMobileMenuOpen(true)} />
 
       <MobileMenu
         open={mobileMenuOpen}

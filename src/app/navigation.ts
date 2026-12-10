@@ -5,6 +5,7 @@ import {
   History,
   LayoutDashboard,
   Package,
+  ScanBarcode,
   Settings,
   ShoppingCart,
   UserCog,
@@ -37,6 +38,7 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
   {
     title: "Vendas",
     items: [
+      { to: "/pos", label: "PDV", icon: ScanBarcode, module: "pos", permission: "orders.create" },
       { to: "/orders", label: "Pedidos", icon: ShoppingCart, module: "orders", permission: "orders.view" },
       { to: "/customers", label: "Clientes", icon: Users, module: "customers", permission: "customers.view" },
     ],
@@ -54,5 +56,5 @@ export const FOOTER_NAVIGATION: NavigationItem[] = [
   { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
 ];
 
-/** Atalhos da barra inferior no celular, na ordem em que aparecem (até 4 + "Mais"). */
-export const MOBILE_TAB_PATHS = ["/dashboard", "/orders", "/products", "/finance"];
+/** Atalhos da barra inferior no celular, na ordem em que aparecem (os 4 primeiros visíveis + "Mais"). */
+export const MOBILE_TAB_PATHS = ["/dashboard", "/pos", "/orders", "/products", "/finance"];

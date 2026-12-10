@@ -21,7 +21,8 @@ export function useNavigation() {
   const visibleItems = sections.flatMap((section) => section.items);
   const tabs = MOBILE_TAB_PATHS
     .map((path) => visibleItems.find((item) => item.to === path))
-    .filter((item): item is NavigationItem => Boolean(item));
+    .filter((item): item is NavigationItem => Boolean(item))
+    .slice(0, 4);
 
   return { sections, footer: FOOTER_NAVIGATION.filter(isVisible), tabs };
 }

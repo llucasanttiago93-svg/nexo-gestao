@@ -86,6 +86,7 @@ export function Products() {
         <ProductTable products={products} onProductClick={openProduct} />
 
         <Pagination
+          itemLabel="produtos"
           page={list.page}
           totalPages={data?.totalPages ?? 1}
           totalItems={data?.total ?? 0}

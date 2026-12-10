@@ -6,6 +6,8 @@ interface PaginationProps {
     totalItems: number;
     pageSize: number;
     isFetching?: boolean;
+    /** Nome dos itens no plural ("produtos", "clientes"...). */
+    itemLabel?: string;
     onPageChange: (page: number) => void;
 }
 
@@ -34,6 +36,7 @@ export function Pagination({
     totalItems,
     pageSize,
     isFetching = false,
+    itemLabel = "itens",
     onPageChange,
 }: PaginationProps) {
     if (totalItems === 0 || totalPages <= 1) {
@@ -56,7 +59,7 @@ export function Pagination({
                 <span className="font-medium text-[var(--color-text-primary)]">
                     {totalItems}
                 </span>{" "}
-                produtos
+                {itemLabel}
             </p>
 
             <div className="flex items-center justify-between gap-1 sm:justify-end">

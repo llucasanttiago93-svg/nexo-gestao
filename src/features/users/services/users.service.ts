@@ -30,3 +30,15 @@ export function updateOrganizationMemberRole(
 ): Promise<void> {
   return updateMemberRole(organizationId, userId, roleId);
 }
+
+/** Nome de cada usuário pelo id (sem nome, fica de fora). */
+export async function getMemberNames(userIds: string[]): Promise<Map<string, string>> {
+  const names = await findProfileNames(userIds);
+  const result = new Map<string, string>();
+
+  names.forEach((name, id) => {
+    if (name?.trim()) result.set(id, name.trim());
+  });
+
+  return result;
+}

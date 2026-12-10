@@ -76,6 +76,7 @@ export function Orders() {
             <OrderMobileList orders={data.orders} onView={openOrder} />
 
             <Pagination
+              itemLabel="pedidos"
               page={data.page}
               totalPages={data.totalPages}
               totalItems={data.total}

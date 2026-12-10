@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 
+import { Activity } from "@/pages/activity/Activity";
 import { AcceptInvitation } from "@/pages/auth/AcceptInvitation";
 import { Login } from "@/pages/auth/Login";
 import { CustomerCreate } from "@/pages/customers/CustomerCreate";
@@ -62,6 +63,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/finance", title: "Financeiro", module: "finance", permission: "finance.view", element: <Finance /> },
   { path: "/reports", title: "Relatórios", module: "reports", permission: "reports.view", element: <Reports /> },
   { path: "/users", title: "Usuários", module: "users", permission: "users.view", element: <Users /> },
+  { path: "/activity", title: "Histórico", permission: "settings.view", element: <Activity /> },
   { path: "/settings", title: "Configurações", allowWhenInactive: true, permission: "settings.view", element: <Settings /> },
   { path: "/subscription", title: "Assinatura", allowWhenInactive: true, element: <Subscription /> },
 ];

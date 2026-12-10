@@ -75,6 +75,7 @@ export function CustomersListContent({
 
       {data && data.totalPages > 1 && (
         <Pagination
+          itemLabel="clientes"
           page={data.page}
           totalPages={data.totalPages}
           totalItems={data.total}

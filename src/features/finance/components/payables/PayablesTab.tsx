@@ -11,6 +11,7 @@ import type {
   FinanceAccount,
   FinanceCategory,
 } from "@/features/finance/finance.types";
+import { Can } from "@/features/permissions/components/Can";
 
 interface PayablesTabProps {
   tab: ReturnType<typeof usePayablesTab>;
@@ -27,13 +28,15 @@ export function PayablesTab({ tab, accounts, categories }: PayablesTabProps) {
         aside={
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
             <div className="text-sm text-gray-500">{countLabel(tab.payables.length)}</div>
-            <button
-              type="button"
-              onClick={tab.openForm}
-              className="inline-flex items-center justify-center rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800"
-            >
-              + Nova conta
-            </button>
+            <Can permission="finance.create">
+              <button
+                type="button"
+                onClick={tab.openForm}
+                className="inline-flex items-center justify-center rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800"
+              >
+                + Nova conta
+              </button>
+            </Can>
           </div>
         }
       />

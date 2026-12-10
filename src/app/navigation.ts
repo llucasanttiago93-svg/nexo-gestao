@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { PermissionKey } from "@/features/permissions/permissions.types";
 import type { ModuleSlug } from "@/features/subscription/subscription.types";
 
 export interface NavigationItem {
@@ -19,6 +20,8 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** Módulo do plano que libera o item; sem módulo, sempre aparece. */
   module?: ModuleSlug;
+  /** Permissão do papel que libera o item; sem permissão, sempre aparece. */
+  permission?: PermissionKey;
 }
 
 export interface NavigationSection {
@@ -33,18 +36,18 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
   {
     title: "Vendas",
     items: [
-      { to: "/orders", label: "Pedidos", icon: ShoppingCart, module: "orders" },
-      { to: "/customers", label: "Clientes", icon: Users, module: "customers" },
+      { to: "/orders", label: "Pedidos", icon: ShoppingCart, module: "orders", permission: "orders.view" },
+      { to: "/customers", label: "Clientes", icon: Users, module: "customers", permission: "customers.view" },
     ],
   },
-  { title: "Catálogo", items: [{ to: "/products", label: "Produtos", icon: Package, module: "products" }] },
-  { title: "Financeiro", items: [{ to: "/finance", label: "Financeiro", icon: CircleDollarSign, module: "finance" }] },
-  { title: "Análises", items: [{ to: "/reports", label: "Relatórios", icon: BarChart3, module: "reports" }] },
+  { title: "Catálogo", items: [{ to: "/products", label: "Produtos", icon: Package, module: "products", permission: "products.view" }] },
+  { title: "Financeiro", items: [{ to: "/finance", label: "Financeiro", icon: CircleDollarSign, module: "finance", permission: "finance.view" }] },
+  { title: "Análises", items: [{ to: "/reports", label: "Relatórios", icon: BarChart3, module: "reports", permission: "reports.view" }] },
 ];
 
 /** Itens fixos no rodapé do menu. */
 export const FOOTER_NAVIGATION: NavigationItem[] = [
-  { to: "/users", label: "Equipe", icon: UserCog, module: "users" },
+  { to: "/users", label: "Equipe", icon: UserCog, module: "users", permission: "users.view" },
   { to: "/subscription", label: "Assinatura", icon: CreditCard },
-  { to: "/settings", label: "Configurações", icon: Settings },
+  { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
 ];

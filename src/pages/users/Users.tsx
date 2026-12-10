@@ -4,6 +4,7 @@ import { UsersEmptyState } from "@/features/users/components/UsersEmptyState";
 import { UsersFeedbackBanner } from "@/features/users/components/UsersFeedbackBanner";
 import { UsersTable } from "@/features/users/components/UsersTable";
 import { useUsersPage } from "@/features/users/hooks/useUsersPage";
+import { Can } from "@/features/permissions/components/Can";
 
 export function Users() {
   const { user } = useAuth();
@@ -40,13 +41,15 @@ export function Users() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={page.openInvite}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Convidar usuário
-        </button>
+        <Can permission="users.invite">
+          <button
+            type="button"
+            onClick={page.openInvite}
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            Convidar usuário
+          </button>
+        </Can>
       </div>
 
       {page.feedback && <UsersFeedbackBanner feedback={page.feedback} />}

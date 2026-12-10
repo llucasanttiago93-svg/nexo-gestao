@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import type { Customer } from "@/features/customers/customers.types";
+import { Can } from "@/features/permissions/components/Can";
 
 interface CustomerTableProps {
   customers: Customer[];
@@ -155,23 +156,27 @@ export function CustomerTable({
 
                 <td className="px-5 py-4">
                   <div className="flex items-center justify-end gap-1">
-                    <button
-                      type="button"
-                      onClick={() => onEdit(customer)}
-                      title="Editar cliente"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition hover:bg-blue-50 hover:text-blue-600"
-                    >
-                      <Edit3 size={16} />
-                    </button>
+                    <Can permission="customers.edit">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(customer)}
+                        title="Editar cliente"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition hover:bg-blue-50 hover:text-blue-600"
+                      >
+                        <Edit3 size={16} />
+                      </button>
+                    </Can>
 
-                    <button
-                      type="button"
-                      onClick={() => onDelete(customer)}
-                      title="Excluir cliente"
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition hover:bg-red-50 hover:text-red-600"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <Can permission="customers.delete">
+                      <button
+                        type="button"
+                        onClick={() => onDelete(customer)}
+                        title="Excluir cliente"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </Can>
 
                     <button
                       type="button"

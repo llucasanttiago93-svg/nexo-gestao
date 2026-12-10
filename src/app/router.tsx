@@ -32,14 +32,14 @@ export function AppRouter() {
           }
         />
 
-        {protectedRoutes.map(({ path, title, element, module, allowWhenInactive }) => (
+        {protectedRoutes.map(({ path, title, element, module, permission, allowWhenInactive }) => (
           <Route
             key={path}
             path={path}
             element={
               <ProtectedRoute>
                 <AppLayout currentPage={title}>
-                  <ModuleGate module={module} allowWhenInactive={allowWhenInactive}>
+                  <ModuleGate module={module} permission={permission} allowWhenInactive={allowWhenInactive}>
                     {element}
                   </ModuleGate>
                 </AppLayout>

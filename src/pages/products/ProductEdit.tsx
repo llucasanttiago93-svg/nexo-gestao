@@ -13,6 +13,7 @@ import { useProductQuery } from "@/features/products/hooks/products.queries";
 import { getErrorMessage } from "@/utils/errors";
 
 import type { ProductFormData } from "@/features/products/products.schema";
+import { Can } from "@/features/permissions/components/Can";
 
 export function ProductEdit() {
   const navigate = useNavigate();
@@ -92,7 +93,9 @@ export function ProductEdit() {
           isSubmitting={updateProductMutation.isPending}
         />
 
-        <ProductDangerZone onDelete={() => setDeleteModalOpen(true)} />
+        <Can permission="products.delete">
+          <ProductDangerZone onDelete={() => setDeleteModalOpen(true)} />
+        </Can>
       </div>
 
       <DeleteProductModal

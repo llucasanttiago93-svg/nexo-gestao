@@ -16,6 +16,8 @@ import {
   PRODUCTS_PAGE_SIZE,
   useProductsList,
 } from "@/features/products/hooks/useProductsList";
+import { Can } from "@/features/permissions/components/Can";
+import { usePermissions } from "@/features/permissions/hooks/usePermissions";
 
 export function Products() {
   const navigate = useNavigate();
@@ -23,8 +25,12 @@ export function Products() {
   const { data, isLoading, isError, error, isFetching } = list.query;
 
   const products = data?.products ?? [];
-  const openProduct = (productId: string) =>
-    navigate(`/products/${productId}/edit`);
+  const { can } = usePermissions();
+  const openProduct = (productId: string) => {
+    if (can("products.edit")) {
+      navigate(`/products/${productId}/edit`);
+    }
+  };
 
   if (isLoading) {
     return <ProductsLoading />;
@@ -42,14 +48,16 @@ export function Products() {
           description="Gerencie seu catálogo e acompanhe o estoque."
         />
 
-        <button
-          type="button"
-          onClick={() => navigate("/products/new")}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] sm:w-auto sm:py-2.5"
-        >
-          <Plus size={18} />
-          Novo produto
-        </button>
+        <Can permission="products.create">
+          <button
+            type="button"
+            onClick={() => navigate("/products/new")}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] sm:w-auto sm:py-2.5"
+          >
+            <Plus size={18} />
+            Novo produto
+          </button>
+        </Can>
       </section>
 
       <section className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm">

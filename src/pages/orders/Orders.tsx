@@ -9,6 +9,7 @@ import { OrdersToolbar } from "@/features/orders/components/OrdersToolbar";
 import { OrderTable } from "@/features/orders/components/OrderTable";
 import { useOrdersList } from "@/features/orders/hooks/useOrdersList";
 import { getErrorMessage } from "@/utils/errors";
+import { Can } from "@/features/permissions/components/Can";
 
 export function Orders() {
   const navigate = useNavigate();
@@ -52,14 +53,16 @@ export function Orders() {
           description="Gerencie os pedidos e acompanhe suas vendas."
         />
 
-        <button
-          type="button"
-          onClick={() => navigate("/orders/new")}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
-        >
-          <Plus size={17} />
-          Novo pedido
-        </button>
+        <Can permission="orders.create">
+          <button
+            type="button"
+            onClick={() => navigate("/orders/new")}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            <Plus size={17} />
+            Novo pedido
+          </button>
+        </Can>
       </section>
 
       <OrdersToolbar list={list} />

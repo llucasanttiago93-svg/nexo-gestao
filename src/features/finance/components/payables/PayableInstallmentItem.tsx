@@ -5,6 +5,7 @@ import { PayableStatusBadge } from "@/features/finance/components/payables/Payab
 import { getInstallmentRemaining } from "@/features/finance/finance.format";
 
 import type { PayableInstallment } from "@/features/finance/finance.types";
+import { Can } from "@/features/permissions/components/Can";
 
 interface PayableInstallmentItemProps {
   installment: PayableInstallment;
@@ -40,14 +41,16 @@ export function PayableInstallmentItem({ installment, onPay }: PayableInstallmen
         </div>
 
         {canPay && (
-          <button
-            type="button"
-            onClick={() => onPay(installment)}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
-          >
-            <Wallet size={16} />
-            Pagar
-          </button>
+          <Can permission="finance.pay">
+            <button
+              type="button"
+              onClick={() => onPay(installment)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
+            >
+              <Wallet size={16} />
+              Pagar
+            </button>
+          </Can>
         )}
 
         {installment.status === "paid" && (

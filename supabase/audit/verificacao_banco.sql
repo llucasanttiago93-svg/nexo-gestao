@@ -284,7 +284,7 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
   UNION ALL
   -- 3b. Regras que não olham empresa nem usuário (liberam tudo)
   SELECT 3, '3. Regras de acesso (policies)', p.tablename || ' → ' || p.policyname,
-         CASE WHEN p.tablename IN ('roles', 'permissions', 'role_permissions') THEN 'INFO' ELSE 'ATENÇÃO' END,
+         CASE WHEN p.tablename IN ('roles', 'permissions', 'role_permissions', 'plans', 'plan_modules', 'modules') THEN 'INFO' ELSE 'ATENÇÃO' END,
          'Regra não filtra por empresa nem por usuário: ' || coalesce(p.qual, p.with_check, '(vazia)')
   FROM pg_policies p
   WHERE p.schemaname = 'public'

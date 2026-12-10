@@ -381,6 +381,10 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '025 Compras', '025_purchases.sql',
            EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'create_purchase' AND pronamespace = 'public'::regnamespace)
+    UNION ALL
+    SELECT '026 Variações de produto', '026_product_variations.sql',
+           EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'parent_id')
   ) m
 )
 

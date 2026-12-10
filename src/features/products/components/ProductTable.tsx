@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Product } from "@/features/products/products.types";
 
 import { StockBadge } from "@/features/products/components/StockBadge";
+import { VariationsTag } from "@/features/products/components/variations/VariationsTag";
 
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -42,6 +43,7 @@ export function ProductTable({
                 <span className="text-sm font-medium text-[var(--color-text-primary)]">
                   {product.name}
                 </span>
+                <VariationsTag product={product} />
               </td>
 
               <td className="px-6 py-4 text-sm text-[var(--color-text-secondary)]">

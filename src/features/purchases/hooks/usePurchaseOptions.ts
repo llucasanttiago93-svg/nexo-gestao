@@ -10,11 +10,11 @@ const ALL = 1000;
 /** Fornecedores e produtos ativos para montar a compra. */
 export function usePurchaseOptions() {
   const suppliersQuery = useSuppliersQuery({ pageSize: ALL });
-  const productsQuery = useProductsQuery({ status: "active", pageSize: ALL });
+  const productsQuery = useProductsQuery({ status: "active", includeVariations: true, pageSize: ALL });
 
   const products = useMemo<PurchaseProduct[]>(
     () =>
-      (productsQuery.data?.products ?? []).map((product) => ({
+      (productsQuery.data?.products ?? []).filter((product) => !product.hasVariations).map((product) => ({
         id: product.id,
         name: product.name,
         sku: product.sku,

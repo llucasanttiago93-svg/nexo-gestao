@@ -1,6 +1,7 @@
 import { Package } from "lucide-react";
 
 import { StockBadge } from "@/features/products/components/StockBadge";
+import { VariationsTag } from "@/features/products/components/variations/VariationsTag";
 
 import type { Product } from "@/features/products/products.types";
 import { useSettings } from "@/features/settings/hooks/useSettings";
@@ -41,6 +42,7 @@ export function ProductMobileList({
                 <div className="min-w-0">
                   <h2 className="break-words text-sm font-semibold text-[var(--color-text-primary)]">
                     {product.name}
+                    <VariationsTag product={product} />
                   </h2>
 
                   <p className="mt-1 text-xs text-[var(--color-text-secondary)]">

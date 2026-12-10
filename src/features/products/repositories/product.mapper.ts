@@ -13,6 +13,9 @@ export const PRODUCT_SELECT = `
   min_stock,
   status,
   created_at,
+  parent_id,
+  variation_attributes,
+  has_variations,
   categories (
     name
   )
@@ -31,6 +34,9 @@ export interface ProductRow {
   min_stock: number;
   status: "active" | "inactive";
   created_at: string;
+  parent_id: string | null;
+  variation_attributes: Record<string, string> | null;
+  has_variations: boolean;
   categories: CategoryRelation;
 }
 
@@ -70,6 +76,9 @@ export function mapProduct(row: ProductRow): Product {
     minStock: row.min_stock,
     status: row.status,
     createdAt: row.created_at,
+    parentId: row.parent_id,
+    variationAttributes: row.variation_attributes,
+    hasVariations: row.has_variations,
   };
 }
 

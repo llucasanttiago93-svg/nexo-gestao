@@ -17,7 +17,7 @@ import type {
 } from "@/features/products/products.types";
 import type { PageWindow } from "@/utils/pagination";
 
-type ProductFilters = Pick<GetProductsParams, "search" | "categoryId" | "status">;
+type ProductFilters = Pick<GetProductsParams, "search" | "categoryId" | "status" | "includeVariations">;
 
 interface ProductOwner {
   userId: string;
@@ -42,6 +42,9 @@ export async function findProductsPage(
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+  } else if (!filters.includeVariations) {
+    // Sem busca, a lista mostra só os produtos principais; as variações ficam dentro deles.
+    query = query.is("parent_id", null);
   }
 
   if (filters.categoryId) {

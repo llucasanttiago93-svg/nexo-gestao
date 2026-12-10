@@ -7,6 +7,8 @@ import { PageTitle } from "@/components/ui/PageTitle";
 import { DeleteProductModal } from "@/features/products/components/DeleteProductModal";
 import { ProductDangerZone } from "@/features/products/components/ProductDangerZone";
 import { ProductForm } from "@/features/products/components/product-form/ProductForm";
+import { ProductVariationsSection } from "@/features/products/components/variations/ProductVariationsSection";
+import { VariationParentNotice } from "@/features/products/components/variations/VariationParentNotice";
 import { ProductNotFound } from "@/features/products/components/ProductNotFound";
 import { useUpdateProductMutation } from "@/features/products/hooks/products.mutations";
 import { useProductQuery } from "@/features/products/hooks/products.queries";
@@ -76,6 +78,8 @@ export function ProductEdit() {
           />
         </section>
 
+        {product.parentId && <VariationParentNotice parentId={product.parentId} />}
+
         {updateProductMutation.isError && (
           <InlineAlert
             message={getErrorMessage(
@@ -91,7 +95,10 @@ export function ProductEdit() {
           onSubmit={handleSubmit}
           onCancel={goBack}
           isSubmitting={updateProductMutation.isPending}
+          lockStock={product.hasVariations}
         />
+
+        {!product.parentId && <ProductVariationsSection product={product} />}
 
         <Can permission="products.delete">
           <ProductDangerZone onDelete={() => setDeleteModalOpen(true)} />

@@ -8,4 +8,7 @@ export const productsQueryKeys = {
 
   detail: (id: string) =>
     [...productsQueryKeys.all, "detail", id] as const,
+
+  variations: (parentId: string) =>
+    [...productsQueryKeys.all, "variations", parentId] as const,
 };

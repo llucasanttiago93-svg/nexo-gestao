@@ -14,6 +14,8 @@ interface NumberFieldProps {
   errors: FieldErrors<ProductFormData>;
   /** Valores monetários mostram "R$" e aceitam centavos. */
   currency?: boolean;
+  /** Campo só de leitura (ex.: estoque calculado pelas variações). */
+  disabled?: boolean;
 }
 
 /** Campo numérico que seleciona o "0" ao receber foco, para facilitar a digitação. */
@@ -23,6 +25,7 @@ export function NumberField({
   register,
   errors,
   currency = false,
+  disabled = false,
 }: NumberFieldProps) {
   const error = errors[name]?.message;
 
@@ -35,10 +38,12 @@ export function NumberField({
         }
       }}
       type="number"
+      readOnly={disabled}
+      tabIndex={disabled ? -1 : undefined}
       min="0"
       step={currency ? "0.01" : "1"}
       placeholder={currency ? "0,00" : "0"}
-      className={`${productInputClass(Boolean(error))}${currency ? " pl-10" : ""}`}
+      className={`${productInputClass(Boolean(error))}${currency ? " pl-10" : ""}${disabled ? " bg-slate-50 text-slate-500" : ""}`}
     />
   );
 

@@ -31,6 +31,8 @@ export async function findSellableProducts(
     .select("id, name, sku, price, stock")
     .eq("organization_id", scope.organizationId)
     .eq("status", "active")
+    // Produto com variações não se vende direto: vende-se a variação.
+    .eq("has_variations", false)
     .order("name", { ascending: true });
 
   throwIfError(error, "Não foi possível carregar os produtos");

@@ -10,13 +10,23 @@ export interface Product {
   minStock: number;
   status: "active" | "inactive";
   createdAt: string;
+  /** Preenchido quando o produto é uma variação de outro. */
+  parentId: string | null;
+  /** Atributos da variação, ex.: { Cor: "Azul", Tamanho: "M" }. */
+  variationAttributes: VariationAttributes | null;
+  /** Produto principal que agrupa variações (estoque = soma delas). */
+  hasVariations: boolean;
 }
+
+export type VariationAttributes = Record<string, string>;
 export type ProductStatusFilter = "active" | "inactive" | "all";
 
 export interface GetProductsParams {
   search?: string;
   categoryId?: string;
   status?: ProductStatusFilter;
+  /** Lista também as variações (por padrão, só os produtos principais). */
+  includeVariations?: boolean;
   page?: number;
   pageSize?: number;
 }

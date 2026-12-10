@@ -7,6 +7,7 @@ import { PageTitle } from "@/components/ui/PageTitle";
 import { DeleteProductModal } from "@/features/products/components/DeleteProductModal";
 import { ProductDangerZone } from "@/features/products/components/ProductDangerZone";
 import { ProductForm } from "@/features/products/components/product-form/ProductForm";
+import { ProductStockSection } from "@/features/inventory/components/ProductStockSection";
 import { ProductVariationsSection } from "@/features/products/components/variations/ProductVariationsSection";
 import { VariationParentNotice } from "@/features/products/components/variations/VariationParentNotice";
 import { ProductNotFound } from "@/features/products/components/ProductNotFound";
@@ -95,8 +96,11 @@ export function ProductEdit() {
           onSubmit={handleSubmit}
           onCancel={goBack}
           isSubmitting={updateProductMutation.isPending}
-          lockStock={product.hasVariations}
+          lockStock
+          stockLabel={product.hasVariations ? "Estoque (soma das variações)" : "Estoque (mude em Ajustar estoque)"}
         />
+
+        {!product.hasVariations && <ProductStockSection productId={product.id} stock={product.stock} />}
 
         {!product.parentId && <ProductVariationsSection product={product} />}
 

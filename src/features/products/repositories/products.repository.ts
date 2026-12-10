@@ -109,7 +109,7 @@ export async function insertProduct(
 export async function updateProductById(
   organizationId: string,
   productId: string,
-  payload: ProductWritePayload,
+  payload: Omit<ProductWritePayload, "stock">,
 ): Promise<Product> {
   const { data, error } = await supabase
     .from("products")

@@ -57,6 +57,9 @@ export function useUpdateOrderStatusMutation() {
         ordersQueryKeys.all,
         DASHBOARD_KEY,
         FINANCE_SUMMARY_KEY,
+        // Cancelar ou reativar o pedido devolve/baixa o estoque (migração 027).
+        ["products"],
+        ["inventory"],
       ]),
   });
 }

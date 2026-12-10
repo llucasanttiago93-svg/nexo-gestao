@@ -96,3 +96,18 @@ export function toProductPayload(
     status: product.status,
   };
 }
+
+/** Dados da edição: tudo menos o estoque, que só muda por movimentação. */
+export function toProductUpdatePayload(
+  product: ProductFormData,
+): Omit<ProductWritePayload, "stock"> {
+  return {
+    name: product.name.trim(),
+    sku: product.sku.trim(),
+    category_id: product.categoryId,
+    price: product.price,
+    cost_price: product.costPrice,
+    min_stock: product.minStock,
+    status: product.status,
+  };
+}

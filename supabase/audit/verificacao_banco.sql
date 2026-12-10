@@ -385,6 +385,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     SELECT '026 Variações de produto', '026_product_variations.sql',
            EXISTS (SELECT 1 FROM information_schema.columns
                    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'parent_id')
+    UNION ALL
+    SELECT '027 Histórico de estoque', '027_stock_movements.sql',
+           to_regclass('public.stock_movements') IS NOT NULL
   ) m
 )
 

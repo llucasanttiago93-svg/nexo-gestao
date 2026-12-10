@@ -1,6 +1,6 @@
 import { getCurrentUserId } from "@/features/auth/services/current-user.service";
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
-import { toProductPayload } from "@/features/products/repositories/product.mapper";
+import { toProductPayload, toProductUpdatePayload } from "@/features/products/repositories/product.mapper";
 import {
   deleteProductById,
   findProductById,
@@ -44,6 +44,11 @@ export async function createProduct(
   return insertProduct({ userId, organizationId }, toProductPayload(product));
 }
 
+/**
+ * Regra: o estoque não muda pela edição do cadastro, só pelo ajuste de estoque,
+ * pelas vendas e pelas compras. Assim cada mudança fica no histórico e salvar o
+ * formulário não desfaz uma venda feita enquanto ele estava aberto.
+ */
 export async function updateProduct(
   productId: string,
   product: ProductFormData,
@@ -51,7 +56,7 @@ export async function updateProduct(
   return updateProductById(
     await getCurrentOrganizationId(),
     productId,
-    toProductPayload(product),
+    toProductUpdatePayload(product),
   );
 }
 

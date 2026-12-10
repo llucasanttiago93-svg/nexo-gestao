@@ -13,8 +13,10 @@ interface ProductFormProps {
   defaultValues?: Partial<ProductFormData>;
   submitLabel?: string;
   isSubmitting?: boolean;
-  /** Produto com variações: o estoque é a soma delas e não se edita aqui. */
+  /** Na edição o estoque não se altera aqui: é a soma das variações ou muda pelo ajuste de estoque. */
   lockStock?: boolean;
+  /** Texto do rótulo do estoque quando travado. */
+  stockLabel?: string;
 }
 
 export function ProductForm({
@@ -24,6 +26,7 @@ export function ProductForm({
   submitLabel = "Salvar produto",
   isSubmitting = false,
   lockStock = false,
+  stockLabel = "Estoque",
 }: ProductFormProps) {
   const {
     register,
@@ -72,7 +75,7 @@ export function ProductForm({
           <NumberField name="costPrice" label="Preço de custo" currency register={register} errors={errors} />
           <NumberField
             name="stock"
-            label={lockStock ? "Estoque (soma das variações)" : "Estoque"}
+            label={lockStock ? stockLabel : "Estoque"}
             register={register}
             errors={errors}
             disabled={lockStock}

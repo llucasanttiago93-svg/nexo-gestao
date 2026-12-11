@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { QuickReceiptButton } from "@/features/fiscal/components/pos-receipt/QuickReceiptButton";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
@@ -27,7 +28,7 @@ export function Pos() {
       )}
 
       {dataQuery.isError && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Não foi possível carregar os produtos.</p>
+        <ErrorPanel title="Não foi possível carregar os produtos" error={dataQuery.error} onRetry={() => void dataQuery.refetch()} />
       )}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">

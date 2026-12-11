@@ -12,14 +12,14 @@ import { useDashboardQuery } from "@/features/dashboard/hooks/dashboard.queries"
 import { FiscalAlerts } from "@/features/fiscal/components/FiscalAlerts";
 
 export function Dashboard() {
-  const { data, isLoading, isError, error } = useDashboardQuery();
+  const { data, isLoading, isError, error, refetch } = useDashboardQuery();
 
   if (isLoading) {
     return <DashboardLoading />;
   }
 
   if (isError || !data) {
-    return <DashboardLoadError error={error} />;
+    return <DashboardLoadError error={error} onRetry={() => void refetch()} />;
   }
 
   return (

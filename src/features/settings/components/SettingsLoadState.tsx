@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 export function SettingsLoading() {
   return (
     <div className="space-y-6">
@@ -12,16 +13,6 @@ export function SettingsLoading() {
   );
 }
 
-export function SettingsLoadError() {
-  return (
-    <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-      <h2 className="font-semibold text-red-800">
-        Não foi possível carregar as configurações
-      </h2>
-
-      <p className="mt-1 text-sm text-red-700">
-        Tente atualizar a página ou acessar novamente.
-      </p>
-    </div>
-  );
+export function SettingsLoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  return <ErrorPanel title="Não foi possível carregar as configurações" error={error} onRetry={onRetry} showHomeLink />;
 }

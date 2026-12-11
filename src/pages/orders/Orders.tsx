@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -8,13 +9,12 @@ import { OrderMobileList } from "@/features/orders/components/OrderMobileList";
 import { OrdersToolbar } from "@/features/orders/components/OrdersToolbar";
 import { OrderTable } from "@/features/orders/components/OrderTable";
 import { useOrdersList } from "@/features/orders/hooks/useOrdersList";
-import { getErrorMessage } from "@/utils/errors";
 import { Can } from "@/features/permissions/components/Can";
 
 export function Orders() {
   const navigate = useNavigate();
   const list = useOrdersList();
-  const { data, isLoading, isFetching, isError, error } = list.query;
+  const { data, isLoading, isFetching, isError, error, refetch } = list.query;
 
   const openOrder = (id: string) => navigate(`/orders/${id}`);
 
@@ -34,12 +34,7 @@ export function Orders() {
 
   if (isError || !data) {
     return (
-      <section className="rounded-xl border border-red-200 bg-red-50 p-5">
-        <h2 className="text-sm font-semibold text-red-700">
-          Não foi possível carregar os pedidos
-        </h2>
-        <p className="mt-1 text-sm text-red-600">{getErrorMessage(error)}</p>
-      </section>
+      <ErrorPanel title="Não foi possível carregar os pedidos" error={error} onRetry={() => void refetch()} showHomeLink />
     );
   }
 

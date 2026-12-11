@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { PurchaseItemsList } from "@/features/purchases/components/PurchaseItemsList";
 import { PurchaseProductSearch } from "@/features/purchases/components/PurchaseProductSearch";
@@ -16,9 +17,7 @@ export function PurchaseCreate() {
       <PageTitle title="Nova compra" description="Registre a mercadoria que chegou do fornecedor." />
 
       {options.isError && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          Não foi possível carregar os fornecedores ou os produtos.
-        </p>
+        <ErrorPanel title="Não foi possível carregar os fornecedores ou os produtos" error={options.error} onRetry={() => void options.refetch()} />
       )}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">

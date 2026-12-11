@@ -19,7 +19,7 @@ import type { CustomerInput } from "@/features/customers/customers.types";
 export function CustomerEdit() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { data: customer, isLoading, isError, error } = useCustomerQuery(id);
+  const { data: customer, isLoading, isError, error, refetch } = useCustomerQuery(id);
   const updateCustomerMutation = useUpdateCustomerMutation();
 
   const initialValues = useMemo(
@@ -45,7 +45,7 @@ export function CustomerEdit() {
   }
 
   if (isError || !customer) {
-    return <CustomerEditError error={error} onBack={goBack} />;
+    return <CustomerEditError error={error} onBack={goBack} onRetry={() => void refetch()} />;
   }
 
   return (

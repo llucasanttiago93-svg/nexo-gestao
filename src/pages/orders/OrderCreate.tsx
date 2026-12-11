@@ -1,12 +1,12 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { useNavigate } from "react-router-dom";
 
 import { OrderCreateForm } from "@/features/orders/components/order-create/OrderCreateForm";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
-import { getErrorMessage } from "@/utils/errors";
 
 export function OrderCreate() {
   const navigate = useNavigate();
-  const { data, isLoading, isError, error } = useOrderCreateDataQuery();
+  const { data, isLoading, isError, error, refetch } = useOrderCreateDataQuery();
 
   const goBack = () => navigate("/orders");
 
@@ -25,20 +25,9 @@ export function OrderCreate() {
 
   if (isError || !data) {
     return (
-      <div className="rounded-xl border border-red-100 bg-red-50 p-6">
-        <h2 className="text-base font-semibold text-red-800">
-          Não foi possível carregar os dados
-        </h2>
-
-        <p className="mt-2 text-sm text-red-700">
-          {getErrorMessage(error, "Ocorreu um erro ao carregar clientes e produtos.")}
-        </p>
-
-        <button
-          type="button"
-          onClick={goBack}
-          className="mt-5 inline-flex h-10 items-center rounded-lg bg-[var(--color-primary)] px-4 text-sm font-medium text-white transition hover:opacity-90"
-        >
+      <div className="space-y-3">
+        <ErrorPanel title="Não foi possível carregar os dados" error={error ?? new Error("Ocorreu um erro ao carregar clientes e produtos.")} onRetry={() => void refetch()} />
+        <button type="button" onClick={goBack} className="text-sm font-medium text-[var(--color-primary)]">
           Voltar para pedidos
         </button>
       </div>

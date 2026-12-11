@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { OrderDetailsHeader } from "@/features/orders/components/order-details/OrderDetailsHeader";
@@ -7,12 +8,11 @@ import { OrderSidebar } from "@/features/orders/components/order-details/OrderSi
 import { useOrderDetailsQuery } from "@/features/orders/hooks/orders.queries";
 import { OrderInvoiceCard } from "@/features/fiscal/components/order-invoice/OrderInvoiceCard";
 import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
-import { getErrorMessage } from "@/utils/errors";
 
 export function OrderDetails() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { data: order, isLoading, isError, error } = useOrderDetailsQuery(id);
+  const { data: order, isLoading, isError, error, refetch } = useOrderDetailsQuery(id);
   const { canAccess } = useModuleAccess();
 
   const goBack = () => navigate("/orders");
@@ -32,20 +32,9 @@ export function OrderDetails() {
 
   if (isError || !order) {
     return (
-      <div className="rounded-xl border border-red-100 bg-red-50 p-6">
-        <h2 className="text-base font-semibold text-red-800">
-          Não foi possível carregar o pedido
-        </h2>
-
-        <p className="mt-2 text-sm text-red-700">
-          {getErrorMessage(error, "O pedido não foi encontrado.")}
-        </p>
-
-        <button
-          type="button"
-          onClick={goBack}
-          className="mt-5 inline-flex h-10 items-center rounded-lg bg-[var(--color-primary)] px-4 text-sm font-medium text-white transition hover:opacity-90"
-        >
+      <div className="space-y-3">
+        <ErrorPanel title="Não foi possível carregar o pedido" error={error ?? new Error("O pedido não foi encontrado.")} onRetry={() => void refetch()} />
+        <button type="button" onClick={goBack} className="text-sm font-medium text-[var(--color-primary)]">
           Voltar para pedidos
         </button>
       </div>

@@ -19,7 +19,15 @@ const Settings = () => {
   }
 
   if (profileQuery.isError || preferencesQuery.isError) {
-    return <SettingsLoadError />;
+    return (
+      <SettingsLoadError
+        error={profileQuery.error ?? preferencesQuery.error}
+        onRetry={() => {
+          void profileQuery.refetch();
+          void preferencesQuery.refetch();
+        }}
+      />
+    );
   }
 
   return (

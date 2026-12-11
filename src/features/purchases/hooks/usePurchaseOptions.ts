@@ -30,5 +30,7 @@ export function usePurchaseOptions() {
     products,
     isLoading: suppliersQuery.isLoading || productsQuery.isLoading,
     isError: suppliersQuery.isError || productsQuery.isError,
+    error: suppliersQuery.error ?? productsQuery.error,
+    refetch: () => Promise.all([suppliersQuery.refetch(), productsQuery.refetch()]),
   };
 }

@@ -1,10 +1,9 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 
 import { CustomerMobileList } from "@/features/customers/components/CustomerMobileList";
 import { CustomerTable } from "@/features/customers/components/CustomerTable";
-import { getErrorMessage } from "@/utils/errors";
-
 import type {
   Customer,
   CustomersResult,
@@ -19,6 +18,7 @@ interface CustomersListContentProps {
   onPageChange: (page: number) => void;
   onEdit: (customer: Customer) => void;
   onDelete: (customer: Customer) => void;
+  onRetry?: () => void;
 }
 
 /** Corpo da listagem: carregando, erro, vazio ou tabela + paginação. */
@@ -31,6 +31,7 @@ export function CustomersListContent({
   onPageChange,
   onEdit,
   onDelete,
+  onRetry,
 }: CustomersListContentProps) {
   const customers = data?.customers ?? [];
 
@@ -46,12 +47,7 @@ export function CustomersListContent({
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-        <p className="text-sm font-medium text-red-700">
-          Não foi possível carregar os clientes.
-        </p>
-        <p className="mt-1 text-sm text-red-600">{getErrorMessage(error)}</p>
-      </div>
+      <ErrorPanel title="Não foi possível carregar os clientes" error={error} onRetry={onRetry} />
     );
   }
 

@@ -1,6 +1,5 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
-import { getErrorMessage } from "@/utils/errors";
-
 export function DashboardLoading() {
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -37,20 +36,12 @@ export function DashboardTitle() {
   );
 }
 
-export function DashboardLoadError({ error }: { error: unknown }) {
+export function DashboardLoadError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
     <div className="space-y-5 sm:space-y-6">
       <DashboardTitle />
 
-      <section className="rounded-xl border border-red-200 bg-red-50 p-5 sm:p-6">
-        <h2 className="text-sm font-semibold text-red-700">
-          Não foi possível carregar o Dashboard
-        </h2>
-
-        <p className="mt-1 text-sm leading-6 text-red-600">
-          {getErrorMessage(error)}
-        </p>
-      </section>
+      <ErrorPanel title="Não foi possível carregar o painel" error={error} onRetry={onRetry} />
     </div>
   );
 }

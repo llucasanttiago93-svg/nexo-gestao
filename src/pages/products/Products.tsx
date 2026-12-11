@@ -22,7 +22,7 @@ import { usePermissions } from "@/features/permissions/hooks/usePermissions";
 export function Products() {
   const navigate = useNavigate();
   const list = useProductsList();
-  const { data, isLoading, isError, error, isFetching } = list.query;
+  const { data, isLoading, isError, error, isFetching, refetch } = list.query;
 
   const products = data?.products ?? [];
   const { can } = usePermissions();
@@ -37,7 +37,7 @@ export function Products() {
   }
 
   if (isError) {
-    return <ProductsLoadError error={error} />;
+    return <ProductsLoadError error={error} onRetry={() => void refetch()} />;
   }
 
   return (

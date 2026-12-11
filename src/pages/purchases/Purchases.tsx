@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -8,8 +9,6 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Can } from "@/features/permissions/components/Can";
 import { PurchasesList } from "@/features/purchases/components/PurchasesList";
 import { usePurchasesQuery } from "@/features/purchases/hooks/purchases.queries";
-import { getErrorMessage } from "@/utils/errors";
-
 const PAGE_SIZE = 10;
 
 export function Purchases() {
@@ -35,9 +34,7 @@ export function Purchases() {
       {query.isLoading && <p className="text-sm text-slate-500">Carregando compras...</p>}
 
       {query.isError && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {getErrorMessage(query.error, "Não foi possível carregar as compras.")}
-        </p>
+        <ErrorPanel title="Não foi possível carregar as compras" error={query.error} onRetry={() => void query.refetch()} />
       )}
 
       {data && data.purchases.length === 0 && (

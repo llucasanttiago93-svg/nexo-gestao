@@ -51,6 +51,7 @@ export function Customers() {
           isLoading={list.query.isLoading}
           isError={list.query.isError}
           error={list.query.error}
+          onRetry={() => void list.query.refetch()}
           hasSearch={Boolean(list.debouncedSearch)}
           onPageChange={list.setPage}
           onEdit={handleEdit}

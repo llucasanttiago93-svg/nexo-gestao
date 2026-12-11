@@ -1,5 +1,4 @@
-import { getErrorMessage } from "@/utils/errors";
-
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 export function CustomerEditLoading() {
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -17,24 +16,14 @@ export function CustomerEditLoading() {
 interface CustomerEditErrorProps {
   error: unknown;
   onBack: () => void;
+  onRetry?: () => void;
 }
 
-export function CustomerEditError({ error, onBack }: CustomerEditErrorProps) {
+export function CustomerEditError({ error, onBack, onRetry }: CustomerEditErrorProps) {
   return (
-    <div className="rounded-xl border border-red-100 bg-red-50 p-6">
-      <h2 className="text-base font-semibold text-red-800">
-        Não foi possível carregar o cliente
-      </h2>
-
-      <p className="mt-2 text-sm text-red-700">
-        {getErrorMessage(error, "O cliente não foi encontrado.")}
-      </p>
-
-      <button
-        type="button"
-        onClick={onBack}
-        className="mt-5 inline-flex h-10 items-center rounded-lg bg-[var(--color-primary)] px-4 text-sm font-medium text-white transition hover:opacity-90"
-      >
+    <div className="space-y-3">
+      <ErrorPanel title="Não foi possível carregar o cliente" error={error ?? new Error("O cliente não foi encontrado.")} onRetry={onRetry} />
+      <button type="button" onClick={onBack} className="text-sm font-medium text-[var(--color-primary)]">
         Voltar para clientes
       </button>
     </div>

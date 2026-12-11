@@ -4,6 +4,7 @@ import { AlertTriangle } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 
 import { useDeleteProductMutation } from "@/features/products/hooks/products.mutations";
+import { getErrorMessage } from "@/utils/errors";
 
 interface DeleteProductModalProps {
   open: boolean;
@@ -32,11 +33,7 @@ export function DeleteProductModal({
 
       onDeleted();
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível excluir o produto.",
-      );
+      setErrorMessage(getErrorMessage(error, "Não foi possível excluir o produto."));
     }
   }
 

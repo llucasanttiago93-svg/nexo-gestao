@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { SystemError } from "@/utils/errors";
 
 import type { InviteOrganizationUserInput } from "@/features/users/users.types";
 
@@ -36,7 +37,8 @@ export async function sendInvitation(
 
   if (error) {
     const message = await readFunctionErrorMessage(error);
-    throw new Error(message ?? FALLBACK_INVITE_ERROR);
+    if (message) throw new Error(message);
+    throw new SystemError(FALLBACK_INVITE_ERROR, `Função invite-organization-user: ${error.message}`);
   }
 
   if (!data?.success) {

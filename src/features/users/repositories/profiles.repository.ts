@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 interface ProfileNameRow {
@@ -16,9 +17,7 @@ export async function findProfileNames(userIds: string[]): Promise<Map<string, s
     .select("id, full_name")
     .in("id", userIds);
 
-  if (error) {
-    throw new Error(`Não foi possível carregar os nomes da equipe: ${error.message}`);
-  }
+  throwIfError(error, "Não foi possível carregar os nomes da equipe");
 
   return new Map(((data ?? []) as ProfileNameRow[]).map((row) => [row.id, row.full_name]));
 }

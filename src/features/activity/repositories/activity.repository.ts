@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 import type { ActivityAction, FieldChange } from "@/features/activity/activity.types";
@@ -56,7 +57,7 @@ export async function findActivityPage(
   const { data, error, count } = await query;
 
   if (error && MISSING_TABLE_CODES.includes(error.code)) return undefined;
-  if (error) throw new Error(`Não foi possível carregar o histórico: ${error.message}`);
+  throwIfError(error, "Não foi possível carregar o histórico");
 
   return { rows: ((data ?? []) as AuditLogRow[]).map(mapRow), total: count ?? 0 };
 }

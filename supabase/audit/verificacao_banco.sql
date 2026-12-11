@@ -388,6 +388,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '027 Histórico de estoque', '027_stock_movements.sql',
            to_regclass('public.stock_movements') IS NOT NULL
+    UNION ALL
+    SELECT '028 Registro de erros', '028_app_errors.sql',
+           EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'log_app_error' AND pronamespace = 'public'::regnamespace)
   ) m
 )
 

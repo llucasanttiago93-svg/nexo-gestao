@@ -1,3 +1,5 @@
+import { SystemError } from "@/utils/errors";
+
 import type {
   OrganizationUser,
   UserRole,
@@ -36,7 +38,7 @@ export function mapOrganizationUser(
   const roleRow = Array.isArray(row.role) ? row.role[0] : row.role;
 
   if (!roleRow) {
-    throw new Error("O usuário não possui um papel válido.");
+    throw new SystemError("Não foi possível carregar a equipe", `Membro sem papel válido: ${JSON.stringify(row)}`);
   }
 
   return {

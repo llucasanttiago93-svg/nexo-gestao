@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 import type { PlanResource, ResourceUsage } from "@/features/subscription/subscription.types";
@@ -14,9 +15,7 @@ async function callNumber(fn: string, args: Record<string, unknown>): Promise<nu
     throw new MissingUsageFunctionError(error.message);
   }
 
-  if (error) {
-    throw new Error(`Não foi possível carregar o uso do plano: ${error.message}`);
-  }
+  throwIfError(error, "Não foi possível carregar o uso do plano");
 
   return data === null ? null : Number(data);
 }

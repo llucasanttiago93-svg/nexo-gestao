@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 interface MemberRoleRow {
@@ -27,9 +28,7 @@ export async function findMemberRole(
     .eq("user_id", userId)
     .maybeSingle();
 
-  if (error) {
-    throw new Error("Não foi possível carregar o papel do usuário.");
-  }
+  throwIfError(error, "Não foi possível carregar o seu acesso ao sistema");
 
   if (!data) {
     return null;
@@ -49,9 +48,7 @@ export async function findRolePermissions(
     .select("permissions(module, action)")
     .eq("role_id", roleId);
 
-  if (error) {
-    throw new Error("Não foi possível carregar as permissões do usuário.");
-  }
+  throwIfError(error, "Não foi possível carregar o seu acesso ao sistema");
 
   return ((data ?? []) as unknown as RolePermissionRow[])
     .map((row) => row.permissions)

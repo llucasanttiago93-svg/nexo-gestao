@@ -1,5 +1,6 @@
 import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
+import { SystemError } from "@/utils/errors";
 
 import type { StockMovement, StockMovementType } from "@/features/inventory/inventory.types";
 import type { PageWindow } from "@/utils/pagination";
@@ -16,7 +17,8 @@ interface StockMovementRow {
   created_at: string;
 }
 
-const NOT_ACTIVATED = "O histórico de estoque ainda não está ligado nesta conta. Fale com o suporte.";
+const NOT_ACTIVATED = "O histórico de estoque ainda não está pronto nesta conta";
+const MISSING_DETAIL = "Tabela ou função do histórico de estoque não existe (migração 027).";
 const MISSING_CODES = new Set(["42P01", "PGRST205", "PGRST202"]);
 
 function mapMovement(row: StockMovementRow): StockMovement {
@@ -47,7 +49,7 @@ export async function findStockMovementsPage(
     .order("created_at", { ascending: false })
     .range(window.from, window.to);
 
-  if (error && MISSING_CODES.has(error.code)) throw new Error(NOT_ACTIVATED);
+  if (error && MISSING_CODES.has(error.code)) throw new SystemError(NOT_ACTIVATED, MISSING_DETAIL);
   throwIfError(error, "Não foi possível carregar o histórico de estoque");
 
   return {
@@ -64,6 +66,6 @@ export async function callAdjustProductStock(productId: string, newStock: number
     p_notes: notes.trim() || null,
   });
 
-  if (error && MISSING_CODES.has(error.code)) throw new Error(NOT_ACTIVATED);
+  if (error && MISSING_CODES.has(error.code)) throw new SystemError(NOT_ACTIVATED, MISSING_DETAIL);
   throwIfError(error, "Não foi possível ajustar o estoque");
 }

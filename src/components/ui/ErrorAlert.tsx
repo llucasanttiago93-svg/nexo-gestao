@@ -1,20 +1,13 @@
-import { getErrorMessage } from "@/utils/errors";
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 
 interface ErrorAlertProps {
   title: string;
   error: unknown;
-  fallback?: string;
+  /** Mostra o botão "Tentar de novo". */
+  onRetry?: () => void;
 }
 
-/** Caixa vermelha com título e a mensagem do erro. */
-export function ErrorAlert({ title, error, fallback }: ErrorAlertProps) {
-  return (
-    <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-      <p className="text-sm font-medium text-red-800">{title}</p>
-
-      <p className="mt-1 text-xs text-red-700">
-        {getErrorMessage(error, fallback)}
-      </p>
-    </div>
-  );
+/** Caixa vermelha com o que falhou, em palavras simples. */
+export function ErrorAlert({ title, error, onRetry }: ErrorAlertProps) {
+  return <ErrorPanel title={title} error={error} onRetry={onRetry} />;
 }

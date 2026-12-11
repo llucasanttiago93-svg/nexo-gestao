@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 import type {
@@ -65,9 +66,7 @@ export async function createOrganizationForCurrentUser(
     p_document: document,
   });
 
-  if (error) {
-    throw new Error(error.message);
-  }
+  throwIfError(error, "Não foi possível criar a empresa");
 
   return data as string;
 }

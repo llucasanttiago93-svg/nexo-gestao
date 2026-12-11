@@ -1,3 +1,4 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { ActivityAreaFilter } from "@/features/activity/components/ActivityAreaFilter";
 import { ActivityList } from "@/features/activity/components/ActivityList";
@@ -17,9 +18,7 @@ export function Activity() {
       {isLoading && <div className="h-64 animate-pulse rounded-xl bg-slate-100" />}
 
       {isError && (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error instanceof Error ? error.message : "Não foi possível carregar o histórico."}
-        </p>
+        <ErrorPanel title="Não foi possível carregar o histórico" error={error} onRetry={() => void page.query.refetch()} />
       )}
 
       {data && <ActivityList result={data} isFetching={isFetching} onPageChange={page.setPage} />}

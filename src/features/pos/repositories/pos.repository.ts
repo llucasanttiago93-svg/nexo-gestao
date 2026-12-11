@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { throwIfError } from "@/lib/database-error";
+import { SystemError } from "@/utils/errors";
 
 import type { PosSaleInput, PosSaleResult } from "@/features/pos/pos.types";
 
@@ -19,7 +20,7 @@ export async function callCreatePosSale(input: PosSaleInput): Promise<PosSaleRes
   });
 
   if (error?.code === "PGRST202") {
-    throw new Error("O PDV ainda não está ligado nesta conta. Fale com o suporte.");
+    throw new SystemError("O PDV ainda não está pronto nesta conta", "Função create_pos_sale não existe (migração 023).");
   }
 
   throwIfError(error, "Não foi possível finalizar a venda");

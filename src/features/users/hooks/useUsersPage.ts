@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useCurrentOrganizationIdQuery } from "@/features/organization/hooks/organization.queries";
+import { getErrorMessage } from "@/utils/errors";
 import {
   useInviteOrganizationUser,
   useUpdateUserRole,
@@ -58,7 +59,7 @@ export function useUsersPage() {
       onError: (error) => {
         setFeedback({
           type: "error",
-          message: error.message || "Não foi possível enviar o convite.",
+          message: getErrorMessage(error, "Não foi possível enviar o convite."),
         });
       },
     });

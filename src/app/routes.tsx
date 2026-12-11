@@ -24,6 +24,7 @@ import { Products } from "@/pages/products/Products";
 import Reports from "@/pages/reports/Reports";
 import Settings from "@/pages/settings/Settings";
 import { Subscription } from "@/pages/subscription/Subscription";
+import { SystemErrors } from "@/pages/system-errors/SystemErrors";
 import { Users } from "@/pages/users/Users";
 
 import type { PermissionKey } from "@/features/permissions/permissions.types";
@@ -79,6 +80,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/reports", title: "Relatórios", module: "reports", permission: "reports.view", element: <Reports /> },
   { path: "/users", title: "Usuários", module: "users", permission: "users.view", element: <Users /> },
   { path: "/activity", title: "Histórico", permission: "settings.view", element: <Activity /> },
+  { path: "/system-errors", title: "Erros do sistema", permission: "settings.view", element: <SystemErrors /> },
   { path: "/settings", title: "Configurações", allowWhenInactive: true, permission: "settings.view", element: <Settings /> },
   { path: "/subscription", title: "Assinatura", allowWhenInactive: true, element: <Subscription /> },
 ];

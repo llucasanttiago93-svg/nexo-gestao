@@ -7,6 +7,7 @@ import {
 
 import { ModuleGate } from "@/app/ModuleGate";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { protectedRoutes, publicRoutes } from "@/app/routes";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CreateOrganization } from "@/pages/onboarding/CreateOrganization";
@@ -39,9 +40,11 @@ export function AppRouter() {
             element={
               <ProtectedRoute>
                 <AppLayout currentPage={title}>
-                  <ModuleGate module={module} permission={permission} allowWhenInactive={allowWhenInactive}>
-                    {element}
-                  </ModuleGate>
+                  <ErrorBoundary key={path}>
+                    <ModuleGate module={module} permission={permission} allowWhenInactive={allowWhenInactive}>
+                      {element}
+                    </ModuleGate>
+                  </ErrorBoundary>
                 </AppLayout>
               </ProtectedRoute>
             }

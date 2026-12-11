@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   BarChart3,
   CircleDollarSign,
   CreditCard,
@@ -61,6 +62,7 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
 export const FOOTER_NAVIGATION: NavigationItem[] = [
   { to: "/users", label: "Equipe", icon: UserCog, module: "users", permission: "users.view" },
   { to: "/activity", label: "Histórico", icon: History, permission: "settings.view" },
+  { to: "/system-errors", label: "Erros do sistema", icon: AlertTriangle, permission: "settings.view" },
   { to: "/subscription", label: "Assinatura", icon: CreditCard },
   { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
 ];

@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 import type {
@@ -69,7 +70,7 @@ export async function findSubscription(organizationId: string): Promise<Subscrip
     .maybeSingle();
 
   if (isMissingTable(error)) return undefined;
-  if (error) throw new Error(`Não foi possível carregar a assinatura: ${error.message}`);
+  throwIfError(error, "Não foi possível carregar a assinatura");
   if (!data) return null;
 
   const row = data as unknown as SubscriptionRow;
@@ -93,7 +94,7 @@ export async function findPublicPlans(): Promise<Plan[]> {
     .order("sort_order", { ascending: true });
 
   if (isMissingTable(error)) return [];
-  if (error) throw new Error(`Não foi possível carregar os planos: ${error.message}`);
+  throwIfError(error, "Não foi possível carregar os planos");
 
   return ((data ?? []) as unknown as PlanRow[]).map(mapPlan);
 }

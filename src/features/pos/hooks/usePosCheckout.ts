@@ -4,6 +4,7 @@ import { calculateOrderTotal } from "@/features/orders/services/order-cart.servi
 import { useFinishPosSaleMutation } from "@/features/pos/hooks/pos.mutations";
 import { calculateChange } from "@/features/pos/pos.rules";
 import { parseBrazilianDecimal } from "@/utils/decimal";
+import { getErrorMessage } from "@/utils/errors";
 
 import type { OrderCreateItem } from "@/features/orders/orders.types";
 import type { PosPaymentMethod, PosSaleResult } from "@/features/pos/pos.types";
@@ -60,7 +61,7 @@ export function usePosCheckout(cart: CheckoutCart) {
     change: isCash && received > 0 ? calculateChange(total, received) : null,
     finish: () => finish().catch(() => undefined),
     isFinishing: mutation.isPending,
-    error: mutation.error instanceof Error ? mutation.error.message : null,
+    error: mutation.error ? getErrorMessage(mutation.error, "Não foi possível finalizar a venda.") : null,
     lastSale,
     dismissLastSale: () => setLastSale(null),
   };

@@ -1,5 +1,6 @@
 import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
+import { SystemError } from "@/utils/errors";
 
 import {
   mapPurchase,
@@ -16,11 +17,11 @@ import type {
 } from "@/features/purchases/purchases.types";
 import type { PageWindow } from "@/utils/pagination";
 
-const NOT_ACTIVATED = "As compras ainda não estão ligadas nesta conta. Fale com o suporte.";
+const NOT_ACTIVATED = "As compras ainda não estão prontas nesta conta";
 const MISSING_CODES = new Set(["42P01", "PGRST205", "PGRST202"]);
 
 function assertActivated(code: string | undefined) {
-  if (code && MISSING_CODES.has(code)) throw new Error(NOT_ACTIVATED);
+  if (code && MISSING_CODES.has(code)) throw new SystemError(NOT_ACTIVATED, `[${code}] Tabelas ou função de compras não existem (migração 025).`);
 }
 
 export async function findPurchasesPage(

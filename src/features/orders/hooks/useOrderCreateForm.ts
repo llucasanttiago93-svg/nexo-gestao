@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useCreateOrderMutation } from "@/features/orders/hooks/orders.mutations";
 import { useOrderCart } from "@/features/orders/hooks/useOrderCart";
+import { getErrorMessage } from "@/utils/errors";
 import {
   calculateOrderTotal,
   parseAmount,
@@ -60,7 +61,7 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
     total: calculateOrderTotal(cart.subtotal, discount, shipping),
     canSubmit,
     isSubmitting: mutation.isPending,
-    errorMessage: mutation.error instanceof Error ? mutation.error.message : null,
+    errorMessage: mutation.error ? getErrorMessage(mutation.error, "Não foi possível salvar o pedido.") : null,
     handleSubmit,
   };
 }

@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ClipboardCheck, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTitle } from "@/components/ui/PageTitle";
@@ -48,6 +48,17 @@ export function Products() {
           description="Gerencie seu catálogo e acompanhe o estoque."
         />
 
+        <div className="flex flex-col gap-2 sm:flex-row">
+        <Can permission="inventory.edit">
+          <button
+            type="button"
+            onClick={() => navigate("/products/stock-count")}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 py-3 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50 sm:w-auto sm:py-2.5"
+          >
+            <ClipboardCheck size={18} />
+            Contar estoque
+          </button>
+        </Can>
         <Can permission="products.create">
           <button
             type="button"
@@ -58,6 +69,7 @@ export function Products() {
             Novo produto
           </button>
         </Can>
+        </div>
       </section>
 
       <section className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white shadow-sm">

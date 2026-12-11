@@ -6,6 +6,7 @@ import { Login } from "@/pages/auth/Login";
 import { CustomerCreate } from "@/pages/customers/CustomerCreate";
 import { CustomerEdit } from "@/pages/customers/CustomerEdit";
 import { Customers } from "@/pages/customers/Customers";
+import { StockCount } from "@/pages/products/StockCount";
 import { PurchaseCreate } from "@/pages/purchases/PurchaseCreate";
 import { QuoteCreate } from "@/pages/quotes/QuoteCreate";
 import { QuoteDetails } from "@/pages/quotes/QuoteDetails";
@@ -65,6 +66,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
 
   { path: "/products", title: "Produtos", module: "products", permission: "products.view", element: <Products /> },
   { path: "/products/new", title: "Novo produto", module: "products", permission: "products.create", element: <ProductCreate /> },
+  { path: "/products/stock-count", title: "Contagem de estoque", module: "products", permission: "inventory.edit", element: <StockCount /> },
   { path: "/products/:id/edit", title: "Editar produto", module: "products", permission: "products.edit", element: <ProductEdit /> },
 
   { path: "/pos", title: "PDV", module: "pos", permission: "orders.create", element: <Pos /> },

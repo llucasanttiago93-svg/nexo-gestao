@@ -30,15 +30,15 @@ describe("getDraftProblems", () => {
     input.issuer.address.cityCode = "";
     const problems = getDraftProblems(input);
 
-    expect(problems).toContain("O CNPJ da empresa está vazio ou errado (Configurações).");
-    expect(problems).toContain("Endereço da empresa incompleto: cidade (preencha pelo CEP) (Configurações).");
+    expect(problems).toContain("O CNPJ da empresa está vazio ou errado (Configurações › Perfil da empresa).");
+    expect(problems).toContain("Endereço da empresa incompleto: cidade (preencha pelo CEP) (Configurações › Perfil da empresa).");
   });
 
   it("regime normal precisa da alíquota de ICMS", () => {
     const input = sampleDraftInput();
     input.issuer.regime = "real";
     input.issuer.icmsRate = 0;
-    expect(getDraftProblems(input)).toContain("Informe a alíquota de ICMS da empresa (Configurar nota fiscal).");
+    expect(getDraftProblems(input)).toContain("Informe a alíquota de ICMS da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
   });
 
   it("marketplace precisa do marketplace e do nome da loja", () => {

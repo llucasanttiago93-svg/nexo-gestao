@@ -12,7 +12,7 @@ interface FiscalNumberingSectionProps {
 }
 
 const ENVIRONMENTS: { value: FiscalEnvironment; label: string; hint: string }[] = [
-  { value: "homologation", label: "Teste", hint: "Notas sem valor fiscal, grátis. Use para treinar e conferir." },
+  { value: "homologation", label: "Teste", hint: "Notas sem valor fiscal. Use para treinar e conferir. Na Dotcompany, cada nota de teste autorizada também gasta R$ 0,04." },
   { value: "production", label: "Notas de verdade", hint: "Notas válidas, cobradas pelo provedor. Só mude depois de testar." },
 ];
 

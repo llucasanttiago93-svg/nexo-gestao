@@ -24,15 +24,15 @@ export function getAddressGaps(address: FiscalAddress | null): string[] {
 export function getIssuerProblems(issuer: FiscalIssuer): string[] {
   const problems: string[] = [];
 
-  if (!isValidCnpj(issuer.cnpj)) problems.push("O CNPJ da empresa está vazio ou errado (Configurações).");
-  if (!issuer.legalName.trim()) problems.push("Falta a razão social da empresa (Configurar nota fiscal).");
-  if (!digitsOnly(issuer.stateRegistration)) problems.push("Falta a inscrição estadual da empresa (Configurar nota fiscal).");
+  if (!isValidCnpj(issuer.cnpj)) problems.push("O CNPJ da empresa está vazio ou errado (Configurações › Perfil da empresa).");
+  if (!issuer.legalName.trim()) problems.push("Falta a razão social da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
+  if (!digitsOnly(issuer.stateRegistration)) problems.push("Falta a inscrição estadual da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
 
   const gaps = getAddressGaps(issuer.address);
-  if (gaps.length) problems.push(`Endereço da empresa incompleto: ${gaps.join(", ")} (Configurações).`);
+  if (gaps.length) problems.push(`Endereço da empresa incompleto: ${gaps.join(", ")} (Configurações › Perfil da empresa).`);
 
   if (usesNormalIcms(issuer.regime) && issuer.icmsRate <= 0) {
-    problems.push("Informe a alíquota de ICMS da empresa (Configurar nota fiscal).");
+    problems.push("Informe a alíquota de ICMS da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
   }
 
   return problems;

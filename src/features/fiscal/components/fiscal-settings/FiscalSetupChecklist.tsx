@@ -44,7 +44,7 @@ export function FiscalSetupChecklist({ settings }: { settings: FiscalSettings })
         <Step done={certificate === "ok" || certificate === "expiring"} title="4. Certificado digital enviado e em dia" />
         <Step done={settings.environment === "production"} title="5. Testar e depois mudar para notas de verdade">
           <p className="mt-1 text-[var(--color-text-secondary)]">
-            Emita algumas notas de teste (grátis). Quando der certo, mude o ambiente para &quot;Notas de verdade&quot;.
+            Emita algumas notas de teste (não valem como nota de verdade). Quando der certo, mude o ambiente para &quot;Notas de verdade&quot;.
           </p>
         </Step>
       </ol>

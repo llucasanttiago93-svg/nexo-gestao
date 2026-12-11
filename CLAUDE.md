@@ -3,6 +3,8 @@
 ERP web em React 19 + TypeScript + Vite, com Supabase (Postgres, Auth, Edge Functions) como backend.
 Dados remotos via TanStack Query; formulários com react-hook-form + zod; estilos com Tailwind.
 
+Estado atual do projeto e próximos passos: [docs/PROXIMOS-PASSOS.md](docs/PROXIMOS-PASSOS.md).
+
 Toda alteração deve seguir as regras abaixo. O ESLint ([eslint.config.js](eslint.config.js)) verifica
 boa parte delas automaticamente: `npm run lint` precisa terminar sem erros.
 

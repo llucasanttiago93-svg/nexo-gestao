@@ -8,6 +8,7 @@ import { CustomerEdit } from "@/pages/customers/CustomerEdit";
 import { Customers } from "@/pages/customers/Customers";
 import { StockCount } from "@/pages/products/StockCount";
 import { PurchaseCreate } from "@/pages/purchases/PurchaseCreate";
+import { PurchaseReorder } from "@/pages/purchases/PurchaseReorder";
 import { QuoteCreate } from "@/pages/quotes/QuoteCreate";
 import { QuoteDetails } from "@/pages/quotes/QuoteDetails";
 import { Quotes } from "@/pages/quotes/Quotes";
@@ -89,6 +90,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
 
   { path: "/purchases", title: "Compras", module: "purchases", permission: "purchases.view", element: <Purchases /> },
   { path: "/purchases/new", title: "Nova compra", module: "purchases", permission: "purchases.create", element: <PurchaseCreate /> },
+  { path: "/purchases/reorder", title: "O que comprar", module: "purchases", permission: "purchases.view", element: <PurchaseReorder /> },
   { path: "/purchases/:id", title: "Detalhes da compra", module: "purchases", permission: "purchases.view", element: <PurchaseDetails /> },
   { path: "/suppliers", title: "Fornecedores", module: "purchases", permission: "purchases.view", element: <Suppliers /> },
   { path: "/suppliers/new", title: "Novo fornecedor", module: "purchases", permission: "purchases.create", element: <SupplierCreate /> },

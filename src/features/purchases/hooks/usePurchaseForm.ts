@@ -20,12 +20,12 @@ function today(): string {
 }
 
 /** Estado da tela "Nova compra": fornecedor, itens, pagamento e envio. */
-export function usePurchaseForm(products: PurchaseProduct[]) {
+export function usePurchaseForm(products: PurchaseProduct[], initialItems: PurchaseDraftItem[] = []) {
   const navigate = useNavigate();
   const mutation = useCreatePurchaseMutation();
   const [supplierId, setSupplierId] = useState("");
   const [term, setTerm] = useState("");
-  const [items, setItems] = useState<PurchaseDraftItem[]>([]);
+  const [items, setItems] = useState<PurchaseDraftItem[]>(initialItems);
   const [purchaseDate, setPurchaseDate] = useState(today);
   const [installments, setInstallments] = useState(1);
   const [firstDueDate, setFirstDueDate] = useState(today);

@@ -1,5 +1,5 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
-import { Plus } from "lucide-react";
+import { ListChecks, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -9,6 +9,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { Can } from "@/features/permissions/components/Can";
 import { PurchasesList } from "@/features/purchases/components/PurchasesList";
 import { usePurchasesQuery } from "@/features/purchases/hooks/purchases.queries";
+
 const PAGE_SIZE = 10;
 
 export function Purchases() {
@@ -20,6 +21,14 @@ export function Purchases() {
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageTitle title="Compras" description="Entrada de mercadorias dos fornecedores." />
+        <div className="flex flex-col gap-2 sm:flex-row">
+        <Link
+          to="/purchases/reorder"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition hover:bg-slate-50"
+        >
+          <ListChecks className="h-4 w-4" />
+          O que comprar
+        </Link>
         <Can permission="purchases.create">
           <Link
             to="/purchases/new"
@@ -29,6 +38,7 @@ export function Purchases() {
             Nova compra
           </Link>
         </Can>
+        </div>
       </div>
 
       {query.isLoading && <p className="text-sm text-slate-500">Carregando compras...</p>}

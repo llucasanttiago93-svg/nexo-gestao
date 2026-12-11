@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { PurchaseItemsList } from "@/features/purchases/components/PurchaseItemsList";
@@ -6,11 +8,20 @@ import { PurchaseSidePanel } from "@/features/purchases/components/PurchaseSideP
 import { usePurchaseForm } from "@/features/purchases/hooks/usePurchaseForm";
 import { usePurchaseOptions } from "@/features/purchases/hooks/usePurchaseOptions";
 
+import type { PurchaseDraftItem } from "@/features/purchases/purchases.types";
+
+/** Itens vindos da tela "O que comprar" (sugestão de compra). */
+function readSuggestedItems(state: unknown): PurchaseDraftItem[] {
+  const items = (state as { items?: unknown } | null)?.items;
+  return Array.isArray(items) ? (items as PurchaseDraftItem[]) : [];
+}
+
 const CARD = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5";
 
 export function PurchaseCreate() {
   const options = usePurchaseOptions();
-  const form = usePurchaseForm(options.products);
+  const location = useLocation();
+  const form = usePurchaseForm(options.products, readSuggestedItems(location.state));
 
   return (
     <div className="space-y-5">

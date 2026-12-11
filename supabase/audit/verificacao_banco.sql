@@ -395,6 +395,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     SELECT '029 Código de barras e dados fiscais', '029_product_fiscal_fields.sql',
            EXISTS (SELECT 1 FROM information_schema.columns
                    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'ncm')
+    UNION ALL
+    SELECT '030 Nota fiscal', '030_fiscal.sql',
+           to_regclass('public.fiscal_provider_credentials') IS NOT NULL
   ) m
 )
 

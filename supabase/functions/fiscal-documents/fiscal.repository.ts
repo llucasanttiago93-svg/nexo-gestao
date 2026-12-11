@@ -102,10 +102,18 @@ export async function findDocument(admin: SupabaseClient, organizationId: string
 }
 
 export async function updateDocument(admin: SupabaseClient, documentId: string, values: Record<string, unknown>) {
-  const { error } = await admin
-    .from("fiscal_documents")
-    .update({ ...values, updated_at: new Date().toISOString() })
-    .eq("id", documentId);
+  const write = (fields: Record<string, unknown>) =>
+    admin.from("fiscal_documents").update({ ...fields, updated_at: new Date().toISOString() }).eq("id", documentId);
+
+  let { error } = await write(values);
+
+  // Número que já existe em outra nota do Nexo (ex.: numeração feita por outra empresa de nota):
+  // a resposta da SEFAZ é gravada mesmo assim, só sem o número, para nunca perder uma nota autorizada.
+  if (error?.code === "23505" && ("number" in values || "series" in values)) {
+    console.error("Número da nota repetido no Nexo; gravando sem o número", documentId, values.number);
+    const { number: _number, series: _series, ...rest } = values;
+    ({ error } = await write(rest));
+  }
 
   if (error) fail("Erro ao atualizar fiscal_documents", error);
 }
@@ -121,4 +129,28 @@ export async function claimForSending(admin: SupabaseClient, documentId: string)
 
   if (error) fail("Erro ao marcar a nota como enviando", error);
   return (data ?? []).length > 0;
+}
+
+const COUNTER_COLUMN = {
+  production: { nfe: "nfe_next_number", nfce: "nfce_next_number" },
+  homologation: { nfe: "test_nfe_next_number", nfce: "test_nfce_next_number" },
+} as const;
+
+/**
+ * O provedor que numera sozinho (Dotcompany) usou o número N: o contador do Nexo passa a N + 1.
+ * Assim, se a empresa voltar para a outra empresa de nota, nenhum número se repete. Só avança.
+ */
+export async function advanceNextNumber(
+  admin: SupabaseClient,
+  organizationId: string,
+  used: { model: FiscalModel; environment: FiscalEnvironment; number: number },
+) {
+  const column = COUNTER_COLUMN[used.environment][used.model];
+  const { error } = await admin
+    .from("fiscal_settings")
+    .update({ [column]: used.number + 1 })
+    .eq("organization_id", organizationId)
+    .lte(column, used.number);
+
+  if (error) console.error("Erro ao avançar a numeração", error);
 }

@@ -4,11 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { WAITING_REASON, isFinal, resultToValues } from "./document.update.rules.ts";
 import { FiscalError, ProviderUnavailableError, ProviderValidationError } from "./errors.ts";
-import { claimForSending, findDocument, findSettings, updateDocument, type DocumentRow } from "./fiscal.repository.ts";
+import { advanceNextNumber, claimForSending, findDocument, findSettings, updateDocument, type DocumentRow } from "./fiscal.repository.ts";
 import { loadProvider } from "./providers.ts";
 import { buildRandomCode, formatBrasiliaDate, normalizeCancelReason, prepareForSend } from "./send.rules.ts";
 
 import type { DocumentRef, FiscalProvider } from "./provider.types.ts";
+import type { ProviderResult } from "./send.rules.ts";
 
 export interface Clients {
   user: SupabaseClient;
@@ -32,6 +33,14 @@ export function toRef(document: DocumentRow): DocumentRef {
     providerId: document.provider_id,
     issuerDocument: String(((document.payload.emit ?? {}) as Record<string, unknown>).CNPJ ?? ""),
   };
+}
+
+/** Grava a resposta do provedor e mantém o contador do Nexo à frente do número usado. */
+async function saveResult(clients: Clients, document: DocumentRow, result: ProviderResult, values = resultToValues(result, document)) {
+  await updateDocument(clients.admin, document.id, values);
+  if (result.number !== null && result.number > 0) {
+    await advanceNextNumber(clients.admin, clients.organizationId, { model: document.model, environment: document.environment, number: result.number });
+  }
 }
 
 async function reserveNumber(user: SupabaseClient, documentId: string): Promise<number> {
@@ -73,7 +82,7 @@ async function send(clients: Clients, document: DocumentRow, provider: FiscalPro
 
   try {
     const result = await provider.emit({ documentId: document.id, model: document.model, environment: document.environment, payload });
-    await updateDocument(clients.admin, document.id, resultToValues(result, document));
+    await saveResult(clients, document, result);
   } catch (error) {
     await recordSendFailure(clients.admin, document.id, error);
   }
@@ -110,7 +119,7 @@ export async function emitDocument(clients: Clients, documentId: string) {
 
   const previous = await findPreviousResult(provider, document);
   if (previous) {
-    await updateDocument(clients.admin, document.id, resultToValues(previous, document));
+    await saveResult(clients, document, previous);
   } else {
     await send(clients, document, provider);
   }
@@ -130,7 +139,7 @@ export async function refreshDocument(clients: Clients, documentId: string) {
 
   const keepStatus = document.status === "cancelled" || (document.status === "rejected" && result.status === "not_found");
   const values = resultToValues(result, document);
-  await updateDocument(clients.admin, document.id, keepStatus ? { pdf_url: values.pdf_url, xml_url: values.xml_url } : values);
+  await saveResult(clients, document, result, keepStatus ? { pdf_url: values.pdf_url, xml_url: values.xml_url } : values);
 
   return findDocument(clients.admin, clients.organizationId, documentId);
 }

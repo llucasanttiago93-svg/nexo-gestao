@@ -199,7 +199,15 @@ USING (
     AND number IS NULL
 );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.fiscal_documents TO authenticated;
+-- Pelo app só dá para gravar o conteúdo do rascunho. Chave, protocolo, situação final e links
+-- dos arquivos só são gravados pela Edge Function (que usa a chave de serviço).
+REVOKE INSERT, UPDATE ON public.fiscal_documents FROM authenticated;
+GRANT SELECT, DELETE ON public.fiscal_documents TO authenticated;
+GRANT INSERT (organization_id, user_id, order_id, model, environment, series, status,
+              payload, total, recipient_name, recipient_document)
+    ON public.fiscal_documents TO authenticated;
+GRANT UPDATE (payload, total, recipient_name, recipient_document, updated_at)
+    ON public.fiscal_documents TO authenticated;
 
 -- ------------------------------------------------------------
 -- 4. Próximo número da nota (sem pular nem repetir)

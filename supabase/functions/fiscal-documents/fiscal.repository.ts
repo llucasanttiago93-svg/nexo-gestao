@@ -31,10 +31,12 @@ export interface DocumentRow {
   provider_id: string | null;
   access_key: string | null;
   protocol: string | null;
+  pdf_url: string | null;
+  xml_url: string | null;
 }
 
 const DOCUMENT_COLUMNS =
-  "id, organization_id, model, environment, series, number, status, payload, provider, provider_id, access_key, protocol";
+  "id, organization_id, model, environment, series, number, status, payload, provider, provider_id, access_key, protocol, pdf_url, xml_url";
 
 function fail(context: string, error: unknown): never {
   console.error(context, error);

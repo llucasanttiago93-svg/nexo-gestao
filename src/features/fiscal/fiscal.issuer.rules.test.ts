@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildIssuer, defaultFiscalSettings, getCertificateState, getNextNumber } from "@/features/fiscal/fiscal.issuer.rules";
+import { buildIssuer, defaultFiscalSettings, getCertificateState, getNextNumber, needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
 import { buildIssuerEmit } from "@/features/fiscal/fiscal.payload.rules";
 import { getIssuerProblems } from "@/features/fiscal/fiscal.validation.rules";
 
@@ -63,5 +63,40 @@ describe("certificado e numeração", () => {
 
     expect(getNextNumber(settings, "nfe")).toBe(3);
     expect(getNextNumber({ ...settings, environment: "production" }, "nfe")).toBe(1049);
+  });
+});
+
+describe("needsProviderResync", () => {
+  const settings = { ...defaultFiscalSettings(), legalName: "Loja", nfeNextNumber: 10 };
+  const input = {
+    taxRegime: settings.taxRegime,
+    legalName: "Loja",
+    stateRegistration: "",
+    municipalRegistration: "",
+    cnae: "",
+    environment: settings.environment,
+    nfeSeries: 1,
+    nfeNextNumber: 10,
+    nfceSeries: 1,
+    nfceNextNumber: 1,
+    icmsRate: 0,
+    simplesCreditRate: 0,
+    pisRate: null,
+    cofinsRate: null,
+    additionalInfo: "",
+  };
+
+  it("não reenvia quando só mudam alíquotas ou observações", () => {
+    expect(needsProviderResync(settings, { ...input, icmsRate: 18, additionalInfo: "Obrigado" })).toBe(false);
+  });
+
+  it("reenvia quando muda ambiente, numeração ou dados da empresa", () => {
+    expect(needsProviderResync(settings, { ...input, environment: "production" })).toBe(true);
+    expect(needsProviderResync(settings, { ...input, nfeNextNumber: 1049 })).toBe(true);
+    expect(needsProviderResync(settings, { ...input, stateRegistration: "123" })).toBe(true);
+  });
+
+  it("começa pela Dotcompany", () => {
+    expect(defaultFiscalSettings().provider).toBe("dotcompany");
   });
 });

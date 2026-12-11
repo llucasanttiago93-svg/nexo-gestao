@@ -27,6 +27,15 @@ export interface EmitRequest {
   payload: InfNFe;
 }
 
+/** Ambiente e numeração da empresa, para o provedor que controla a numeração. */
+export interface IssuerOptions {
+  environment: FiscalEnvironment;
+  nfeSeries: number;
+  nfceSeries: number;
+  /** Próximo número de verdade (ex.: continuar do Bling). O provedor só aplica se for para avançar. */
+  nextNumbers: { nfe: number; nfce: number } | null;
+}
+
 export interface CancelResult {
   accepted: boolean;
   code: string | null;
@@ -38,7 +47,7 @@ export interface FiscalProvider {
   /** true = o provedor escolhe o número da nota (Dotcompany). */
   readonly numbersOwnedByProvider: boolean;
   verify(): Promise<void>;
-  configureIssuer(emit: Record<string, unknown>): Promise<void>;
+  configureIssuer(emit: Record<string, unknown>, options: IssuerOptions): Promise<void>;
   uploadCertificate(fileBase64: string, password: string, extension: string): Promise<CertificateInfo>;
   setNfceCsc(id: string, token: string): Promise<void>;
   emit(request: EmitRequest): Promise<ProviderResult>;

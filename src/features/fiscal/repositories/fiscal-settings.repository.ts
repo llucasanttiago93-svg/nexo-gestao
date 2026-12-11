@@ -22,10 +22,12 @@ export async function findFiscalSettings(organizationId: string): Promise<Fiscal
   return data ? mapFiscalSettings(data as unknown as FiscalSettingsRow) : null;
 }
 
-export async function upsertFiscalSettings(organizationId: string, input: FiscalSettingsInput): Promise<FiscalSettings> {
+/** resetProviderSync = o provedor precisa receber de novo os dados da empresa antes da próxima nota. */
+export async function upsertFiscalSettings(organizationId: string, input: FiscalSettingsInput, resetProviderSync = false): Promise<FiscalSettings> {
+  const values = { organization_id: organizationId, ...toFiscalSettingsPayload(input), ...(resetProviderSync ? { provider_synced_at: null } : {}) };
   const { data, error } = await supabase
     .from("fiscal_settings")
-    .upsert({ organization_id: organizationId, ...toFiscalSettingsPayload(input) }, { onConflict: "organization_id" })
+    .upsert(values, { onConflict: "organization_id" })
     .select(FISCAL_SETTINGS_SELECT)
     .single();
 

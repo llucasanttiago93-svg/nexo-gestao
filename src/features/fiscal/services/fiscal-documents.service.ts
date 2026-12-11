@@ -86,7 +86,7 @@ export async function sendInvoice(document: FiscalDocument): Promise<void> {
 
   const settings = await getFiscalSettings();
   if (!settings.providerAccount) throw new Error("Conecte o provedor de nota fiscal antes (Notas fiscais > Configurar).");
-  if (settings.provider === "dadosjah" && !settings.providerSyncedAt) await syncIssuerWithProvider();
+  if (!settings.providerSyncedAt) await syncIssuerWithProvider();
 
   await invokeFiscalFunction("emit", { documentId: document.id });
 }

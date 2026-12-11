@@ -19,7 +19,7 @@ export function ProviderCredentialsFields(props: ProviderCredentialsFieldsProps)
       <Input
         id="provider-api-key"
         label="Chave da API da Dotcompany"
-        helperText="Começa com dc_live_ (de verdade) ou dc_test_ (teste). Fica no painel da Dotcompany."
+        helperText="Fica no painel da Dotcompany. A que começa com dc_test_ só emite notas de teste; para notas de verdade, use a dc_live_."
         autoComplete="off"
         value={props.apiKey}
         onChange={(event) => props.onApiKey(event.target.value)}

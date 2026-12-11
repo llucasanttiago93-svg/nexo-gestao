@@ -50,7 +50,12 @@ export async function syncIssuer(clients: Clients, body: Json) {
 
   const settings = await findSettings(clients.admin, clients.organizationId);
   const provider = await loadProvider(clients.admin, clients.organizationId, settings.provider);
-  await provider.configureIssuer(emit);
+  await provider.configureIssuer(emit, {
+    environment: settings.environment,
+    nfeSeries: settings.nfe_series,
+    nfceSeries: settings.nfce_series,
+    nextNumbers: { nfe: settings.nfe_next_number, nfce: settings.nfce_next_number },
+  });
 
   const syncedAt = new Date().toISOString();
   await updateSettings(clients.admin, clients.organizationId, { provider_synced_at: syncedAt });
@@ -80,6 +85,8 @@ export async function uploadCertificate(clients: Clients, body: Json) {
   await updateSettings(clients.admin, clients.organizationId, {
     certificate_expires_at: info.expiresAt,
     certificate_holder: info.holder,
+    // Na Dotcompany o emissor nasce do certificado: os dados da empresa vão de novo na próxima nota.
+    ...(settings.provider === "dotcompany" ? { provider_synced_at: null } : {}),
   });
   return info;
 }

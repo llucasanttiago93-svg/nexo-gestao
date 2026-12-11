@@ -3,7 +3,8 @@ import { buildIssuerEmit } from "@/features/fiscal/fiscal.payload.rules";
 import { getIssuerProblems } from "@/features/fiscal/fiscal.validation.rules";
 import { invokeFiscalFunction } from "@/features/fiscal/repositories/fiscal-function.repository";
 import { upsertFiscalSettings } from "@/features/fiscal/repositories/fiscal-settings.repository";
-import { getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
+import { getFiscalSettings, getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
+import { needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
 import { fileToBase64, getFileExtension } from "@/utils/files";
 
 import type { CertificateInput, ConnectProviderInput, FiscalSettingsInput, NfceCscInput } from "@/features/fiscal/fiscal.inputs";
@@ -11,7 +12,8 @@ import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
 
 
 export async function saveFiscalSettings(input: FiscalSettingsInput): Promise<FiscalSettings> {
-  return upsertFiscalSettings(await getCurrentOrganizationId(), input);
+  const previous = await getFiscalSettings();
+  return upsertFiscalSettings(await getCurrentOrganizationId(), input, needsProviderResync(previous, input));
 }
 
 /** Testa o login no provedor e guarda no servidor (cifrado). */

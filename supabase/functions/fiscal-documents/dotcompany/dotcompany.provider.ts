@@ -1,10 +1,11 @@
-// Plano B: Dotcompany (https://api.dotcompany.com.br/api/v1).
-// O número e a série da nota são controlados pela Dotcompany: configure lá uma série diferente
-// da usada na Dados Jah (ex.: série 2) para nunca repetir número.
+// Provedor principal: Dotcompany (https://api.dotcompany.com.br/api/v1).
+// A Dotcompany controla o número da nota. O Nexo manda a série e o próximo número
+// (ex.: continuar do Bling) pelo perfil fiscal, e ela só deixa a numeração avançar.
 
 import { FiscalError } from "../errors.ts";
 import { requestJson } from "../http.ts";
 import { buildBody, parseListedNote, parseNote } from "./dotcompany.mapper.ts";
+import { buildFiscalProfile, environmentToTpAmb, parseNumbering, pickEmitterRef } from "./dotcompany.profile.ts";
 
 import type { CertificateInfo, DocumentRef, DotcompanySecret, EmitRequest, FiscalProvider } from "../provider.types.ts";
 
@@ -44,8 +45,14 @@ export function createDotcompanyProvider(secret: DotcompanySecret): FiscalProvid
       await call("GET", "/emitters");
     },
 
-    async configureIssuer() {
-      // Na Dotcompany o emissor nasce do certificado e os dados vêm da Receita.
+    async configureIssuer(emit, options) {
+      const cnpj = String(emit.CNPJ ?? "");
+      if (!/^\d{14}$/.test(cnpj)) throw new FiscalError("Confira o CNPJ da empresa.");
+
+      const route = `/emitters/${cnpj}`;
+      await call("PATCH", route, { body: { tp_amb: environmentToTpAmb(options.environment), padrao: true } });
+      const current = parseNumbering(await call("GET", `${route}/fiscal-profile`));
+      await call("PUT", `${route}/fiscal-profile`, { body: buildFiscalProfile(emit, options, current) });
     },
 
     async uploadCertificate(fileBase64, password, extension): Promise<CertificateInfo> {
@@ -70,8 +77,10 @@ export function createDotcompanyProvider(secret: DotcompanySecret): FiscalProvid
       };
     },
 
-    async setNfceCsc() {
-      throw new FiscalError("Na Dotcompany, o CSC da NFC-e é cadastrado no painel dela.");
+    async setNfceCsc(id, token) {
+      const ref = pickEmitterRef(await call("GET", "/emitters"));
+      if (!ref) throw new FiscalError("Envie o certificado digital antes de cadastrar o CSC.");
+      await call("PUT", `/emitters/${encodeURIComponent(ref)}/fiscal-profile`, { body: { nfec_idcsc: id, nfec_csc: token } });
     },
 
     async emit(request: EmitRequest) {

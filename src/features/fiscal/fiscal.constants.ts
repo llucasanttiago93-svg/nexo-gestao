@@ -69,8 +69,16 @@ export const FISCAL_STATUS_HINTS: Record<FiscalDocumentStatus, string> = {
 };
 
 export const PROVIDER_OPTIONS: { value: FiscalProviderName; label: string; description: string }[] = [
-  { value: "dadosjah", label: "Dados Jah (principal)", description: "Cobra por nota emitida. Ambiente de teste grátis." },
-  { value: "dotcompany", label: "Dotcompany (reserva)", description: "Use se a Dados Jah estiver fora do ar. Configure lá outra série." },
+  {
+    value: "dotcompany",
+    label: "Dotcompany (principal)",
+    description: "Cobra R$ 0,04 por nota autorizada; nota recusada não é cobrada. Tem ambiente de teste.",
+  },
+  {
+    value: "dadosjah",
+    label: "Dados Jah (reserva)",
+    description: "Use só se a Dotcompany estiver fora do ar. Use outra série para não repetir número.",
+  },
 ];
 
 /** Formas de pagamento do sistema → código da nota (tPag). */

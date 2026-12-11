@@ -62,7 +62,8 @@ export function FiscalNumberingSection({ form, environment }: FiscalNumberingSec
       </div>
 
       <p className="text-xs leading-5 text-gray-500">
-        As notas de teste têm numeração própria e não gastam esses números.
+        As notas de teste têm numeração própria e não gastam esses números. O Nexo avisa o provedor do próximo número, e
+        ele só deixa a numeração avançar, nunca voltar (a SEFAZ recusaria número repetido).
       </p>
     </section>
   );

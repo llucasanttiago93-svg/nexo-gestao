@@ -1,4 +1,5 @@
 import type { FiscalIssuer } from "@/features/fiscal/fiscal.draft.types";
+import type { FiscalSettingsInput } from "@/features/fiscal/fiscal.inputs";
 import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
 
 /** Dados da empresa vindos do perfil (Configurações). */
@@ -77,7 +78,7 @@ export function defaultFiscalSettings(): FiscalSettings {
     municipalRegistration: "",
     cnae: "",
     environment: "homologation",
-    provider: "dadosjah",
+    provider: "dotcompany",
     nfeSeries: 1,
     nfeNextNumber: 1,
     nfceSeries: 1,
@@ -95,6 +96,16 @@ export function defaultFiscalSettings(): FiscalSettings {
     providerAccount: null,
     providerSyncedAt: null,
   };
+}
+
+const SYNCED_FIELDS = [
+  "taxRegime", "legalName", "stateRegistration", "municipalRegistration", "cnae",
+  "environment", "nfeSeries", "nfeNextNumber", "nfceSeries", "nfceNextNumber",
+] as const;
+
+/** true = mudou algo que o provedor precisa saber (dados da empresa, ambiente ou numeração). */
+export function needsProviderResync(previous: FiscalSettings, input: FiscalSettingsInput): boolean {
+  return SYNCED_FIELDS.some((field) => String(previous[field]).trim() !== String(input[field]).trim());
 }
 
 const DAY = 24 * 60 * 60 * 1000;

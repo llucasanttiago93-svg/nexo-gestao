@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS public.fiscal_settings (
     cnae text,
     environment text NOT NULL DEFAULT 'homologation'
         CHECK (environment IN ('homologation', 'production')),
-    provider text NOT NULL DEFAULT 'dadosjah'
+    provider text NOT NULL DEFAULT 'dotcompany'
         CHECK (provider IN ('dadosjah', 'dotcompany')),
     nfe_series integer NOT NULL DEFAULT 1 CHECK (nfe_series BETWEEN 0 AND 999),
     nfe_next_number integer NOT NULL DEFAULT 1 CHECK (nfe_next_number BETWEEN 1 AND 999999999),

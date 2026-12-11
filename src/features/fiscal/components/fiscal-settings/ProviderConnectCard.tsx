@@ -67,7 +67,7 @@ export function ProviderConnectCard({ settings }: { settings: FiscalSettings }) 
           <Plug className="h-4 w-4" aria-hidden="true" />
           {settings.providerAccount ? "Conectar de novo / trocar" : "Conectar"}
         </Button>
-        {settings.providerAccount && settings.provider === "dadosjah" && (
+        {settings.providerAccount && (
           <Button variant="secondary" loading={connection.isSyncing} onClick={connection.sendCompany}>
             <Upload className="h-4 w-4" aria-hidden="true" />
             Enviar dados da empresa ao provedor

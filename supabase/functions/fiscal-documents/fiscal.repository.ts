@@ -11,6 +11,11 @@ import type { FiscalEnvironment, FiscalModel, InfNFe } from "./send.rules.ts";
 export interface SettingsRow {
   provider: ProviderName;
   environment: FiscalEnvironment;
+  nfe_series: number;
+  nfce_series: number;
+  nfe_next_number: number;
+  nfce_next_number: number;
+  provider_synced_at: string | null;
 }
 
 export interface DocumentRow {
@@ -39,7 +44,7 @@ function fail(context: string, error: unknown): never {
 export async function findSettings(admin: SupabaseClient, organizationId: string): Promise<SettingsRow> {
   const { data, error } = await admin
     .from("fiscal_settings")
-    .select("provider, environment")
+    .select("provider, environment, nfe_series, nfce_series, nfe_next_number, nfce_next_number, provider_synced_at")
     .eq("organization_id", organizationId)
     .maybeSingle();
 

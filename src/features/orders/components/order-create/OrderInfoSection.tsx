@@ -9,6 +9,7 @@ interface OrderInfoSectionProps {
   onPaymentMethodChange: (value: string) => void;
   notes: string;
   onNotesChange: (value: string) => void;
+  title?: string;
 }
 
 export function OrderInfoSection({
@@ -16,11 +17,12 @@ export function OrderInfoSection({
   onPaymentMethodChange,
   notes,
   onNotesChange,
+  title = "Informações do pedido",
 }: OrderInfoSectionProps) {
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm sm:p-5">
       <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-        Informações do pedido
+        {title}
       </h2>
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">

@@ -399,6 +399,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     SELECT '030 Nota fiscal', '030_fiscal.sql',
            to_regclass('public.fiscal_provider_credentials') IS NOT NULL
            AND to_regclass('public.fiscal_document_corrections') IS NOT NULL
+    UNION ALL
+    SELECT '031 Orçamentos', '031_quotes.sql',
+           to_regclass('public.quotes') IS NOT NULL
   ) m
 )
 

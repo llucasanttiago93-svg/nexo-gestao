@@ -41,7 +41,7 @@ export async function findProductsPage(
   const search = filters.search?.trim();
 
   if (search) {
-    query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%`);
+    query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%,barcode.ilike.%${search}%`);
   } else if (!filters.includeVariations) {
     // Sem busca, a lista mostra só os produtos principais; as variações ficam dentro deles.
     query = query.is("parent_id", null);
@@ -83,6 +83,17 @@ export async function findProductById(
   return toProduct(data);
 }
 
+/** Código repetido na empresa: diz qual dos dois (código de barras ou SKU). */
+function throwIfDuplicate(error: { code?: string; message: string } | null): void {
+  if (error?.code !== UNIQUE_VIOLATION) return;
+
+  if (error.message.includes("barcode")) {
+    throw new Error("Já existe outro produto com esse código de barras.");
+  }
+
+  throw new Error("Já existe outro produto com esse código interno (SKU).");
+}
+
 export async function insertProduct(
   owner: ProductOwner,
   payload: ProductWritePayload,
@@ -97,9 +108,7 @@ export async function insertProduct(
     .select(PRODUCT_SELECT)
     .single();
 
-  if (error?.code === UNIQUE_VIOLATION) {
-    throw new Error("Já existe um produto com esse SKU.");
-  }
+  throwIfDuplicate(error);
 
   throwIfError(error, "Não foi possível criar o produto");
 
@@ -119,9 +128,7 @@ export async function updateProductById(
     .select(PRODUCT_SELECT)
     .single();
 
-  if (error?.code === UNIQUE_VIOLATION) {
-    throw new Error("Já existe outro produto com esse SKU.");
-  }
+  throwIfDuplicate(error);
 
   throwIfError(error, "Não foi possível atualizar o produto");
 

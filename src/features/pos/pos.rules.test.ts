@@ -2,15 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { calculateChange, getCheckoutError, searchPosProducts } from "@/features/pos/pos.rules";
 
-const products = [
-  { id: "1", name: "Camiseta Básica", sku: "CAM-01", price: 50, stock: 10 },
-  { id: "2", name: "Calça Jeans", sku: "7891234567890", price: 120, stock: 5 },
-  { id: "3", name: "Boné", sku: "BON-01", price: 30, stock: 2 },
+import type { PosProduct } from "@/features/pos/pos.types";
+
+const products: PosProduct[] = [
+  { id: "1", name: "Camiseta Básica", sku: "CAM-01", barcode: null, price: 50, stock: 10 },
+  { id: "2", name: "Calça Jeans", sku: "7891234567890", barcode: null, price: 120, stock: 5 },
+  { id: "3", name: "Boné", sku: "BON-01", barcode: "7891000315507", price: 30, stock: 2 },
 ];
 
 describe("busca do PDV", () => {
-  it("acha pelo código de barras exato", () => {
+  it("acha pelo código de barras guardado no SKU", () => {
     expect(searchPosProducts(products, "7891234567890")[0].id).toBe("2");
+  });
+
+  it("acha pelo código de barras cadastrado no produto", () => {
+    expect(searchPosProducts(products, "7891000315507").map((p) => p.id)).toEqual(["3"]);
   });
 
   it("acha pelo nome sem acento e sem maiúsculas", () => {
@@ -19,7 +25,7 @@ describe("busca do PDV", () => {
   });
 
   it("coloca o SKU exato antes dos parciais", () => {
-    const list = [...products, { id: "4", name: "Kit CAM-01 + boné", sku: "KIT-1", price: 70, stock: 1 }];
+    const list = [...products, { id: "4", name: "Kit CAM-01 + boné", sku: "KIT-1", barcode: null, price: 70, stock: 1 }];
     expect(searchPosProducts(list, "cam-01").map((p) => p.id)).toEqual(["1", "4"]);
   });
 

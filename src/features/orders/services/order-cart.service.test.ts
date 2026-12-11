@@ -14,8 +14,8 @@ import {
 
 import type { OrderCreateProduct } from "@/features/orders/orders.types";
 
-const camiseta: OrderCreateProduct = { id: "p1", name: "Camiseta", sku: "CAM", price: 50, stock: 3 };
-const boné: OrderCreateProduct = { id: "p2", name: "Boné", sku: "BON", price: 30, stock: 1 };
+const camiseta: OrderCreateProduct = { id: "p1", name: "Camiseta", sku: "CAM", barcode: null, price: 50, stock: 3 };
+const boné: OrderCreateProduct = { id: "p2", name: "Boné", sku: "BON", barcode: null, price: 30, stock: 1 };
 
 describe("carrinho do pedido", () => {
   it("adiciona um produto novo com o total calculado", () => {

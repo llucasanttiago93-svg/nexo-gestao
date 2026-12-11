@@ -28,7 +28,7 @@ export async function findSellableProducts(
 ): Promise<OrderCreateProduct[]> {
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, sku, price, stock")
+    .select("id, name, sku, barcode, price, stock")
     .eq("organization_id", scope.organizationId)
     .eq("status", "active")
     // Produto com variações não se vende direto: vende-se a variação.

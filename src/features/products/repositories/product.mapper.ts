@@ -1,3 +1,5 @@
+import { toOptionalDigits } from "@/features/products/products.rules";
+
 import type { ProductFormData } from "@/features/products/products.schema";
 import type { Product } from "@/features/products/products.types";
 
@@ -16,6 +18,11 @@ export const PRODUCT_SELECT = `
   parent_id,
   variation_attributes,
   has_variations,
+  barcode,
+  ncm,
+  cest,
+  unit,
+  origin,
   categories (
     name
   )
@@ -37,6 +44,11 @@ export interface ProductRow {
   parent_id: string | null;
   variation_attributes: Record<string, string> | null;
   has_variations: boolean;
+  barcode: string | null;
+  ncm: string | null;
+  cest: string | null;
+  unit: string;
+  origin: number;
   categories: CategoryRelation;
 }
 
@@ -49,6 +61,11 @@ export interface ProductWritePayload {
   stock: number;
   min_stock: number;
   status: "active" | "inactive";
+  barcode: string | null;
+  ncm: string | null;
+  cest: string | null;
+  unit: string;
+  origin: number;
 }
 
 function getCategoryName(categories: CategoryRelation): string {
@@ -79,22 +96,18 @@ export function mapProduct(row: ProductRow): Product {
     parentId: row.parent_id,
     variationAttributes: row.variation_attributes,
     hasVariations: row.has_variations,
+    barcode: row.barcode,
+    ncm: row.ncm,
+    cest: row.cest,
+    unit: row.unit,
+    origin: row.origin,
   };
 }
 
 export function toProductPayload(
   product: ProductFormData,
 ): ProductWritePayload {
-  return {
-    name: product.name.trim(),
-    sku: product.sku.trim(),
-    category_id: product.categoryId,
-    price: product.price,
-    cost_price: product.costPrice,
-    stock: product.stock,
-    min_stock: product.minStock,
-    status: product.status,
-  };
+  return { ...toProductUpdatePayload(product), stock: product.stock };
 }
 
 /** Dados da edição: tudo menos o estoque, que só muda por movimentação. */
@@ -109,5 +122,10 @@ export function toProductUpdatePayload(
     cost_price: product.costPrice,
     min_stock: product.minStock,
     status: product.status,
+    barcode: toOptionalDigits(product.barcode),
+    ncm: toOptionalDigits(product.ncm),
+    cest: toOptionalDigits(product.cest),
+    unit: product.unit,
+    origin: product.origin,
   };
 }

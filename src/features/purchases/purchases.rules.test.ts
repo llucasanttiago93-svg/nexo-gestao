@@ -12,9 +12,9 @@ import {
 import type { PurchaseProduct } from "@/features/purchases/purchases.types";
 
 const products: PurchaseProduct[] = [
-  { id: "1", name: "Camiseta Básica", sku: "CAM-01", costPrice: 20, stock: 5 },
-  { id: "2", name: "Calça Jeans", sku: "CAL-01", costPrice: 55.5, stock: 0 },
-  { id: "3", name: "Camisa Polo", sku: "CAM", costPrice: 40, stock: 2 },
+  { id: "1", name: "Camiseta Básica", sku: "CAM-01", barcode: "7891000315507", costPrice: 20, stock: 5 },
+  { id: "2", name: "Calça Jeans", sku: "CAL-01", barcode: null, costPrice: 55.5, stock: 0 },
+  { id: "3", name: "Camisa Polo", sku: "CAM", barcode: null, costPrice: 40, stock: 2 },
 ];
 
 const valid: PurchaseCheck = {
@@ -28,6 +28,10 @@ const valid: PurchaseCheck = {
 describe("searchPurchaseProducts", () => {
   it("coloca o SKU exato primeiro", () => {
     expect(searchPurchaseProducts(products, "cam").map((p) => p.id)).toEqual(["3", "1"]);
+  });
+
+  it("acha pelo código de barras lido no leitor", () => {
+    expect(searchPurchaseProducts(products, "7891000315507").map((p) => p.id)).toEqual(["1"]);
   });
 
   it("ignora acentos e maiúsculas", () => {

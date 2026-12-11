@@ -16,6 +16,16 @@ export interface Product {
   variationAttributes: VariationAttributes | null;
   /** Produto principal que agrupa variações (estoque = soma delas). */
   hasVariations: boolean;
+  /** Código de barras (GTIN/EAN), só números. */
+  barcode: string | null;
+  /** Classificação fiscal (8 números), usada na nota fiscal. */
+  ncm: string | null;
+  /** Código da substituição tributária (7 números). */
+  cest: string | null;
+  /** Unidade de venda (UN, KG...). */
+  unit: string;
+  /** Origem da mercadoria (0 = nacional ... 8). */
+  origin: number;
 }
 
 export type VariationAttributes = Record<string, string>;

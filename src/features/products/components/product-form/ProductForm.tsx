@@ -1,5 +1,6 @@
 import { CategorySelect } from "@/features/products/components/product-form/CategorySelect";
 import { NumberField } from "@/features/products/components/product-form/NumberField";
+import { ProductFiscalSection } from "@/features/products/components/product-form/ProductFiscalSection";
 import { ProductField } from "@/features/products/components/product-form/ProductField";
 import { productInputClass } from "@/features/products/components/product-form/product-field.styles";
 import { ProductFormActions } from "@/features/products/components/product-form/ProductFormActions";
@@ -58,8 +59,8 @@ export function ProductForm({
           </ProductField>
 
           <ProductField
-            label="Código (SKU)"
-            hint="Código único do produto. Pode ser o código de barras da etiqueta."
+            label="Código interno (SKU)"
+            hint="Código que você usa para achar o produto. Não pode repetir."
             error={errors.sku?.message}
           >
             <input
@@ -67,6 +68,19 @@ export function ProductForm({
               type="text"
               placeholder="Ex.: SHP-001"
               className={productInputClass(Boolean(errors.sku))}
+            />
+          </ProductField>
+
+          <ProductField
+            label="Código de barras (opcional)"
+            hint="Os números embaixo das barras da etiqueta. Com ele, o leitor acha o produto no caixa."
+            error={errors.barcode?.message}
+          >
+            <input
+              {...register("barcode")}
+              inputMode="numeric"
+              placeholder="Ex.: 7891000315507"
+              className={productInputClass(Boolean(errors.barcode))}
             />
           </ProductField>
 
@@ -114,6 +128,8 @@ export function ProductForm({
           </ProductField>
         </div>
       </section>
+
+      <ProductFiscalSection register={register} errors={errors} />
 
       <ProductFormActions
         submitLabel={submitLabel}

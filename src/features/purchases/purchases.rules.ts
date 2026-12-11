@@ -11,13 +11,15 @@ function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-/** SKU exato primeiro; depois nome ou SKU que contenham o texto (sem acento). */
+/** Código de barras ou SKU exatos primeiro; depois nome ou SKU que contenham o texto (sem acento). */
 export function searchPurchaseProducts(products: PurchaseProduct[], term: string): PurchaseProduct[] {
   const query = normalize(term);
 
   if (!query) return [];
 
-  const exact = products.filter((product) => normalize(product.sku) === query);
+  const exact = products.filter(
+    (product) => normalize(product.sku) === query || (product.barcode !== null && product.barcode === query),
+  );
   const partial = products.filter(
     (product) =>
       !exact.includes(product) &&

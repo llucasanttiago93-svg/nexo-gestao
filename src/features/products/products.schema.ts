@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+import { PRODUCT_UNIT_VALUES } from "@/features/products/products.constants";
+import { isValidCest, isValidGtin, isValidNcm, toOptionalDigits } from "@/features/products/products.rules";
+
+/** Campo opcional só de números: vazio passa; preenchido precisa passar na conferência. */
+function optionalDigits(check: (digits: string) => boolean, message: string) {
+  return z.string().refine((value) => {
+    const digits = toOptionalDigits(value);
+    return digits === null || check(digits);
+  }, message);
+}
+
 export const productSchema = z.object({
   name: z
     .string()
@@ -32,6 +43,19 @@ export const productSchema = z.object({
     .min(0, "O estoque mínimo não pode ser negativo."),
 
   status: z.enum(["active", "inactive"]),
+
+  barcode: optionalDigits(
+    isValidGtin,
+    "Código de barras inválido. Confira os números da etiqueta (8, 12, 13 ou 14 números).",
+  ),
+
+  ncm: optionalDigits(isValidNcm, "O NCM tem 8 números (ex.: 6109.10.00)."),
+
+  cest: optionalDigits(isValidCest, "O CEST tem 7 números (ex.: 28.038.00)."),
+
+  unit: z.enum(PRODUCT_UNIT_VALUES, { message: "Escolha a unidade de venda." }),
+
+  origin: z.number().int().min(0).max(8),
 });
 
 export type ProductFormData = z.infer<typeof productSchema>;

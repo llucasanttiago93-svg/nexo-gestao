@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  formatNcm,
+  isValidCest,
+  isValidGtin,
+  isValidNcm,
+  onlyDigits,
+  toOptionalDigits,
+} from "@/features/products/products.rules";
+
+describe("isValidGtin", () => {
+  it("aceita códigos de barras reais", () => {
+    expect(isValidGtin("7891000315507")).toBe(true); // EAN-13
+    expect(isValidGtin("96385074")).toBe(true); // EAN-8
+    expect(isValidGtin("036000291452")).toBe(true); // UPC-A (12)
+    expect(isValidGtin("17891000315504")).toBe(true); // GTIN-14
+  });
+
+  it("recusa dígito verificador errado", () => {
+    expect(isValidGtin("7891000315508")).toBe(false);
+  });
+
+  it("recusa tamanho errado ou letras", () => {
+    expect(isValidGtin("123456789")).toBe(false);
+    expect(isValidGtin("789100031550A")).toBe(false);
+    expect(isValidGtin("")).toBe(false);
+  });
+});
+
+describe("NCM e CEST", () => {
+  it("NCM precisa de 8 números", () => {
+    expect(isValidNcm("61091000")).toBe(true);
+    expect(isValidNcm("6109100")).toBe(false);
+    expect(isValidNcm("6109.10.00")).toBe(false);
+  });
+
+  it("CEST precisa de 7 números", () => {
+    expect(isValidCest("2803800")).toBe(true);
+    expect(isValidCest("280380")).toBe(false);
+  });
+
+  it("mostra o NCM no formato da tabela", () => {
+    expect(formatNcm("61091000")).toBe("6109.10.00");
+    expect(formatNcm("123")).toBe("123");
+  });
+});
+
+describe("limpeza dos campos", () => {
+  it("tira pontos, traços e espaços", () => {
+    expect(onlyDigits("6109.10-00 ")).toBe("61091000");
+  });
+
+  it("campo vazio vira null", () => {
+    expect(toOptionalDigits("")).toBeNull();
+    expect(toOptionalDigits("  ")).toBeNull();
+    expect(toOptionalDigits(undefined)).toBeNull();
+    expect(toOptionalDigits("6109.10.00")).toBe("61091000");
+  });
+});

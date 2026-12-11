@@ -47,6 +47,11 @@ export async function insertVariations(
     stock: 0,
     min_stock: 0,
     status: "active",
+    // Dados fiscais são os mesmos do produto principal; o código de barras é de cada variação.
+    ncm: parent.ncm,
+    cest: parent.cest,
+    unit: parent.unit,
+    origin: parent.origin,
   }));
 
   const { error } = await supabase.from("products").insert(rows);

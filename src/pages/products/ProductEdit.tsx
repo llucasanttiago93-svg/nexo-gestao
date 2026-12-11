@@ -13,6 +13,7 @@ import { VariationParentNotice } from "@/features/products/components/variations
 import { ProductNotFound } from "@/features/products/components/ProductNotFound";
 import { useUpdateProductMutation } from "@/features/products/hooks/products.mutations";
 import { useProductQuery } from "@/features/products/hooks/products.queries";
+import { toProductFormValues } from "@/features/products/products.rules";
 import { getErrorMessage } from "@/utils/errors";
 
 import type { ProductFormData } from "@/features/products/products.schema";
@@ -26,17 +27,7 @@ export function ProductEdit() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   const defaultValues = useMemo<ProductFormData | undefined>(
-    () =>
-      product && {
-        name: product.name,
-        sku: product.sku,
-        categoryId: product.categoryId,
-        price: product.price,
-        costPrice: product.costPrice,
-        stock: product.stock,
-        minStock: product.minStock,
-        status: product.status,
-      },
+    () => (product ? toProductFormValues(product) : undefined),
     [product],
   );
 

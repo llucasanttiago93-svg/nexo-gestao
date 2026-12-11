@@ -16,6 +16,11 @@ const EMPTY_PRODUCT: ProductFormData = {
   stock: 0,
   minStock: 0,
   status: "active",
+  barcode: "",
+  ncm: "",
+  cest: "",
+  unit: "UN",
+  origin: 0,
 };
 
 /** Estado do formulário de produto, recarregado quando os valores iniciais mudam. */

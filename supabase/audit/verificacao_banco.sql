@@ -391,6 +391,10 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '028 Registro de erros', '028_app_errors.sql',
            EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'log_app_error' AND pronamespace = 'public'::regnamespace)
+    UNION ALL
+    SELECT '029 Código de barras e dados fiscais', '029_product_fiscal_fields.sql',
+           EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'ncm')
   ) m
 )
 

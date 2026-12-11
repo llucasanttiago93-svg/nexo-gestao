@@ -72,6 +72,7 @@ export interface OrderCreateProduct {
   id: string;
   name: string;
   sku: string;
+  barcode: string | null;
   price: number;
   stock: number;
 }

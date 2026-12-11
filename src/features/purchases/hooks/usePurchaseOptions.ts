@@ -18,6 +18,7 @@ export function usePurchaseOptions() {
         id: product.id,
         name: product.name,
         sku: product.sku,
+        barcode: product.barcode,
         costPrice: product.costPrice,
         stock: product.stock,
       })),

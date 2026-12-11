@@ -5,6 +5,8 @@ export interface PosProduct {
   id: string;
   name: string;
   sku: string;
+  /** Código de barras (só números), lido pelo leitor do caixa. */
+  barcode: string | null;
   price: number;
   stock: number;
 }

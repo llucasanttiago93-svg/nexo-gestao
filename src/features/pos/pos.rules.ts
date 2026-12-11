@@ -7,16 +7,17 @@ function normalize(text: string): string {
 }
 
 /**
- * Busca do caixa: o SKU (ou código de barras cadastrado no SKU) exato vem
- * primeiro; depois nome ou SKU que contenham o texto. Sem acento e sem
- * diferença de maiúsculas.
+ * Busca do caixa: código de barras ou SKU exatos vêm primeiro; depois nome
+ * ou SKU que contenham o texto. Sem acento e sem diferença de maiúsculas.
  */
 export function searchPosProducts(products: PosProduct[], term: string): PosProduct[] {
   const query = normalize(term);
 
   if (!query) return [];
 
-  const exact = products.filter((product) => normalize(product.sku) === query);
+  const exact = products.filter(
+    (product) => normalize(product.sku) === query || (product.barcode !== null && product.barcode === query),
+  );
   const partial = products.filter(
     (product) =>
       !exact.includes(product) &&

@@ -1,4 +1,10 @@
-import type { FiscalDocumentStatus, IeStatus, SalePresence, TaxRegime } from "@/features/fiscal/fiscal.types";
+import type {
+  FiscalDocumentStatus,
+  FiscalProviderName,
+  IeStatus,
+  SalePresence,
+  TaxRegime,
+} from "@/features/fiscal/fiscal.types";
 
 export const TAX_REGIMES: { value: TaxRegime; label: string; hint: string; crt: number }[] = [
   { value: "mei", label: "MEI", hint: "Microempreendedor individual.", crt: 4 },
@@ -46,9 +52,26 @@ export const FISCAL_STATUS_LABELS: Record<FiscalDocumentStatus, string> = {
   processing: "Enviando",
   authorized: "Autorizada",
   rejected: "Recusada",
+  denied: "Denegada",
   cancelled: "Cancelada",
   error: "Não enviada",
 };
+
+/** Explicação curta de cada situação, para quem não conhece os termos fiscais. */
+export const FISCAL_STATUS_HINTS: Record<FiscalDocumentStatus, string> = {
+  draft: "Ainda não foi enviada. Confira os dados e envie para a SEFAZ.",
+  processing: "Enviada, esperando a resposta da SEFAZ. Use \"Consultar situação\" em alguns minutos.",
+  authorized: "Nota válida. Já pode enviar o PDF (DANFE) e o XML para o cliente.",
+  rejected: "A SEFAZ recusou por algum dado errado. Corrija o que está indicado e envie de novo.",
+  denied: "A SEFAZ bloqueou a nota por problema no cadastro da empresa ou do cliente. Fale com seu contador.",
+  cancelled: "Nota cancelada. Ela não vale mais.",
+  error: "Não chegou à SEFAZ. Pode enviar de novo.",
+};
+
+export const PROVIDER_OPTIONS: { value: FiscalProviderName; label: string; description: string }[] = [
+  { value: "dadosjah", label: "Dados Jah (principal)", description: "Cobra por nota emitida. Ambiente de teste grátis." },
+  { value: "dotcompany", label: "Dotcompany (reserva)", description: "Use se a Dados Jah estiver fora do ar. Configure lá outra série." },
+];
 
 /** Formas de pagamento do sistema → código da nota (tPag). */
 export const PAYMENT_CODES: Record<string, string> = {

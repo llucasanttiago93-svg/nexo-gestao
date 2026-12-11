@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+
+import { buildIssuer, defaultFiscalSettings, getCertificateState, getNextNumber } from "@/features/fiscal/fiscal.issuer.rules";
+import { buildIssuerEmit } from "@/features/fiscal/fiscal.payload.rules";
+import { getIssuerProblems } from "@/features/fiscal/fiscal.validation.rules";
+
+const company = {
+  name: "Loja Exemplo",
+  document: "11.222.333/0001-81",
+  phone: "(11) 99999-0000",
+  zipCode: "01001-000",
+  street: "Praça da Sé",
+  number: "10",
+  complement: null,
+  district: "Sé",
+  city: "São Paulo",
+  state: "sp",
+  cityCode: "3550308",
+};
+
+describe("buildIssuer", () => {
+  it("usa a razão social da configuração e o endereço do perfil", () => {
+    const issuer = buildIssuer({ ...defaultFiscalSettings(), legalName: "Loja Exemplo LTDA", stateRegistration: "110042490114" }, company);
+
+    expect(issuer.legalName).toBe("Loja Exemplo LTDA");
+    expect(issuer.tradeName).toBe("Loja Exemplo");
+    expect(issuer.address.state).toBe("SP");
+    expect(getIssuerProblems(issuer)).toEqual([]);
+  });
+
+  it("sem razão social usa o nome da empresa", () => {
+    expect(buildIssuer(defaultFiscalSettings(), company).legalName).toBe("Loja Exemplo");
+  });
+
+  it("sem perfil aponta o que falta", () => {
+    const problems = getIssuerProblems(buildIssuer(defaultFiscalSettings(), null));
+
+    expect(problems.some((problem) => problem.includes("CNPJ"))).toBe(true);
+    expect(problems.some((problem) => problem.includes("inscrição estadual"))).toBe(true);
+  });
+
+  it("monta o emitente com CNPJ só com números e CRT do regime", () => {
+    const emit = buildIssuerEmit(buildIssuer({ ...defaultFiscalSettings(), stateRegistration: "110.042" }, company));
+
+    expect(emit.CNPJ).toBe("11222333000181");
+    expect(emit.IE).toBe("110042");
+    expect(emit.CRT).toBe(1);
+  });
+});
+
+describe("certificado e numeração", () => {
+  const now = new Date("2026-12-11T12:00:00Z");
+
+  it("situação do certificado", () => {
+    expect(getCertificateState(null, now)).toBe("missing");
+    expect(getCertificateState("2026-12-01", now)).toBe("expired");
+    expect(getCertificateState("2026-12-20", now)).toBe("expiring");
+    expect(getCertificateState("2027-06-01", now)).toBe("ok");
+  });
+
+  it("teste e produção têm números separados", () => {
+    const settings = { ...defaultFiscalSettings(), nfeNextNumber: 1049, testNfeNextNumber: 3 };
+
+    expect(getNextNumber(settings, "nfe")).toBe(3);
+    expect(getNextNumber({ ...settings, environment: "production" }, "nfe")).toBe(1049);
+  });
+});

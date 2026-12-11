@@ -20,7 +20,8 @@ export function getAddressGaps(address: FiscalAddress | null): string[] {
   return gaps;
 }
 
-function issuerProblems(issuer: FiscalIssuer): string[] {
+/** O que falta nos dados da empresa para emitir nota. */
+export function getIssuerProblems(issuer: FiscalIssuer): string[] {
   const problems: string[] = [];
 
   if (!isValidCnpj(issuer.cnpj)) problems.push("O CNPJ da empresa está vazio ou errado (Configurações).");
@@ -89,7 +90,7 @@ function operationProblems(input: FiscalDraftInput): string[] {
 
 /** Tudo o que impede a nota de ser aceita pela SEFAZ, em frases simples. Lista vazia = pode enviar. */
 export function getDraftProblems(input: FiscalDraftInput): string[] {
-  return [...issuerProblems(input.issuer), ...recipientProblems(input), ...itemProblems(input.items), ...operationProblems(input)];
+  return [...getIssuerProblems(input.issuer), ...recipientProblems(input), ...itemProblems(input.items), ...operationProblems(input)];
 }
 
 /** Avisos que não impedem o envio, mas pedem atenção. */

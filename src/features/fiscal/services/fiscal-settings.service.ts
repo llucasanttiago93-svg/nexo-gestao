@@ -1,0 +1,50 @@
+import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
+import { buildIssuerEmit } from "@/features/fiscal/fiscal.payload.rules";
+import { getIssuerProblems } from "@/features/fiscal/fiscal.validation.rules";
+import { invokeFiscalFunction } from "@/features/fiscal/repositories/fiscal-function.repository";
+import { upsertFiscalSettings } from "@/features/fiscal/repositories/fiscal-settings.repository";
+import { getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
+import { fileToBase64, getFileExtension } from "@/utils/files";
+
+import type { CertificateInput, ConnectProviderInput, FiscalSettingsInput, NfceCscInput } from "@/features/fiscal/fiscal.inputs";
+import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
+
+
+export async function saveFiscalSettings(input: FiscalSettingsInput): Promise<FiscalSettings> {
+  return upsertFiscalSettings(await getCurrentOrganizationId(), input);
+}
+
+/** Testa o login no provedor e guarda no servidor (cifrado). */
+export async function connectProvider(input: ConnectProviderInput): Promise<void> {
+  await invokeFiscalFunction("connect", { ...input });
+}
+
+/** Envia os dados da empresa ao provedor. Para se faltar algo no cadastro. */
+export async function syncIssuerWithProvider(): Promise<void> {
+  const { issuer } = await getIssuer();
+  const problems = getIssuerProblems(issuer);
+  if (problems.length) throw new Error(problems[0]);
+
+  await invokeFiscalFunction("sync-issuer", { emit: buildIssuerEmit(issuer) });
+}
+
+const MAX_CERTIFICATE_BYTES = 100 * 1024;
+
+export async function uploadCertificate(input: CertificateInput): Promise<void> {
+  const extension = getFileExtension(input.file.name);
+  if (extension !== "pfx" && extension !== "p12") throw new Error("Escolha o arquivo do certificado A1 (.pfx ou .p12).");
+  if (input.file.size > MAX_CERTIFICATE_BYTES) throw new Error("Esse arquivo é grande demais para ser um certificado A1.");
+  if (!input.password) throw new Error("Informe a senha do certificado.");
+
+  await invokeFiscalFunction("certificate", { file: await fileToBase64(input.file), password: input.password, extension });
+}
+
+export async function saveNfceCsc(input: NfceCscInput): Promise<void> {
+  await invokeFiscalFunction("nfce-csc", { id: input.id.trim(), token: input.token.trim() });
+}
+
+/** O que falta na empresa para emitir (lista vazia = pronto). */
+export async function getIssuerChecklist(): Promise<string[]> {
+  const { issuer } = await getIssuer();
+  return getIssuerProblems(issuer);
+}

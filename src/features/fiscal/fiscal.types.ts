@@ -7,7 +7,17 @@ export type FiscalModel = "nfe" | "nfce";
 /** Homologação = ambiente de teste da SEFAZ (nota sem valor); produção = nota de verdade. */
 export type FiscalEnvironment = "homologation" | "production";
 
-export type FiscalDocumentStatus = "draft" | "processing" | "authorized" | "rejected" | "cancelled" | "error";
+export type FiscalDocumentStatus =
+  | "draft"
+  | "processing"
+  | "authorized"
+  | "rejected"
+  | "denied"
+  | "cancelled"
+  | "error";
+
+/** Empresa que transmite a nota para a SEFAZ (cobra por nota). */
+export type FiscalProviderName = "dadosjah" | "dotcompany";
 
 /** Situação do cliente perante o ICMS. */
 export type IeStatus = "contributor" | "exempt" | "non_contributor";
@@ -23,18 +33,23 @@ export interface FiscalSettings {
   municipalRegistration: string;
   cnae: string;
   environment: FiscalEnvironment;
+  provider: FiscalProviderName;
   nfeSeries: number;
   nfeNextNumber: number;
   nfceSeries: number;
   nfceNextNumber: number;
+  testNfeNextNumber: number;
+  testNfceNextNumber: number;
   nfceCscId: string;
-  nfceCscToken: string;
   icmsRate: number;
   simplesCreditRate: number;
   pisRate: number | null;
   cofinsRate: number | null;
   additionalInfo: string;
   certificateExpiresAt: string | null;
+  certificateHolder: string | null;
+  /** Login (e-mail) ou final da chave do provedor conectado; vazio = não conectado. */
+  providerAccount: string | null;
   providerSyncedAt: string | null;
 }
 
@@ -50,11 +65,25 @@ export interface FiscalDocument {
   recipientDocument: string | null;
   total: number;
   payload: InfNFe;
+  provider: FiscalProviderName | null;
   accessKey: string | null;
+  protocol: string | null;
+  statusCode: string | null;
   statusReason: string | null;
+  pdfUrl: string | null;
+  xmlUrl: string | null;
   issuedAt: string | null;
   cancelledAt: string | null;
+  cancelReason: string | null;
   createdAt: string;
+}
+
+export interface FiscalDocumentsResult {
+  documents: FiscalDocument[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }
 
 /** Conteúdo da nota no formato do provedor (espelha o XML da NF-e). */

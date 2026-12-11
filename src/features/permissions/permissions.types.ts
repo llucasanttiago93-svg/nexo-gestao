@@ -8,6 +8,7 @@ export type PermissionModule =
   | "inventory"
   | "purchases"
   | "reports"
+  | "invoices"
   | "settings";
 
 /** O que se faz na área (tabela permissions.action). */

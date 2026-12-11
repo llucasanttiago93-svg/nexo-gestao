@@ -4,7 +4,7 @@ import { formatMoneyText } from "@/features/fiscal/fiscal.format";
 import { isInterstate, type TaxContext } from "@/features/fiscal/fiscal.tax.rules";
 import { detectDocument, digitsOnly } from "@/utils/documents";
 
-import type { FiscalAddress, FiscalDraftInput, FiscalRecipient } from "@/features/fiscal/fiscal.draft.types";
+import type { FiscalAddress, FiscalDraftInput, FiscalIssuer, FiscalRecipient } from "@/features/fiscal/fiscal.draft.types";
 import type { InfNFe } from "@/features/fiscal/fiscal.types";
 
 const SIMPLES_NOTICE =
@@ -128,8 +128,8 @@ function buildAdditionalInfo(input: FiscalDraftInput, items: CalculatedItem[]): 
   return parts.join(" ");
 }
 
-function buildEmit(input: FiscalDraftInput): Record<string, unknown> {
-  const { issuer } = input;
+/** Grupo do emitente (empresa) no leiaute da nota. Também é enviado ao provedor no cadastro. */
+export function buildIssuerEmit(issuer: FiscalIssuer): Record<string, unknown> {
 
   return {
     CNPJ: digitsOnly(issuer.cnpj),
@@ -156,7 +156,7 @@ export function buildFiscalDraft(input: FiscalDraftInput): FiscalDraft {
   const payload: InfNFe = {
     versao: "4.00",
     ide: buildIde(input),
-    emit: buildEmit(input),
+    emit: buildIssuerEmit(input.issuer),
     ...(dest ? { dest } : {}),
     det: items.map(buildDet),
     total: { ICMSTot: totals },

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useChangeQuoteStatusMutation, useConvertQuoteMutation } from "@/features/quotes/hooks/quotes.mutations";
 import { buildQuoteMessage } from "@/features/quotes/quotes.rules";
 import { useSettings } from "@/features/settings/hooks/useSettings";
-import { digitsOnly } from "@/utils/documents";
+import { buildWhatsAppUrl } from "@/utils/whatsapp";
 import { getErrorMessage } from "@/utils/errors";
 
 import type { QuoteDetails, QuoteStatus } from "@/features/quotes/quotes.types";
@@ -27,8 +27,7 @@ export function useQuoteActions(quote: QuoteDetails) {
   const toOrder = () => run(convert.mutateAsync(quote).then((orderId) => navigate(`/orders/${orderId}`)));
 
   const text = buildQuoteMessage(quote, quote.items, { currency: formatCurrency, date: formatDate });
-  const phone = digitsOnly(quote.customerPhone);
-  const whatsappUrl = `https://wa.me/${phone ? (phone.length <= 11 ? `55${phone}` : phone) : ""}?text=${encodeURIComponent(text)}`;
+  const whatsappUrl = buildWhatsAppUrl(quote.customerPhone, text);
 
   return {
     approve: () => setStatus("approved"),

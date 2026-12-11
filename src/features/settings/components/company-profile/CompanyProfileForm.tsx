@@ -1,10 +1,11 @@
-import { Building2, MapPin } from "lucide-react";
+import { Building2, MapPin, QrCode } from "lucide-react";
 
 import Card from "@/components/ui/Card";
 
 import {
   COMPANY_ADDRESS_FIELDS,
   COMPANY_DATA_FIELDS,
+  COMPANY_PAYMENT_FIELDS,
 } from "@/features/settings/components/company-profile/company-profile.fields";
 import { ProfileFieldsGrid } from "@/features/settings/components/company-profile/ProfileFieldsGrid";
 import { SaveFormFooter } from "@/features/settings/components/SaveFormFooter";
@@ -48,6 +49,22 @@ export function CompanyProfileForm() {
               register={form.register}
               errors={errors}
               className="md:grid-cols-3"
+            />
+          </div>
+
+          <div className="border-t border-gray-100 pt-6">
+            <SettingsSectionHeader
+              icon={QrCode}
+              title="Receber por PIX"
+              description="Sua chave PIX para cobrar clientes com o código copia e cola."
+              className="mb-5"
+            />
+
+            <ProfileFieldsGrid
+              fields={COMPANY_PAYMENT_FIELDS}
+              register={form.register}
+              errors={errors}
+              className="md:grid-cols-2"
             />
           </div>
 

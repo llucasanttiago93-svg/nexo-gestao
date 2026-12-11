@@ -27,6 +27,7 @@ const EMPTY_PROFILE: CompanyProfileSchema = {
   city: "",
   state: "",
   city_code: "",
+  pix_key: "",
 };
 
 function toFormValues(profile: CompanyProfile): CompanyProfileSchema {
@@ -44,6 +45,7 @@ function toFormValues(profile: CompanyProfile): CompanyProfileSchema {
     city: profile.city ?? "",
     state: profile.state ?? "",
     city_code: profile.city_code ?? "",
+    pix_key: profile.pix_key ?? "",
   };
 }
 

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { normalizePixKey } from "@/utils/pix";
+
 export const companyProfileSchema = z.object({
   name: z
     .string()
@@ -79,6 +81,16 @@ export const companyProfileSchema = z.object({
     .string()
     .trim()
     .regex(/^(\d{7})?$/, "O código da cidade tem 7 números. Digite o CEP para preencher sozinho.")
+    .optional()
+    .or(z.literal("")),
+
+  pix_key: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || normalizePixKey(value) !== null,
+      "Chave PIX não reconhecida. Use CPF, CNPJ, e-mail, chave aleatória ou celular com +55.",
+    )
     .optional()
     .or(z.literal("")),
 });

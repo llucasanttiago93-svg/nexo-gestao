@@ -3,6 +3,7 @@ import { Check, MessageCircle, Printer, RotateCcw, ShoppingCart, X } from "lucid
 import Button from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { Can } from "@/features/permissions/components/Can";
+import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
 import { useQuoteActions } from "@/features/quotes/hooks/useQuoteActions";
 import { canConvertQuote } from "@/features/quotes/quotes.rules";
 
@@ -48,6 +49,14 @@ export function QuoteActions({ quote }: { quote: QuoteDetails }) {
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
           Enviar pelo WhatsApp
         </a>
+        {pending && (
+          <PixChargeButton
+            amount={quote.total}
+            reference={`ORC${quote.number}`}
+            title={`Orçamento #${quote.number}`}
+            phone={quote.customerPhone}
+          />
+        )}
         <Button variant="secondary" onClick={actions.print}>
           <Printer className="h-4 w-4" aria-hidden="true" />
           Imprimir ou salvar PDF

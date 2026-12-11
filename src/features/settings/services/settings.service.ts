@@ -1,5 +1,6 @@
 import { getCurrentUserId } from "@/features/auth/services/current-user.service";
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
+import { normalizePixKey } from "@/utils/pix";
 import {
   findCompanyPreferencesByOrganization,
   findCompanyProfileByOrganization,
@@ -48,6 +49,7 @@ export async function saveCompanyProfile(
     city: optionalText(formData.city),
     state: formData.state?.trim().toUpperCase() || null,
     city_code: optionalText(formData.city_code),
+    pix_key: normalizePixKey(formData.pix_key ?? "")?.key ?? null,
   });
 }
 

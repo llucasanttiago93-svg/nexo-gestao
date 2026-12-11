@@ -405,6 +405,10 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '032 Lançamento avulso no caixa', '032_manual_cash_movement.sql',
            to_regprocedure('public.record_cash_movement(uuid, text, numeric, date, text, uuid, text)') IS NOT NULL
+    UNION ALL
+    SELECT '033 Chave PIX da empresa', '033_pix_key.sql',
+           EXISTS (SELECT 1 FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name = 'company_profiles' AND column_name = 'pix_key')
   ) m
 )
 

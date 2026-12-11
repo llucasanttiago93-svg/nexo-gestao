@@ -18,6 +18,8 @@ export interface CompanyProfile {
   state: string | null;
   /** Código IBGE da cidade (nota fiscal). */
   city_code: string | null;
+  /** Chave PIX para cobrar com "copia e cola" (migração 033). */
+  pix_key: string | null;
   created_at: string;
   updated_at: string;
 }

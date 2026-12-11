@@ -1,5 +1,6 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
+import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
 import { QuickReceiptButton } from "@/features/fiscal/components/pos-receipt/QuickReceiptButton";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
 import { PosCart } from "@/features/pos/components/PosCart";
@@ -25,6 +26,13 @@ export function Pos() {
       {checkout.lastSale && <PosSaleDone sale={checkout.lastSale} onNewSale={checkout.dismissLastSale} />}
       {checkout.lastSale && canAccess("invoices") && (
         <QuickReceiptButton key={checkout.lastSale.orderId} orderId={checkout.lastSale.orderId} />
+      )}
+      {checkout.lastSale && (
+        <PixChargeButton
+          amount={checkout.lastSale.total}
+          reference={`PDV${checkout.lastSale.orderNumber}`}
+          title={`Venda #${checkout.lastSale.orderNumber}`}
+        />
       )}
 
       {dataQuery.isError && (

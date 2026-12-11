@@ -29,6 +29,16 @@ export const COMPANY_DATA_FIELDS: ProfileField[] = [
   },
 ];
 
+export const COMPANY_PAYMENT_FIELDS: ProfileField[] = [
+  {
+    name: "pix_key",
+    label: "Chave PIX",
+    placeholder: "CPF, CNPJ, e-mail, celular ou chave aleatória",
+    helperText: "Usada para gerar o PIX copia e cola com o valor da venda. Celular: comece com +55 (ex.: +5511999998888).",
+    wrapperClassName: "md:col-span-2",
+  },
+];
+
 export const COMPANY_ADDRESS_FIELDS: ProfileField[] = [
   { name: "zip_code", label: "CEP", placeholder: "00000-000" },
   {

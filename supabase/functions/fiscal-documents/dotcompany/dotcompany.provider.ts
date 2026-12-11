@@ -3,7 +3,7 @@
 // (ex.: continuar do Bling) pelo perfil fiscal, e ela só deixa a numeração avançar.
 
 import { FiscalError } from "../errors.ts";
-import { requestJson } from "../http.ts";
+import { requestFileBase64, requestJson } from "../http.ts";
 import { buildBody, parseListedNote, parseNote } from "./dotcompany.mapper.ts";
 import { buildFiscalProfile, environmentToTpAmb, parseNumbering, pickEmitterRef } from "./dotcompany.profile.ts";
 
@@ -118,6 +118,17 @@ export function createDotcompanyProvider(secret: DotcompanySecret): FiscalProvid
         reason: typeof response.message === "string" ? response.message : null,
         protocol: typeof response.protocolo === "string" ? response.protocolo : null,
       };
+    },
+
+    async download(ref, kind) {
+      const id = ref.providerId ?? ref.accessKey;
+      if (!id) throw new FiscalError("Esta nota não tem o número de controle da Dotcompany.");
+
+      const base = kind === "pdf" && ref.model === "nfce" ? "/nfce" : "/nfe";
+      return requestFileBase64({
+        url: `${BASE_URL}${base}/${encodeURIComponent(id)}/${kind}`,
+        headers: { Authorization: `Bearer ${secret.apiKey}` },
+      });
     },
 
     async correct(ref, request) {

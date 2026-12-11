@@ -57,6 +57,13 @@ export interface CorrectionResult extends CancelResult {
   sequence?: number | null;
 }
 
+export type FileKind = "pdf" | "xml";
+
+export interface ProviderFile {
+  base64: string;
+  contentType: string;
+}
+
 export interface FiscalProvider {
   /** true = o provedor escolhe o número da nota (Dotcompany). */
   readonly numbersOwnedByProvider: boolean;
@@ -68,6 +75,8 @@ export interface FiscalProvider {
   query(ref: DocumentRef): Promise<ProviderResult>;
   cancel(ref: DocumentRef, reason: string, eventDate: string): Promise<CancelResult>;
   correct(ref: DocumentRef, request: CorrectionRequest): Promise<CorrectionResult>;
+  /** PDF (DANFE) ou XML da nota autorizada. null = o provedor não entrega por aqui (use o link). */
+  download(ref: DocumentRef, kind: FileKind): Promise<ProviderFile | null>;
 }
 
 export interface DadosJahSecret {

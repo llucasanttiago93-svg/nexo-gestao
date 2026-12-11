@@ -111,6 +111,11 @@ export function createDadosJahProvider(secret: DadosJahSecret): FiscalProvider {
       return { ...event, accepted: statusFromCode(event.code) === "cancelled" };
     },
 
+    async download() {
+      // A Dados Jah devolve links prontos (pdfLink/xmlLink) na emissão e na consulta.
+      return null;
+    },
+
     async correct(ref, request) {
       if (!ref.accessKey) throw new FiscalError("Esta nota não tem chave de acesso; não dá para corrigir.");
 

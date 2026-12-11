@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { SystemError } from "@/utils/errors";
 
 /** Ações da Edge Function fiscal-documents (fala com o provedor de nota fiscal). */
-export type FiscalFunctionAction = "connect" | "sync-issuer" | "certificate" | "nfce-csc" | "emit" | "refresh" | "cancel" | "correct";
+export type FiscalFunctionAction = "connect" | "sync-issuer" | "certificate" | "nfce-csc" | "emit" | "refresh" | "cancel" | "correct" | "file";
 
 interface FunctionResponse<T> {
   success?: boolean;

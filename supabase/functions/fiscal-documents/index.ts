@@ -10,6 +10,7 @@
 //   refresh      → { documentId }                                          (invoices.view)
 //   cancel       → { documentId, reason }                                  (invoices.cancel)
 //   correct      → { documentId, text }  carta de correção                 (invoices.create)
+//   file         → { documentId, kind: "pdf" | "xml" }                     (invoices.view)
 
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
@@ -18,6 +19,7 @@ import { getOrganizationId, requirePermission, type InvoiceAction } from "./acce
 import { correctDocument } from "./correction.service.ts";
 import { cancelDocument, emitDocument, refreshDocument, type Clients } from "./documents.service.ts";
 import { FiscalError } from "./errors.ts";
+import { downloadDocumentFile } from "./file.service.ts";
 import { connectProvider, saveNfceCsc, syncIssuer, uploadCertificate } from "./setup.service.ts";
 
 type Json = Record<string, unknown>;
@@ -36,6 +38,7 @@ const ACTIONS: Record<string, { permission: InvoiceAction; handler: Handler }> =
   emit: { permission: "create", handler: (clients, body) => emitDocument(clients, documentId(body)) },
   refresh: { permission: "view", handler: (clients, body) => refreshDocument(clients, documentId(body)) },
   cancel: { permission: "cancel", handler: (clients, body) => cancelDocument(clients, documentId(body), String(body.reason ?? "")) },
+  file: { permission: "view", handler: (clients, body) => downloadDocumentFile(clients, documentId(body), body.kind) },
   correct: { permission: "create", handler: (clients, body) => correctDocument(clients, documentId(body), String(body.text ?? "")) },
 };
 

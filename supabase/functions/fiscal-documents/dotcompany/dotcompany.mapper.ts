@@ -1,6 +1,7 @@
-// Converte a nota do Nexo (leiaute oficial em JSON) para o formato da Dotcompany (plano B),
+// Converte a nota do Nexo (leiaute oficial em JSON) para o formato da Dotcompany (provedor principal),
 // e a resposta dela para o formato do Nexo. Funções puras, testadas.
-// Na Dotcompany o número e a série da nota são controlados por ela (use outra série).
+// Na Dotcompany o número da nota é controlado por ela (o Nexo só informa série e próximo número).
+// Atenção: a API dela ainda não tem campo para o marketplace (infIntermed) na NF-e.
 
 import { emptyResult, statusFromCode, type FiscalModel, type InfNFe, type ProviderResult } from "../send.rules.ts";
 

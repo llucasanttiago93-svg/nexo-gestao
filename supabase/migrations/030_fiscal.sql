@@ -11,7 +11,9 @@
 --   * clientes e empresa ganham inscrição estadual e código IBGE
 --     da cidade (a SEFAZ exige)
 --   * reserve_fiscal_number: separa o próximo número da nota sem
---     pular nem repetir
+--     pular nem repetir (contagem separada para o ambiente de teste)
+--   * fiscal_provider_credentials: acesso ao provedor de nota fiscal,
+--     guardado cifrado e só lido pela Edge Function (nunca pelo app)
 --
 -- A comunicação com a SEFAZ é feita pela Edge Function
 -- fiscal-documents (com o provedor de nota fiscal).
@@ -54,18 +56,25 @@ CREATE TABLE IF NOT EXISTS public.fiscal_settings (
     cnae text,
     environment text NOT NULL DEFAULT 'homologation'
         CHECK (environment IN ('homologation', 'production')),
+    provider text NOT NULL DEFAULT 'dadosjah'
+        CHECK (provider IN ('dadosjah', 'dotcompany')),
     nfe_series integer NOT NULL DEFAULT 1 CHECK (nfe_series BETWEEN 0 AND 999),
     nfe_next_number integer NOT NULL DEFAULT 1 CHECK (nfe_next_number BETWEEN 1 AND 999999999),
     nfce_series integer NOT NULL DEFAULT 1 CHECK (nfce_series BETWEEN 0 AND 999),
     nfce_next_number integer NOT NULL DEFAULT 1 CHECK (nfce_next_number BETWEEN 1 AND 999999999),
+    -- Numeração do ambiente de teste: não gasta os números das notas de verdade.
+    test_nfe_next_number integer NOT NULL DEFAULT 1 CHECK (test_nfe_next_number BETWEEN 1 AND 999999999),
+    test_nfce_next_number integer NOT NULL DEFAULT 1 CHECK (test_nfce_next_number BETWEEN 1 AND 999999999),
+    -- Só o número de identificação do CSC; o código secreto vai direto para o provedor.
     nfce_csc_id text,
-    nfce_csc_token text,
     icms_rate numeric(5,2) NOT NULL DEFAULT 0 CHECK (icms_rate BETWEEN 0 AND 100),
     simples_credit_rate numeric(5,2) NOT NULL DEFAULT 0 CHECK (simples_credit_rate BETWEEN 0 AND 100),
     pis_rate numeric(5,2),
     cofins_rate numeric(5,2),
     additional_info text,
     certificate_expires_at timestamptz,
+    certificate_holder text,
+    provider_account text,
     provider_synced_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
@@ -113,15 +122,19 @@ CREATE TABLE IF NOT EXISTS public.fiscal_documents (
     series integer NOT NULL,
     number integer,
     status text NOT NULL DEFAULT 'draft'
-        CHECK (status IN ('draft', 'processing', 'authorized', 'rejected', 'cancelled', 'error')),
+        CHECK (status IN ('draft', 'processing', 'authorized', 'rejected', 'denied', 'cancelled', 'error')),
     recipient_name text,
     recipient_document text,
     total numeric(12,2) NOT NULL DEFAULT 0,
     payload jsonb NOT NULL,
     access_key text,
     protocol text,
+    provider text,
     provider_id text,
+    status_code text,
     status_reason text,
+    pdf_url text,
+    xml_url text,
     issued_at timestamptz,
     cancelled_at timestamptz,
     cancel_reason text,
@@ -221,16 +234,26 @@ BEGIN
         RETURN v_doc.number;
     END IF;
 
-    IF v_doc.model = 'nfe' THEN
+    IF v_doc.environment = 'production' AND v_doc.model = 'nfe' THEN
         UPDATE public.fiscal_settings
         SET nfe_next_number = nfe_next_number + 1, updated_at = now()
         WHERE organization_id = v_org
         RETURNING nfe_next_number - 1 INTO v_number;
-    ELSE
+    ELSIF v_doc.environment = 'production' THEN
         UPDATE public.fiscal_settings
         SET nfce_next_number = nfce_next_number + 1, updated_at = now()
         WHERE organization_id = v_org
         RETURNING nfce_next_number - 1 INTO v_number;
+    ELSIF v_doc.model = 'nfe' THEN
+        UPDATE public.fiscal_settings
+        SET test_nfe_next_number = test_nfe_next_number + 1, updated_at = now()
+        WHERE organization_id = v_org
+        RETURNING test_nfe_next_number - 1 INTO v_number;
+    ELSE
+        UPDATE public.fiscal_settings
+        SET test_nfce_next_number = test_nfce_next_number + 1, updated_at = now()
+        WHERE organization_id = v_org
+        RETURNING test_nfce_next_number - 1 INTO v_number;
     END IF;
 
     IF v_number IS NULL THEN
@@ -247,6 +270,22 @@ $$;
 
 REVOKE ALL ON FUNCTION public.reserve_fiscal_number(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.reserve_fiscal_number(uuid) TO authenticated;
+
+-- ------------------------------------------------------------
+-- 4b. Acesso ao provedor de nota fiscal (cifrado)
+-- ------------------------------------------------------------
+-- Sem nenhuma política: só a Edge Function (chave de serviço) lê e grava.
+CREATE TABLE IF NOT EXISTS public.fiscal_provider_credentials (
+    organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+    provider text NOT NULL CHECK (provider IN ('dadosjah', 'dotcompany')),
+    -- Login/chave do provedor, cifrado com a chave FISCAL_SECRET_KEY da Edge Function.
+    secret_encrypted text NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (organization_id, provider)
+);
+
+ALTER TABLE public.fiscal_provider_credentials ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.fiscal_provider_credentials FROM anon, authenticated;
 
 -- ------------------------------------------------------------
 -- 5. Permissões

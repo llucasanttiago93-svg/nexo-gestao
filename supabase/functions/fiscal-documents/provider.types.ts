@@ -1,0 +1,56 @@
+import type { FiscalEnvironment, FiscalModel, InfNFe, ProviderResult } from "./send.rules.ts";
+
+export type ProviderName = "dadosjah" | "dotcompany";
+
+export interface CertificateInfo {
+  holder: string | null;
+  document: string | null;
+  expiresAt: string | null;
+}
+
+/** Nota já enviada, para consultar ou cancelar. */
+export interface DocumentRef {
+  documentId: string;
+  model: FiscalModel;
+  environment: FiscalEnvironment;
+  stateCode: number;
+  accessKey: string | null;
+  protocol: string | null;
+  providerId: string | null;
+}
+
+export interface EmitRequest {
+  documentId: string;
+  model: FiscalModel;
+  environment: FiscalEnvironment;
+  /** Nota pronta (com número, data e ambiente). */
+  payload: InfNFe;
+}
+
+export interface CancelResult {
+  accepted: boolean;
+  code: string | null;
+  reason: string | null;
+  protocol: string | null;
+}
+
+export interface FiscalProvider {
+  /** true = o provedor escolhe o número da nota (Dotcompany). */
+  readonly numbersOwnedByProvider: boolean;
+  verify(): Promise<void>;
+  configureIssuer(emit: Record<string, unknown>): Promise<void>;
+  uploadCertificate(fileBase64: string, password: string, extension: string): Promise<CertificateInfo>;
+  setNfceCsc(id: string, token: string): Promise<void>;
+  emit(request: EmitRequest): Promise<ProviderResult>;
+  query(ref: DocumentRef): Promise<ProviderResult>;
+  cancel(ref: DocumentRef, reason: string, eventDate: string): Promise<CancelResult>;
+}
+
+export interface DadosJahSecret {
+  email: string;
+  password: string;
+}
+
+export interface DotcompanySecret {
+  apiKey: string;
+}

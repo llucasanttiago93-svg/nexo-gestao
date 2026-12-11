@@ -1,0 +1,114 @@
+// Plano B: Dotcompany (https://api.dotcompany.com.br/api/v1).
+// O número e a série da nota são controlados pela Dotcompany: configure lá uma série diferente
+// da usada na Dados Jah (ex.: série 2) para nunca repetir número.
+
+import { FiscalError } from "../errors.ts";
+import { requestJson } from "../http.ts";
+import { buildBody, parseListedNote, parseNote } from "./dotcompany.mapper.ts";
+
+import type { CertificateInfo, DocumentRef, DotcompanySecret, EmitRequest, FiscalProvider } from "../provider.types.ts";
+
+const BASE_URL = "https://api.dotcompany.com.br/api/v1";
+const EMIT_TIMEOUT_MS = 90_000;
+
+type Json = Record<string, unknown>;
+
+function readError(body: unknown): string | null {
+  const data = (body ?? {}) as Json;
+  if (typeof data.message === "string") return data.message;
+  if (typeof data.error === "string") return data.error;
+  if (Array.isArray(data.detail)) return data.detail.map((item) => (item as Json)?.msg ?? "").join(" ") || null;
+  return null;
+}
+
+async function hashKey(value: unknown): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(value)));
+  return Array.from(new Uint8Array(digest).slice(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export function createDotcompanyProvider(secret: DotcompanySecret): FiscalProvider {
+  const call = <T = Json>(method: string, route: string, options: { body?: unknown; headers?: Record<string, string>; timeoutMs?: number } = {}) =>
+    requestJson<T>({
+      url: `${BASE_URL}${route}`,
+      method,
+      body: options.body,
+      timeoutMs: options.timeoutMs,
+      headers: { Authorization: `Bearer ${secret.apiKey}`, ...options.headers },
+      readError,
+    });
+
+  return {
+    numbersOwnedByProvider: true,
+
+    async verify() {
+      await call("GET", "/emitters");
+    },
+
+    async configureIssuer() {
+      // Na Dotcompany o emissor nasce do certificado e os dados vêm da Receita.
+    },
+
+    async uploadCertificate(fileBase64, password, extension): Promise<CertificateInfo> {
+      const form = new FormData();
+      const bytes = Uint8Array.from(atob(fileBase64), (char) => char.charCodeAt(0));
+      form.append("certificado", new Blob([bytes]), `certificado.${extension || "pfx"}`);
+      form.append("senha", password);
+
+      const response = await fetch(`${BASE_URL}/emitters`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${secret.apiKey}`, "Idempotency-Key": crypto.randomUUID() },
+        body: form,
+        signal: AbortSignal.timeout(60_000),
+      });
+      const data = (await response.json().catch(() => ({}))) as Json;
+      if (!response.ok) throw new FiscalError(readError(data) ?? "A Dotcompany não aceitou o certificado.");
+
+      return {
+        holder: typeof data.razao_social === "string" ? data.razao_social : null,
+        document: typeof data.cnpj === "string" ? data.cnpj : null,
+        expiresAt: typeof data.validade_ate === "string" ? data.validade_ate : null,
+      };
+    },
+
+    async setNfceCsc() {
+      throw new FiscalError("Na Dotcompany, o CSC da NFC-e é cadastrado no painel dela.");
+    },
+
+    async emit(request: EmitRequest) {
+      const body = buildBody(request.model, request.payload, request.documentId);
+      const key = `${request.documentId}-${await hashKey(body)}`;
+      const response = await call("POST", request.model === "nfe" ? "/nfe" : "/nfce", {
+        body: { ...body, idempotency_key: key },
+        headers: { "Idempotency-Key": key },
+        timeoutMs: EMIT_TIMEOUT_MS,
+      });
+      return parseNote(response);
+    },
+
+    async query(ref: DocumentRef) {
+      const model = ref.model === "nfe" ? "55" : "65";
+      const response = await call("GET", `/nfe?modelo=${model}&referencia=${encodeURIComponent(ref.documentId)}`);
+      return parseListedNote(response);
+    },
+
+    async cancel(ref, reason) {
+      const notaId = Number(ref.providerId);
+      if (!Number.isInteger(notaId)) throw new FiscalError("Esta nota não tem o número de controle da Dotcompany.");
+
+      const key = `cancel-${ref.documentId}`;
+      const response = await call<Json>("POST", "/nfe/cancelar", {
+        body: { nota_id: notaId, justificativa: reason, idempotency_key: key },
+        headers: { "Idempotency-Key": key },
+        timeoutMs: EMIT_TIMEOUT_MS,
+      });
+      const accepted = response.success === true || response.ja_cancelada === true;
+
+      return {
+        accepted,
+        code: accepted ? "135" : null,
+        reason: typeof response.message === "string" ? response.message : null,
+        protocol: typeof response.protocolo === "string" ? response.protocolo : null,
+      };
+    },
+  };
+}

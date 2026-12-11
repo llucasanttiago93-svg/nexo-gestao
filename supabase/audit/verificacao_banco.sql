@@ -402,6 +402,9 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '031 Orçamentos', '031_quotes.sql',
            to_regclass('public.quotes') IS NOT NULL
+    UNION ALL
+    SELECT '032 Lançamento avulso no caixa', '032_manual_cash_movement.sql',
+           to_regprocedure('public.record_cash_movement(uuid, text, numeric, date, text, uuid, text)') IS NOT NULL
   ) m
 )
 

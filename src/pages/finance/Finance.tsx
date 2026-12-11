@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+
+import { Can } from "@/features/permissions/components/Can";
 
 import { AccountsTab } from "@/features/finance/components/cash/AccountsTab";
 import { FinanceTabs } from "@/features/finance/components/FinanceTabs";
@@ -23,11 +26,21 @@ export function Finance() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900">Financeiro</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Controle seu caixa, contas a receber, contas a pagar e contas financeiras.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900">Financeiro</h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Controle seu caixa, contas a receber, contas a pagar e contas financeiras.
+          </p>
+        </div>
+        <Can permission="finance.create">
+          <Link
+            to="/finance/reconciliation"
+            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
+          >
+            Conferir extrato do banco
+          </Link>
+        </Can>
       </div>
 
       <FinanceTabs active={activeTab} onChange={setActiveTab} />

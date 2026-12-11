@@ -2,6 +2,7 @@ import { Check, Copy, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import Button from "@/components/ui/Button";
+import { QrCode } from "@/components/ui/QrCode";
 import { usePixCharge, type PixChargeOptions } from "@/features/pix/hooks/usePixCharge";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -29,9 +30,12 @@ export function PixChargePanel(props: PixChargeOptions) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">
-        Valor: <strong className="text-slate-900">{formatCurrency(props.amount)}</strong>. O cliente cola este código no app
-        do banco, na opção "PIX copia e cola".
+        Valor: <strong className="text-slate-900">{formatCurrency(props.amount)}</strong>. O cliente aponta a câmera do app
+        do banco para o QR Code, ou cola o código abaixo na opção "PIX copia e cola".
       </p>
+      <div className="flex justify-center">
+        <QrCode value={pix.payload} label="QR Code do PIX" />
+      </div>
       <textarea
         readOnly
         value={pix.payload}

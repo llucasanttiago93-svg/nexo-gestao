@@ -4,18 +4,11 @@ import { formatMoneyText } from "@/features/fiscal/fiscal.format";
 import { isInterstate, type TaxContext } from "@/features/fiscal/fiscal.tax.rules";
 import { detectDocument, digitsOnly } from "@/utils/documents";
 
-import type { FiscalAddress, FiscalDraftInput, FiscalIssuer, FiscalRecipient } from "@/features/fiscal/fiscal.draft.types";
+import type { FiscalAddress, FiscalDraft, FiscalDraftInput, FiscalIssuer, FiscalRecipient } from "@/features/fiscal/fiscal.draft.types";
 import type { InfNFe } from "@/features/fiscal/fiscal.types";
 
 const SIMPLES_NOTICE =
   "DOCUMENTO EMITIDO POR ME OU EPP OPTANTE PELO SIMPLES NACIONAL. NAO GERA DIREITO A CREDITO FISCAL DE IPI.";
-
-export interface FiscalDraft {
-  payload: InfNFe;
-  total: number;
-  recipientName: string | null;
-  recipientDocument: string | null;
-}
 
 export function buildTaxContext(input: FiscalDraftInput): TaxContext {
   const { issuer, recipient, model } = input;

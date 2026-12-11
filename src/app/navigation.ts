@@ -3,6 +3,7 @@ import {
   BarChart3,
   CircleDollarSign,
   CreditCard,
+  FileText,
   History,
   LayoutDashboard,
   Package,
@@ -43,6 +44,7 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
     items: [
       { to: "/pos", label: "PDV", icon: ScanBarcode, module: "pos", permission: "orders.create" },
       { to: "/orders", label: "Pedidos", icon: ShoppingCart, module: "orders", permission: "orders.view" },
+      { to: "/invoices", label: "Notas fiscais", icon: FileText, module: "invoices", permission: "invoices.view" },
       { to: "/customers", label: "Clientes", icon: Users, module: "customers", permission: "customers.view" },
     ],
   },

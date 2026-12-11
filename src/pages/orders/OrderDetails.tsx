@@ -5,12 +5,15 @@ import { OrderFinancialSummary } from "@/features/orders/components/order-detail
 import { OrderItemsSection } from "@/features/orders/components/order-details/OrderItemsSection";
 import { OrderSidebar } from "@/features/orders/components/order-details/OrderSidebar";
 import { useOrderDetailsQuery } from "@/features/orders/hooks/orders.queries";
+import { OrderInvoiceCard } from "@/features/fiscal/components/order-invoice/OrderInvoiceCard";
+import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
 import { getErrorMessage } from "@/utils/errors";
 
 export function OrderDetails() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { data: order, isLoading, isError, error } = useOrderDetailsQuery(id);
+  const { canAccess } = useModuleAccess();
 
   const goBack = () => navigate("/orders");
 
@@ -69,7 +72,10 @@ export function OrderDetails() {
           <OrderFinancialSummary order={order} />
         </div>
 
-        <OrderSidebar order={order} />
+        <div className="space-y-5">
+          <OrderSidebar order={order} />
+          {canAccess("invoices") && <OrderInvoiceCard orderId={order.id} />}
+        </div>
       </div>
     </div>
   );

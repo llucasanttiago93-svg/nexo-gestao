@@ -1,4 +1,4 @@
-import type { FiscalModel, IeStatus, SalePresence, TaxRegime } from "@/features/fiscal/fiscal.types";
+import type { FiscalModel, FiscalSettings, IeStatus, InfNFe, SalePresence, TaxRegime } from "@/features/fiscal/fiscal.types";
 
 export interface FiscalAddress {
   street: string;
@@ -71,4 +71,22 @@ export interface FiscalDraftInput {
   paymentMethod: string | null;
   presence: SalePresence;
   intermediary: FiscalIntermediary | null;
+}
+
+/** Nota montada a partir da venda (antes do número e da data). */
+export interface FiscalDraft {
+  payload: InfNFe;
+  total: number;
+  recipientName: string | null;
+  recipientDocument: string | null;
+}
+
+/** Prévia da nota de um pedido: o que vai ser emitido e o que falta corrigir. */
+export interface OrderInvoicePreview {
+  orderNumber: number;
+  settings: FiscalSettings;
+  input: FiscalDraftInput;
+  draft: FiscalDraft;
+  problems: string[];
+  warnings: string[];
 }

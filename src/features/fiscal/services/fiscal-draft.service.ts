@@ -1,23 +1,13 @@
 // Monta a nota a partir de um pedido (sem gravar): usado na prévia e na criação.
 
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
-import { buildFiscalDraft, type FiscalDraft } from "@/features/fiscal/fiscal.payload.rules";
+import { buildFiscalDraft } from "@/features/fiscal/fiscal.payload.rules";
 import { getDraftProblems, getDraftWarnings } from "@/features/fiscal/fiscal.validation.rules";
 import { findOrderForInvoice } from "@/features/fiscal/repositories/fiscal-sources.repository";
 import { getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
 
-import type { FiscalDraftInput } from "@/features/fiscal/fiscal.draft.types";
+import type { FiscalDraftInput, OrderInvoicePreview } from "@/features/fiscal/fiscal.draft.types";
 import type { IssueFromOrderInput } from "@/features/fiscal/fiscal.inputs";
-import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
-
-export interface OrderInvoicePreview {
-  orderNumber: number;
-  settings: FiscalSettings;
-  input: FiscalDraftInput;
-  draft: FiscalDraft;
-  problems: string[];
-  warnings: string[];
-}
 
 export async function previewOrderInvoice(options: IssueFromOrderInput): Promise<OrderInvoicePreview> {
   const [{ settings, issuer }, order] = await Promise.all([

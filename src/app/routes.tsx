@@ -14,6 +14,9 @@ import { SupplierEdit } from "@/pages/suppliers/SupplierEdit";
 import { Suppliers } from "@/pages/suppliers/Suppliers";
 import { Dashboard } from "@/pages/dashboard/Dashboard";
 import { Finance } from "@/pages/finance/Finance";
+import { InvoiceDetails } from "@/pages/invoices/InvoiceDetails";
+import { Invoices } from "@/pages/invoices/Invoices";
+import { InvoiceSettings } from "@/pages/invoices/InvoiceSettings";
 import { OrderCreate } from "@/pages/orders/OrderCreate";
 import { OrderDetails } from "@/pages/orders/OrderDetails";
 import { Orders } from "@/pages/orders/Orders";
@@ -64,6 +67,10 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/orders", title: "Pedidos", module: "orders", permission: "orders.view", element: <Orders /> },
   { path: "/orders/new", title: "Novo pedido", module: "orders", permission: "orders.create", element: <OrderCreate /> },
   { path: "/orders/:id", title: "Detalhes do pedido", module: "orders", permission: "orders.view", element: <OrderDetails /> },
+
+  { path: "/invoices", title: "Notas fiscais", module: "invoices", permission: "invoices.view", element: <Invoices /> },
+  { path: "/invoices/settings", title: "Configurar nota fiscal", module: "invoices", permission: "invoices.edit", element: <InvoiceSettings /> },
+  { path: "/invoices/:id", title: "Nota fiscal", module: "invoices", permission: "invoices.view", element: <InvoiceDetails /> },
 
   { path: "/customers", title: "Clientes", module: "customers", permission: "customers.view", element: <Customers /> },
   { path: "/customers/new", title: "Novo cliente", module: "customers", permission: "customers.create", element: <CustomerCreate /> },

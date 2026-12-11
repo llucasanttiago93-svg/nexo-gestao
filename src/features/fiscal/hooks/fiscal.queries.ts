@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fiscalQueryKeys } from "@/features/fiscal/hooks/fiscal.keys";
+import { getFiscalCorrections } from "@/features/fiscal/services/fiscal-corrections.service";
 import { getFiscalDocument, getFiscalDocuments, getOrderFiscalDocuments } from "@/features/fiscal/services/fiscal-documents.service";
 import { previewOrderInvoice } from "@/features/fiscal/services/fiscal-draft.service";
 import { getFiscalSettings } from "@/features/fiscal/services/fiscal-issuer.service";
@@ -31,6 +32,14 @@ export function useFiscalDocumentQuery(id: string | undefined) {
     queryFn: () => getFiscalDocument(id as string),
     enabled: Boolean(id),
     refetchInterval: (query) => (query.state.data?.status === "processing" ? 15_000 : false),
+  });
+}
+
+export function useFiscalCorrectionsQuery(documentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: fiscalQueryKeys.corrections(documentId),
+    queryFn: () => getFiscalCorrections(documentId),
+    enabled,
   });
 }
 

@@ -7,6 +7,7 @@ export const fiscalQueryKeys = {
   documents: () => [...fiscalQueryKeys.all, "documents"] as const,
   list: (filter: FiscalDocumentsFilter) => [...fiscalQueryKeys.documents(), "list", filter] as const,
   detail: (id: string) => [...fiscalQueryKeys.documents(), "detail", id] as const,
+  corrections: (documentId: string) => [...fiscalQueryKeys.documents(), "corrections", documentId] as const,
   byOrder: (orderId: string) => [...fiscalQueryKeys.documents(), "order", orderId] as const,
   preview: (input: IssueFromOrderInput) => [...fiscalQueryKeys.all, "preview", input] as const,
 };

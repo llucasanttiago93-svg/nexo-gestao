@@ -94,3 +94,12 @@ export interface GetFiscalDocumentsParams {
   pageSize?: number;
   status?: FiscalDocumentStatus | "all";
 }
+
+/** Carta de correção (CC-e) registrada na SEFAZ. */
+export interface FiscalCorrection {
+  id: string;
+  sequence: number;
+  correction: string;
+  protocol: string | null;
+  createdAt: string;
+}

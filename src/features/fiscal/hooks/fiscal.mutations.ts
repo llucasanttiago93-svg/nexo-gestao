@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 
 import { fiscalQueryKeys } from "@/features/fiscal/hooks/fiscal.keys";
+import { sendCorrection } from "@/features/fiscal/services/fiscal-corrections.service";
 import {
   cancelInvoice,
   createInvoiceFromOrder,
@@ -64,6 +65,13 @@ export function useRefreshInvoiceMutation() {
 export function useCancelInvoiceMutation() {
   return useMutation({
     mutationFn: ({ id, reason }: { id: string; reason: string }) => cancelInvoice(id, reason),
+    onSettled: invalidateFiscal,
+  });
+}
+
+export function useSendCorrectionMutation() {
+  return useMutation({
+    mutationFn: ({ id, text }: { id: string; text: string }) => sendCorrection(id, text),
     onSettled: invalidateFiscal,
   });
 }

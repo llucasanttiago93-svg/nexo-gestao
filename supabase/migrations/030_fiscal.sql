@@ -14,6 +14,7 @@
 --     pular nem repetir (contagem separada para o ambiente de teste)
 --   * fiscal_provider_credentials: acesso ao provedor de nota fiscal,
 --     guardado cifrado e só lido pela Edge Function (nunca pelo app)
+--   * fiscal_document_corrections: cartas de correção (CC-e)
 --
 -- A comunicação com a SEFAZ é feita pela Edge Function
 -- fiscal-documents (com o provedor de nota fiscal).
@@ -286,6 +287,40 @@ CREATE TABLE IF NOT EXISTS public.fiscal_provider_credentials (
 
 ALTER TABLE public.fiscal_provider_credentials ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.fiscal_provider_credentials FROM anon, authenticated;
+
+-- ------------------------------------------------------------
+-- 4c. Cartas de correção (CC-e) das notas
+-- ------------------------------------------------------------
+-- Cada carta substitui a anterior (a SEFAZ aceita até 20 por nota).
+-- Só a Edge Function grava; o app só lê.
+CREATE TABLE IF NOT EXISTS public.fiscal_document_corrections (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
+    document_id uuid NOT NULL REFERENCES public.fiscal_documents(id) ON DELETE CASCADE,
+    user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+    sequence integer NOT NULL CHECK (sequence BETWEEN 1 AND 20),
+    correction text NOT NULL,
+    protocol text,
+    status_code text,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (document_id, sequence)
+);
+
+CREATE INDEX IF NOT EXISTS fiscal_document_corrections_document_idx
+    ON public.fiscal_document_corrections (document_id, sequence DESC);
+
+ALTER TABLE public.fiscal_document_corrections ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Members can view corrections" ON public.fiscal_document_corrections;
+CREATE POLICY "Members can view corrections"
+ON public.fiscal_document_corrections FOR SELECT TO authenticated
+USING (
+    organization_id = public.get_user_organization_id()
+    AND public.has_permission('invoices', 'view')
+);
+
+REVOKE ALL ON public.fiscal_document_corrections FROM anon;
+GRANT SELECT ON public.fiscal_document_corrections TO authenticated;
 
 -- ------------------------------------------------------------
 -- 5. Permissões

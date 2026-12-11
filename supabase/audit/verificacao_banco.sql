@@ -398,6 +398,7 @@ verificacoes (ordem, categoria, item, status, detalhe) AS (
     UNION ALL
     SELECT '030 Nota fiscal', '030_fiscal.sql',
            to_regclass('public.fiscal_provider_credentials') IS NOT NULL
+           AND to_regclass('public.fiscal_document_corrections') IS NOT NULL
   ) m
 )
 

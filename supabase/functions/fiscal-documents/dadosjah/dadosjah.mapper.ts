@@ -137,9 +137,36 @@ export function buildCancelBody(input: {
   }) as Json;
 }
 
-/** Primeiro evento da resposta de cancelamento. */
+/** Primeiro evento da resposta (cancelamento ou carta de correção). */
 export function parseCancelEvent(response: unknown): { code: string | null; reason: string | null; protocol: string | null } {
   const events = (((response as Json)?.data as Json)?.events as Json[] | undefined) ?? [];
   const event = events[0] ?? {};
-  return { code: text(event.cStat), reason: text(event.xMotivo), protocol: text(event.nProt) };
+  return { code: text(event.cStat), reason: text(event.xMotivo), protocol: text(event.nProtEvt) ?? text(event.nProt) };
+}
+
+/** Carta de correção (evento 110110). */
+export function buildCorrectionBody(input: {
+  environment: number;
+  stateCode: number;
+  accessKey: string;
+  issuerDocument: string;
+  text: string;
+  sequence: number;
+  eventDate: string;
+}): Json {
+  return stringifyValues({
+    async: false,
+    tpAmb: input.environment,
+    events: [
+      {
+        tpEvento: "110110",
+        chDfe: input.accessKey,
+        dhEvento: input.eventDate,
+        cOrgao: input.stateCode,
+        CNPJ: input.issuerDocument,
+        nSeqEvento: input.sequence,
+        xCorrecao: input.text,
+      },
+    ],
+  }) as Json;
 }

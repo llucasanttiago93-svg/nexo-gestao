@@ -5,6 +5,7 @@ import { FiscalError, LOGIN_FAILED } from "../errors.ts";
 import { requestJson } from "../http.ts";
 import { environmentCode, statusFromCode } from "../send.rules.ts";
 import {
+  buildCorrectionBody,
   buildCancelBody,
   buildEmitBody,
   firstDocument,
@@ -108,6 +109,22 @@ export function createDadosJahProvider(secret: DadosJahSecret): FiscalProvider {
       const event = parseCancelEvent(await call("POST", `/${path(ref.model)}/cancel`, body, EMIT_TIMEOUT_MS));
 
       return { ...event, accepted: statusFromCode(event.code) === "cancelled" };
+    },
+
+    async correct(ref, request) {
+      if (!ref.accessKey) throw new FiscalError("Esta nota não tem chave de acesso; não dá para corrigir.");
+
+      const body = buildCorrectionBody({
+        environment: environmentCode(ref.environment),
+        stateCode: ref.stateCode,
+        accessKey: ref.accessKey,
+        issuerDocument: ref.issuerDocument,
+        text: request.text,
+        sequence: request.sequence,
+        eventDate: request.eventDate,
+      });
+      const event = parseCancelEvent(await call("POST", "/nfe/events", body, EMIT_TIMEOUT_MS));
+      return { ...event, accepted: event.code === "135" || event.code === "136" };
     },
   };
 }

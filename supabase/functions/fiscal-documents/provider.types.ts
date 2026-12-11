@@ -17,6 +17,8 @@ export interface DocumentRef {
   accessKey: string | null;
   protocol: string | null;
   providerId: string | null;
+  /** CNPJ da empresa que emitiu (autor dos eventos). */
+  issuerDocument: string;
 }
 
 export interface EmitRequest {
@@ -43,6 +45,18 @@ export interface CancelResult {
   protocol: string | null;
 }
 
+export interface CorrectionRequest {
+  text: string;
+  /** nSeqEvento: 1 na primeira carta, 2 na segunda... */
+  sequence: number;
+  eventDate: string;
+}
+
+export interface CorrectionResult extends CancelResult {
+  /** Sequência que o provedor registrou (pode ajustar a nossa). */
+  sequence?: number | null;
+}
+
 export interface FiscalProvider {
   /** true = o provedor escolhe o número da nota (Dotcompany). */
   readonly numbersOwnedByProvider: boolean;
@@ -53,6 +67,7 @@ export interface FiscalProvider {
   emit(request: EmitRequest): Promise<ProviderResult>;
   query(ref: DocumentRef): Promise<ProviderResult>;
   cancel(ref: DocumentRef, reason: string, eventDate: string): Promise<CancelResult>;
+  correct(ref: DocumentRef, request: CorrectionRequest): Promise<CorrectionResult>;
 }
 
 export interface DadosJahSecret {

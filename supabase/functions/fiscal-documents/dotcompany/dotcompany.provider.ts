@@ -119,5 +119,27 @@ export function createDotcompanyProvider(secret: DotcompanySecret): FiscalProvid
         protocol: typeof response.protocolo === "string" ? response.protocolo : null,
       };
     },
+
+    async correct(ref, request) {
+      const notaId = Number(ref.providerId);
+      const target = Number.isInteger(notaId) ? { nota_id: notaId } : ref.accessKey ? { chave: ref.accessKey } : null;
+      if (!target) throw new FiscalError("Esta nota não tem o número de controle da Dotcompany.");
+
+      const key = `cce-${ref.documentId}-${request.sequence}-${await hashKey(request.text)}`;
+      const response = await call<Json>("POST", "/nfe/cce", {
+        body: { ...target, correcao: request.text, sequencia: request.sequence, idempotency_key: key },
+        headers: { "Idempotency-Key": key },
+        timeoutMs: EMIT_TIMEOUT_MS,
+      });
+      const accepted = response.success === true;
+
+      return {
+        accepted,
+        code: accepted ? "135" : null,
+        reason: typeof response.message === "string" ? response.message : null,
+        protocol: typeof response.protocolo === "string" ? response.protocolo : null,
+        sequence: typeof response.sequencia === "number" ? response.sequencia : null,
+      };
+    },
   };
 }

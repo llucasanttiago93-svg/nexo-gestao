@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { InvoiceActions } from "@/features/fiscal/components/invoice-details/InvoiceActions";
+import { InvoiceCorrections } from "@/features/fiscal/components/invoice-details/InvoiceCorrections";
 import { InvoiceItemsTable } from "@/features/fiscal/components/invoice-details/InvoiceItemsTable";
 import { InvoiceRecipientCard } from "@/features/fiscal/components/invoice-details/InvoiceRecipientCard";
 import { InvoiceStatusPanel } from "@/features/fiscal/components/invoice-details/InvoiceStatusPanel";
@@ -38,6 +39,7 @@ export function InvoiceDetails() {
         <div className="space-y-5">
           <InvoiceStatusPanel document={document} />
           <InvoiceItemsTable document={document} />
+          <InvoiceCorrections document={document} />
         </div>
         <InvoiceRecipientCard document={document} />
       </div>

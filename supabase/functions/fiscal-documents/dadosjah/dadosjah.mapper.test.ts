@@ -5,6 +5,7 @@ import { sampleDraftInput } from "@/features/fiscal/fiscal.test-data";
 
 import {
   buildCancelBody,
+  buildCorrectionBody,
   buildEmitBody,
   firstDocument,
   mapIcms,
@@ -118,5 +119,32 @@ describe("erros e cancelamento", () => {
       reason: "Evento registrado",
       protocol: "9",
     });
+  });
+});
+
+describe("carta de correção", () => {
+  it("monta o evento 110110 com o CNPJ e a sequência", () => {
+    const body = buildCorrectionBody({
+      environment: 2,
+      stateCode: 35,
+      accessKey: "3".repeat(44),
+      issuerDocument: "12345678000195",
+      text: "Onde se lê caixa azul, leia caixa verde",
+      sequence: 2,
+      eventDate: "2026-12-11T10:00:00-03:00",
+    });
+    expect(body.tpAmb).toBe("2");
+    expect(get(body, "events", 0)).toMatchObject({
+      tpEvento: "110110",
+      cOrgao: "35",
+      CNPJ: "12345678000195",
+      nSeqEvento: "2",
+      xCorrecao: "Onde se lê caixa azul, leia caixa verde",
+    });
+  });
+
+  it("lê o protocolo do evento", () => {
+    const response = { data: { events: [{ cStat: "135", xMotivo: "Evento registrado", nProtEvt: "135260000000001" }] } };
+    expect(parseCancelEvent(response)).toEqual({ code: "135", reason: "Evento registrado", protocol: "135260000000001" });
   });
 });

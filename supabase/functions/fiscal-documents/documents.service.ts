@@ -14,11 +14,13 @@ export interface Clients {
   user: SupabaseClient;
   admin: SupabaseClient;
   organizationId: string;
+  /** Quem pediu (para o histórico). */
+  userId?: string;
 }
 
 const SENDABLE = new Set(["draft", "rejected", "error"]);
 
-function toRef(document: DocumentRow): DocumentRef {
+export function toRef(document: DocumentRow): DocumentRef {
   const ide = (document.payload.ide ?? {}) as Record<string, unknown>;
   return {
     documentId: document.id,
@@ -28,6 +30,7 @@ function toRef(document: DocumentRow): DocumentRef {
     accessKey: document.access_key,
     protocol: document.protocol,
     providerId: document.provider_id,
+    issuerDocument: String(((document.payload.emit ?? {}) as Record<string, unknown>).CNPJ ?? ""),
   };
 }
 

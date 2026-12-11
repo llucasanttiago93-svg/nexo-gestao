@@ -1,5 +1,5 @@
 import type { FiscalSettingsInput } from "@/features/fiscal/fiscal.inputs";
-import type { FiscalEnvironment, FiscalProviderName, FiscalSettings, TaxRegime } from "@/features/fiscal/fiscal.types";
+import type { FiscalEnvironment, FiscalMarketplace, FiscalProviderName, FiscalSettings, TaxRegime } from "@/features/fiscal/fiscal.types";
 
 type Numeric = number | string;
 
@@ -28,14 +28,26 @@ export interface FiscalSettingsRow {
   certificate_holder: string | null;
   provider_account: string | null;
   provider_synced_at: string | null;
+  marketplaces: unknown;
 }
 
 export const FISCAL_SETTINGS_SELECT = `
   id, tax_regime, legal_name, state_registration, municipal_registration, cnae, environment, provider,
   nfe_series, nfe_next_number, nfce_series, nfce_next_number, test_nfe_next_number, test_nfce_next_number,
   nfce_csc_id, icms_rate, simples_credit_rate, pis_rate, cofins_rate, additional_info,
-  certificate_expires_at, certificate_holder, provider_account, provider_synced_at
+  certificate_expires_at, certificate_holder, provider_account, provider_synced_at, marketplaces
 `;
+
+const asText = (value: unknown) => (typeof value === "string" ? value : "");
+
+/** Lista guardada em jsonb: ignora o que vier fora do formato. */
+export function mapMarketplaces(value: unknown): FiscalMarketplace[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => (item ?? {}) as Record<string, unknown>)
+    .map((item) => ({ id: asText(item.id), name: asText(item.name), cnpj: asText(item.cnpj), sellerId: asText(item.sellerId) }))
+    .filter((item) => item.id && item.name);
+}
 
 const optionalNumber = (value: Numeric | null) => (value === null || value === "" ? null : Number(value));
 
@@ -65,6 +77,7 @@ export function mapFiscalSettings(row: FiscalSettingsRow): FiscalSettings {
     certificateHolder: row.certificate_holder,
     providerAccount: row.provider_account,
     providerSyncedAt: row.provider_synced_at,
+    marketplaces: mapMarketplaces(row.marketplaces),
   };
 }
 

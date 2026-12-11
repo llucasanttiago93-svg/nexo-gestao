@@ -1,12 +1,16 @@
+import { MarketplaceChoice } from "@/features/fiscal/components/order-invoice/MarketplaceChoice";
 import { SALE_PRESENCE_OPTIONS } from "@/features/fiscal/fiscal.constants";
 
-import type { FiscalModel, SalePresence } from "@/features/fiscal/fiscal.types";
+import type { FiscalMarketplace, FiscalModel, SalePresence } from "@/features/fiscal/fiscal.types";
 
 interface InvoiceTypeChoiceProps {
   model: FiscalModel;
   presence: SalePresence;
   onModelChange: (model: FiscalModel) => void;
   onPresenceChange: (presence: SalePresence) => void;
+  marketplaces: FiscalMarketplace[];
+  marketplaceId: string | null;
+  onMarketplaceChange: (id: string | null) => void;
 }
 
 const MODELS: { value: FiscalModel; label: string; hint: string }[] = [
@@ -14,9 +18,9 @@ const MODELS: { value: FiscalModel; label: string; hint: string }[] = [
   { value: "nfce", label: "NFC-e (cupom fiscal)", hint: "Para venda no balcão, ao consumidor, na hora." },
 ];
 
-const PRESENCES = SALE_PRESENCE_OPTIONS.filter((option) => option.value !== "marketplace");
+export function InvoiceTypeChoice(props: InvoiceTypeChoiceProps) {
+  const { model, presence, onModelChange, onPresenceChange } = props;
 
-export function InvoiceTypeChoice({ model, presence, onModelChange, onPresenceChange }: InvoiceTypeChoiceProps) {
   return (
     <div className="space-y-4">
       <fieldset className="grid gap-2 sm:grid-cols-2">
@@ -41,13 +45,17 @@ export function InvoiceTypeChoice({ model, presence, onModelChange, onPresenceCh
             onChange={(event) => onPresenceChange(event.target.value as SalePresence)}
             className="mt-1.5 h-10 w-full rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm font-normal"
           >
-            {PRESENCES.map((option) => (
+            {SALE_PRESENCE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
           </select>
         </label>
+      )}
+
+      {model === "nfe" && presence === "marketplace" && (
+        <MarketplaceChoice marketplaces={props.marketplaces} value={props.marketplaceId} onChange={props.onMarketplaceChange} />
       )}
     </div>
   );

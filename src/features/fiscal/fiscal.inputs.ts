@@ -41,6 +41,8 @@ export interface IssueFromOrderInput {
   orderId: string;
   model: FiscalModel;
   presence: SalePresence;
+  /** Só quando a venda foi por marketplace. */
+  marketplaceId?: string | null;
 }
 
 export interface FiscalDocumentsFilter {

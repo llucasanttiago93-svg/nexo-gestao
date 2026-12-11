@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS public.fiscal_settings (
     certificate_holder text,
     provider_account text,
     provider_synced_at timestamptz,
+    -- Marketplaces onde a empresa vende: [{ id, name, cnpj, sellerId }] (vão na NF-e como intermediador).
+    marketplaces jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(marketplaces) = 'array'),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
 );

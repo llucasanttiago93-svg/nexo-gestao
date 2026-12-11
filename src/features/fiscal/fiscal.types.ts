@@ -25,6 +25,15 @@ export type IeStatus = "contributor" | "exempt" | "non_contributor";
 /** Como a venda aconteceu (a nota pede essa informação). */
 export type SalePresence = "in_person" | "remote" | "marketplace";
 
+/** Marketplace onde a empresa vende (vai na NF-e como intermediador da venda). */
+export interface FiscalMarketplace {
+  id: string;
+  name: string;
+  cnpj: string;
+  /** Nome ou código da sua loja dentro do marketplace. */
+  sellerId: string;
+}
+
 export interface FiscalSettings {
   id: string | null;
   taxRegime: TaxRegime;
@@ -51,6 +60,7 @@ export interface FiscalSettings {
   /** Login (e-mail) ou final da chave do provedor conectado; vazio = não conectado. */
   providerAccount: string | null;
   providerSyncedAt: string | null;
+  marketplaces: FiscalMarketplace[];
 }
 
 export interface FiscalDocument {

@@ -12,17 +12,18 @@ export function useIssueInvoice(orderId: string, open: boolean) {
   const navigate = useNavigate();
   const [model, setModel] = useState<FiscalModel>("nfe");
   const [presence, setPresence] = useState<SalePresence>("remote");
+  const [marketplaceId, setMarketplaceId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const preview = useOrderInvoicePreviewQuery(open ? { orderId, model, presence } : null);
+  const preview = useOrderInvoicePreviewQuery(open ? { orderId, model, presence, marketplaceId } : null);
   const create = useCreateInvoiceMutation();
 
   const submit = () => {
     setMessage(null);
     create
-      .mutateAsync({ orderId, model, presence })
+      .mutateAsync({ orderId, model, presence, marketplaceId })
       .then((document) => navigate(`/invoices/${document.id}`))
       .catch((error: unknown) => setMessage(getErrorMessage(error)));
   };
 
-  return { model, setModel, presence, setPresence, preview, message, submit, isCreating: create.isPending };
+  return { model, setModel, presence, setPresence, marketplaceId, setMarketplaceId, preview, message, submit, isCreating: create.isPending };
 }

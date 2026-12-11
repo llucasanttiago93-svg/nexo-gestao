@@ -31,6 +31,9 @@ export function IssueInvoiceModal({ orderId, open, onClose }: IssueInvoiceModalP
           presence={issue.presence}
           onModelChange={issue.setModel}
           onPresenceChange={issue.setPresence}
+          marketplaces={data?.settings.marketplaces ?? []}
+          marketplaceId={issue.marketplaceId}
+          onMarketplaceChange={issue.setMarketplaceId}
         />
 
         {isLoading && <div className="h-24 animate-pulse rounded-lg bg-slate-100" />}

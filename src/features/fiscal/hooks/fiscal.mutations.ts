@@ -4,6 +4,7 @@ import { queryClient } from "@/lib/queryClient";
 
 import { fiscalQueryKeys } from "@/features/fiscal/hooks/fiscal.keys";
 import { sendCorrection } from "@/features/fiscal/services/fiscal-corrections.service";
+import { addFiscalMarketplace, removeFiscalMarketplace } from "@/features/fiscal/services/fiscal-marketplaces.service";
 import { issueReceiptForOrder } from "@/features/fiscal/services/fiscal-receipt.service";
 import {
   cancelInvoice,
@@ -68,6 +69,14 @@ export function useCancelInvoiceMutation() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) => cancelInvoice(id, reason),
     onSettled: invalidateFiscal,
   });
+}
+
+export function useAddMarketplaceMutation() {
+  return useMutation({ mutationFn: addFiscalMarketplace, onSuccess: invalidateFiscal });
+}
+
+export function useRemoveMarketplaceMutation() {
+  return useMutation({ mutationFn: removeFiscalMarketplace, onSuccess: invalidateFiscal });
 }
 
 export function useIssueReceiptMutation() {

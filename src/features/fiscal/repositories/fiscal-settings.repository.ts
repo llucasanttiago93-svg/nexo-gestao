@@ -9,7 +9,7 @@ import {
 } from "@/features/fiscal/repositories/fiscal-settings.mapper";
 
 import type { FiscalSettingsInput } from "@/features/fiscal/fiscal.inputs";
-import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
+import type { FiscalMarketplace, FiscalSettings } from "@/features/fiscal/fiscal.types";
 
 export async function findFiscalSettings(organizationId: string): Promise<FiscalSettings | null> {
   const { data, error } = await supabase
@@ -20,6 +20,15 @@ export async function findFiscalSettings(organizationId: string): Promise<Fiscal
 
   throwIfError(error, "Não foi possível carregar a configuração da nota fiscal");
   return data ? mapFiscalSettings(data as unknown as FiscalSettingsRow) : null;
+}
+
+/** Grava a lista de marketplaces (cria a configuração se ainda não existir). */
+export async function upsertFiscalMarketplaces(organizationId: string, marketplaces: FiscalMarketplace[]): Promise<void> {
+  const { error } = await supabase
+    .from("fiscal_settings")
+    .upsert({ organization_id: organizationId, marketplaces }, { onConflict: "organization_id" });
+
+  throwIfError(error, "Não foi possível salvar os marketplaces");
 }
 
 /** resetProviderSync = o provedor precisa receber de novo os dados da empresa antes da próxima nota. */

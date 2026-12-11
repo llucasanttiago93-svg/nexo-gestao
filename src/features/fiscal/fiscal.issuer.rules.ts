@@ -95,6 +95,7 @@ export function defaultFiscalSettings(): FiscalSettings {
     certificateHolder: null,
     providerAccount: null,
     providerSyncedAt: null,
+    marketplaces: [],
   };
 }
 

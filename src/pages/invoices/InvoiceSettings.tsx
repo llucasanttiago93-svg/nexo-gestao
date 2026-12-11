@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/ui/PageTitle";
 import { CertificateCard } from "@/features/fiscal/components/fiscal-settings/CertificateCard";
 import { FiscalSettingsForm } from "@/features/fiscal/components/fiscal-settings/FiscalSettingsForm";
 import { FiscalSetupChecklist } from "@/features/fiscal/components/fiscal-settings/FiscalSetupChecklist";
+import { MarketplacesCard } from "@/features/fiscal/components/fiscal-settings/MarketplacesCard";
 import { NfceCscCard } from "@/features/fiscal/components/fiscal-settings/NfceCscCard";
 import { ProviderConnectCard } from "@/features/fiscal/components/fiscal-settings/ProviderConnectCard";
 import { useFiscalSettingsQuery } from "@/features/fiscal/hooks/fiscal.queries";
@@ -35,6 +36,7 @@ export function InvoiceSettings() {
           <ProviderConnectCard settings={settings} />
           <CertificateCard settings={settings} />
           <NfceCscCard settings={settings} />
+          <MarketplacesCard settings={settings} />
         </>
       )}
     </div>

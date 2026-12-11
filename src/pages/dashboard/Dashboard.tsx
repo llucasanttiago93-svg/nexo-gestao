@@ -9,6 +9,7 @@ import { RecentOrders } from "@/features/dashboard/components/RecentOrders";
 import { RevenueChart } from "@/features/dashboard/components/RevenueChart";
 import { SalesChart } from "@/features/dashboard/components/SalesChart";
 import { useDashboardQuery } from "@/features/dashboard/hooks/dashboard.queries";
+import { FiscalAlerts } from "@/features/fiscal/components/FiscalAlerts";
 
 export function Dashboard() {
   const { data, isLoading, isError, error } = useDashboardQuery();
@@ -24,6 +25,8 @@ export function Dashboard() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <DashboardTitle />
+
+      <FiscalAlerts />
 
       <DashboardMetrics metrics={data.metrics} />
 

@@ -44,6 +44,24 @@ export async function findFiscalDocumentsPage(
   return { documents: toDocuments(data), total: count ?? 0 };
 }
 
+const countQuery = (organizationId: string) =>
+  supabase.from("fiscal_documents").select("id", { count: "exact", head: true }).eq("organization_id", organizationId);
+
+function readCount(result: { count: number | null; error: unknown }): number {
+  throwIfError(result.error as Parameters<typeof throwIfError>[0], "Não foi possível conferir as notas fiscais");
+  return result.count ?? 0;
+}
+
+/** Quantas notas precisam de atenção (recusadas, com erro, ou enviando há tempo demais). */
+export async function countFiscalDocumentsNeedingAttention(organizationId: string, stuckBefore: string) {
+  const [rejected, error, stuck] = await Promise.all([
+    countQuery(organizationId).in("status", ["rejected", "denied"]),
+    countQuery(organizationId).eq("status", "error"),
+    countQuery(organizationId).eq("status", "processing").lt("updated_at", stuckBefore),
+  ]);
+  return { rejected: readCount(rejected), error: readCount(error), stuck: readCount(stuck) };
+}
+
 /** Notas de verdade autorizadas ou canceladas emitidas no período (fechamento do mês). */
 export async function findIssuedFiscalDocuments(organizationId: string, range: { from: string; to: string }): Promise<FiscalDocument[]> {
   const { data, error } = await supabase

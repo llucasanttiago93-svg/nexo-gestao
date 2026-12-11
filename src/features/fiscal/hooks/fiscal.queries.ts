@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fiscalQueryKeys } from "@/features/fiscal/hooks/fiscal.keys";
+import { getFiscalAlerts } from "@/features/fiscal/services/fiscal-alerts.service";
 import { getMonthClosing } from "@/features/fiscal/services/fiscal-closing.service";
 import { getFiscalCorrections } from "@/features/fiscal/services/fiscal-corrections.service";
 import { getReceiptReadiness } from "@/features/fiscal/services/fiscal-receipt.service";
@@ -13,6 +14,10 @@ import type { FiscalDocumentsFilter, IssueFromOrderInput } from "@/features/fisc
 
 export function useFiscalSettingsQuery() {
   return useQuery({ queryKey: fiscalQueryKeys.settings(), queryFn: getFiscalSettings });
+}
+
+export function useFiscalAlertsQuery(enabled: boolean) {
+  return useQuery({ queryKey: fiscalQueryKeys.alerts(), queryFn: getFiscalAlerts, enabled, staleTime: 5 * 60_000 });
 }
 
 export function useMonthClosingQuery(month: string) {

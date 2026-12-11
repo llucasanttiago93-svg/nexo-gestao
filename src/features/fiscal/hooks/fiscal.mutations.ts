@@ -4,6 +4,7 @@ import { queryClient } from "@/lib/queryClient";
 
 import { fiscalQueryKeys } from "@/features/fiscal/hooks/fiscal.keys";
 import { sendCorrection } from "@/features/fiscal/services/fiscal-corrections.service";
+import { issueReceiptForOrder } from "@/features/fiscal/services/fiscal-receipt.service";
 import {
   cancelInvoice,
   createInvoiceFromOrder,
@@ -67,6 +68,10 @@ export function useCancelInvoiceMutation() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) => cancelInvoice(id, reason),
     onSettled: invalidateFiscal,
   });
+}
+
+export function useIssueReceiptMutation() {
+  return useMutation({ mutationFn: issueReceiptForOrder, onSettled: invalidateFiscal });
 }
 
 export function useSendCorrectionMutation() {

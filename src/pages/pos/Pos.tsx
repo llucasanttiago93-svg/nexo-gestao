@@ -1,4 +1,5 @@
 import { PageTitle } from "@/components/ui/PageTitle";
+import { QuickReceiptButton } from "@/features/fiscal/components/pos-receipt/QuickReceiptButton";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
 import { PosCart } from "@/features/pos/components/PosCart";
 import { PosCheckoutPanel } from "@/features/pos/components/PosCheckoutPanel";
@@ -6,6 +7,7 @@ import { PosProductSearch } from "@/features/pos/components/PosProductSearch";
 import { PosSaleDone } from "@/features/pos/components/PosSaleDone";
 import { usePosCart } from "@/features/pos/hooks/usePosCart";
 import { usePosCheckout } from "@/features/pos/hooks/usePosCheckout";
+import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
 
 const CARD = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5";
 
@@ -13,12 +15,16 @@ export function Pos() {
   const dataQuery = useOrderCreateDataQuery();
   const cart = usePosCart(dataQuery.data?.products ?? []);
   const checkout = usePosCheckout(cart);
+  const { canAccess } = useModuleAccess();
 
   return (
     <div className="space-y-5">
       <PageTitle title="PDV" description="Frente de caixa: venda rápida no balcão." />
 
       {checkout.lastSale && <PosSaleDone sale={checkout.lastSale} onNewSale={checkout.dismissLastSale} />}
+      {checkout.lastSale && canAccess("invoices") && (
+        <QuickReceiptButton key={checkout.lastSale.orderId} orderId={checkout.lastSale.orderId} />
+      )}
 
       {dataQuery.isError && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">Não foi possível carregar os produtos.</p>

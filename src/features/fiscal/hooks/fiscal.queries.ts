@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { fiscalQueryKeys } from "@/features/fiscal/hooks/fiscal.keys";
 import { getFiscalCorrections } from "@/features/fiscal/services/fiscal-corrections.service";
+import { getReceiptReadiness } from "@/features/fiscal/services/fiscal-receipt.service";
 import { getFiscalDocument, getFiscalDocuments, getOrderFiscalDocuments } from "@/features/fiscal/services/fiscal-documents.service";
 import { previewOrderInvoice } from "@/features/fiscal/services/fiscal-draft.service";
 import { getFiscalSettings } from "@/features/fiscal/services/fiscal-issuer.service";
@@ -11,6 +12,10 @@ import type { FiscalDocumentsFilter, IssueFromOrderInput } from "@/features/fisc
 
 export function useFiscalSettingsQuery() {
   return useQuery({ queryKey: fiscalQueryKeys.settings(), queryFn: getFiscalSettings });
+}
+
+export function useReceiptReadinessQuery() {
+  return useQuery({ queryKey: fiscalQueryKeys.receiptReady(), queryFn: getReceiptReadiness, staleTime: 5 * 60_000 });
 }
 
 export function useIssuerChecklistQuery() {

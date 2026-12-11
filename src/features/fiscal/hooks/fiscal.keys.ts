@@ -3,6 +3,7 @@ import type { FiscalDocumentsFilter, IssueFromOrderInput } from "@/features/fisc
 export const fiscalQueryKeys = {
   all: ["fiscal"] as const,
   settings: () => [...fiscalQueryKeys.all, "settings"] as const,
+  receiptReady: () => [...fiscalQueryKeys.all, "receipt-ready"] as const,
   checklist: () => [...fiscalQueryKeys.all, "checklist"] as const,
   documents: () => [...fiscalQueryKeys.all, "documents"] as const,
   list: (filter: FiscalDocumentsFilter) => [...fiscalQueryKeys.documents(), "list", filter] as const,

@@ -5,10 +5,11 @@ import { getReceivableDetailStatus } from "@/features/finance/components/receiva
 import { ReceivablePaymentForm } from "@/features/finance/components/receivables/ReceivablePaymentForm";
 import { getInstallmentRemaining } from "@/features/finance/finance.format";
 import { isPendingStatus } from "@/features/finance/finance.rules";
+import { Can } from "@/features/permissions/components/Can";
+import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
 
 import type { ReceivablePayment } from "@/features/finance/hooks/useReceivablePayment";
 import type { FinanceAccount, ReceivableInstallment } from "@/features/finance/finance.types";
-import { Can } from "@/features/permissions/components/Can";
 
 interface ReceivableInstallmentItemProps {
   installment: ReceivableInstallment;
@@ -59,6 +60,14 @@ export function ReceivableInstallmentItem({
             <p className="text-xs text-gray-500">Restante</p>
             <p className="text-base font-bold text-gray-900">{formatCurrency(remaining)}</p>
           </div>
+
+          {canPay && !isOpenForPayment && (
+            <PixChargeButton
+              amount={remaining}
+              reference={`PARCELA${installment.installmentNumber}`}
+              title={`Parcela ${installment.installmentNumber}, vencimento ${formatDate(installment.dueDate)}`}
+            />
+          )}
 
           {canPay && !isOpenForPayment && (
             <Can permission="finance.pay">

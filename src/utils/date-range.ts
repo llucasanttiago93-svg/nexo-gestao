@@ -15,3 +15,9 @@ export function getMonthRange(offset: number, now = new Date()): DateRange {
     end: end.toISOString(),
   };
 }
+
+/** Data de hoje no fuso do aparelho, no formato AAAA-MM-DD. */
+export function getLocalToday(now = new Date()): string {
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}

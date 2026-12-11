@@ -12,6 +12,9 @@ export const ordersQueryKeys = {
   details: (id: string) =>
     [...ordersQueryKeys.all, "details", id] as const,
 
+  customerHistory: (customerId: string) =>
+    [...ordersQueryKeys.all, "customer-history", customerId] as const,
+
   createData: () =>
     [...ordersQueryKeys.all, "create-data"] as const,
 };

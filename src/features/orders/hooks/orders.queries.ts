@@ -7,6 +7,7 @@ import {
   getOrderDetails,
   getOrders,
 } from "@/features/orders/services/orders.read.service";
+import { getCustomerOrderHistory } from "@/features/orders/services/orders.history.service";
 
 import type { GetOrdersParams } from "@/features/orders/orders.types";
 
@@ -39,5 +40,13 @@ export function useOrderCreateDataQuery() {
     queryKey: ordersQueryKeys.createData(),
     queryFn: getOrderCreateData,
     staleTime: 60_000,
+  });
+}
+
+export function useCustomerOrderHistoryQuery(customerId: string | undefined) {
+  return useQuery({
+    queryKey: ordersQueryKeys.customerHistory(customerId ?? ""),
+    queryFn: () => getCustomerOrderHistory(customerId as string),
+    enabled: Boolean(customerId),
   });
 }

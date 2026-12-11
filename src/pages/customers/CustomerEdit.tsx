@@ -13,6 +13,8 @@ import {
 } from "@/features/customers/components/CustomerEditState";
 import { useUpdateCustomerMutation } from "@/features/customers/hooks/customers.mutations";
 import { useCustomerQuery } from "@/features/customers/hooks/customers.queries";
+import { CustomerHistoryCard } from "@/features/orders/components/customer-history/CustomerHistoryCard";
+import { usePermissions } from "@/features/permissions/hooks/usePermissions";
 
 import type { CustomerInput } from "@/features/customers/customers.types";
 
@@ -21,6 +23,7 @@ export function CustomerEdit() {
   const { id } = useParams<{ id: string }>();
   const { data: customer, isLoading, isError, error, refetch } = useCustomerQuery(id);
   const updateCustomerMutation = useUpdateCustomerMutation();
+  const { can } = usePermissions();
 
   const initialValues = useMemo(
     () => (customer ? toCustomerInput(customer) : undefined),
@@ -58,6 +61,8 @@ export function CustomerEdit() {
         title="Editar cliente"
         description={`Atualize as informações de ${customer.name}.`}
       />
+
+      {can("orders.view") && <CustomerHistoryCard customerId={customer.id} showBalance={can("finance.view")} />}
 
       {updateCustomerMutation.isError && (
         <ErrorAlert

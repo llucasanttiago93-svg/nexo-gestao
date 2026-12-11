@@ -26,6 +26,8 @@ export interface Product {
   unit: string;
   /** Origem da mercadoria (0 = nacional ... 8). */
   origin: number;
+  /** Substituição tributária: o ICMS já foi pago antes (pelo fornecedor/fabricante). */
+  icmsSt: boolean;
 }
 
 export type VariationAttributes = Record<string, string>;

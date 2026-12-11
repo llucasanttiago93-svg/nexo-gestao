@@ -1,17 +1,13 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-
 import { FormActions } from "@/components/ui/FormActions";
 import { FormSection } from "@/components/ui/FormSection";
 
 import {
   ADDRESS_FIELDS,
-  EMPTY_CUSTOMER,
   MAIN_FIELDS,
 } from "@/features/customers/components/customer-form/customer-form.fields";
 import { CustomerFieldsGrid } from "@/features/customers/components/customer-form/CustomerFieldsGrid";
-import { customerSchema } from "@/features/customers/customers.schema";
+import { CustomerFiscalSection } from "@/features/customers/components/customer-form/CustomerFiscalSection";
+import { useCustomerForm } from "@/features/customers/hooks/useCustomerForm";
 
 import type { CustomerInput } from "@/features/customers/customers.types";
 
@@ -33,18 +29,9 @@ export function CustomerForm({
   const {
     register,
     handleSubmit,
-    reset,
+    watch,
     formState: { errors },
-  } = useForm<CustomerInput>({
-    resolver: zodResolver(customerSchema),
-    defaultValues: initialValues ?? EMPTY_CUSTOMER,
-  });
-
-  useEffect(() => {
-    if (initialValues) {
-      reset(initialValues);
-    }
-  }, [initialValues, reset]);
+  } = useCustomerForm(initialValues);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -71,6 +58,8 @@ export function CustomerForm({
           className="sm:grid-cols-2 lg:grid-cols-4"
         />
       </FormSection>
+
+      <CustomerFiscalSection register={register} errors={errors} ieStatus={watch("ieStatus")} />
 
       <FormSection
         title="Observações"

@@ -72,6 +72,17 @@ export function ProductFiscalSection({ register, errors }: ProductFiscalSectionP
             className={productInputClass(Boolean(errors.cest))}
           />
         </ProductField>
+
+        <label className="flex items-start gap-3 rounded-lg border border-[var(--color-border)] p-3 md:col-span-2">
+          <input type="checkbox" {...register("icmsSt")} className="mt-1 h-4 w-4" />
+          <span className="text-sm">
+            <span className="font-medium text-[var(--color-text-primary)]">ICMS já pago antes (substituição tributária)</span>
+            <span className="mt-0.5 block text-[var(--color-text-secondary)]">
+              Marque se o fornecedor já recolheu o ICMS deste produto. Aparece na nota do fornecedor como CST 60, CSOSN 500
+              ou "ICMS ST". Na dúvida, pergunte ao seu contador.
+            </span>
+          </span>
+        </label>
       </div>
     </section>
   );

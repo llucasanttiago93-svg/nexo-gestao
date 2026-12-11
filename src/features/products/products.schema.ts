@@ -56,6 +56,8 @@ export const productSchema = z.object({
   unit: z.enum(PRODUCT_UNIT_VALUES, { message: "Escolha a unidade de venda." }),
 
   origin: z.number().int().min(0).max(8),
+
+  icmsSt: z.boolean(),
 });
 
 export type ProductFormData = z.infer<typeof productSchema>;

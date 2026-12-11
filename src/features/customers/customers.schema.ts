@@ -16,5 +16,14 @@ export const customerSchema = z.object({
   city: z.string().trim(),
   state: z.string().trim(),
   zipCode: z.string().trim(),
+  cityCode: z
+    .string()
+    .trim()
+    .regex(/^(\d{7})?$/, "O código da cidade tem 7 números. Digite o CEP para preencher sozinho."),
+  ieStatus: z.enum(["contributor", "exempt", "non_contributor"]),
+  stateRegistration: z.string().trim(),
   notes: z.string().trim(),
+}).refine((data) => data.ieStatus !== "contributor" || data.stateRegistration.replace(/\D/g, "").length >= 2, {
+  path: ["stateRegistration"],
+  message: "Informe a inscrição estadual do cliente.",
 });

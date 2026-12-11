@@ -67,5 +67,6 @@ export function toProductFormValues(product: Product): ProductFormData {
     cest: product.cest ?? "",
     unit: toProductUnit(product.unit),
     origin: product.origin,
+    icmsSt: product.icmsSt,
   };
 }

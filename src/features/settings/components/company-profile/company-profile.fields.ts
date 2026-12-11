@@ -42,4 +42,11 @@ export const COMPANY_ADDRESS_FIELDS: ProfileField[] = [
   { name: "neighborhood", label: "Bairro", placeholder: "Centro" },
   { name: "city", label: "Cidade", placeholder: "São Paulo" },
   { name: "state", label: "Estado", placeholder: "SP", maxLength: 2 },
+  {
+    name: "city_code",
+    label: "Código IBGE da cidade",
+    placeholder: "Preenchido pelo CEP",
+    helperText: "Preenchido sozinho pelo CEP. A nota fiscal precisa dele.",
+    maxLength: 7,
+  },
 ];

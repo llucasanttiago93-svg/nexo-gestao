@@ -1,7 +1,8 @@
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useCallback, useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { useCepAutofill } from "@/hooks/useCepAutofill";
 import { useSaveCompanyProfileMutation } from "@/features/settings/hooks/settings.mutations";
 import { useCompanyProfileQuery } from "@/features/settings/hooks/settings.queries";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@/features/settings/settings.schema";
 
 import type { CompanyProfile } from "@/features/settings/settings.types";
+import type { CepAddress } from "@/lib/viacep";
 
 const EMPTY_PROFILE: CompanyProfileSchema = {
   name: "",
@@ -24,6 +26,7 @@ const EMPTY_PROFILE: CompanyProfileSchema = {
   neighborhood: "",
   city: "",
   state: "",
+  city_code: "",
 };
 
 function toFormValues(profile: CompanyProfile): CompanyProfileSchema {
@@ -40,6 +43,7 @@ function toFormValues(profile: CompanyProfile): CompanyProfileSchema {
     neighborhood: profile.neighborhood ?? "",
     city: profile.city ?? "",
     state: profile.state ?? "",
+    city_code: profile.city_code ?? "",
   };
 }
 
@@ -53,7 +57,22 @@ export function useCompanyProfileForm() {
     defaultValues: EMPTY_PROFILE,
   });
 
-  const { reset } = form;
+  const { reset, setValue, getValues, control } = form;
+
+  const fillAddress = useCallback(
+    (address: CepAddress) => {
+      const options = { shouldDirty: true };
+      setValue("city_code", address.cityCode, options);
+      setValue("city", address.city, options);
+      setValue("state", address.state, options);
+      if (!getValues("address")) setValue("address", address.street, options);
+      if (!getValues("neighborhood")) setValue("neighborhood", address.district, options);
+    },
+    [setValue, getValues],
+  );
+
+  const zipCode = useWatch({ control, name: "zip_code" });
+  useCepAutofill(zipCode, fillAddress);
 
   useEffect(() => {
     if (profile) {

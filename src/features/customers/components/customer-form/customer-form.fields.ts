@@ -4,7 +4,7 @@ import type {
 } from "@/features/customers/customers.types";
 
 export interface CustomerField {
-  name: Exclude<keyof CustomerInput, "notes">;
+  name: Exclude<keyof CustomerInput, "notes" | "ieStatus">;
   label: string;
   placeholder: string;
   type?: string;
@@ -54,6 +54,12 @@ export const ADDRESS_FIELDS: CustomerField[] = [
     maxLength: 2,
     className: "uppercase",
   },
+  {
+    name: "cityCode",
+    label: "Código IBGE da cidade",
+    placeholder: "Preenchido pelo CEP",
+    maxLength: 7,
+  },
 ];
 
 export const EMPTY_CUSTOMER: CustomerInput = {
@@ -68,6 +74,9 @@ export const EMPTY_CUSTOMER: CustomerInput = {
   city: "",
   state: "",
   zipCode: "",
+  cityCode: "",
+  ieStatus: "non_contributor",
+  stateRegistration: "",
   notes: "",
 };
 
@@ -85,6 +94,9 @@ export function toCustomerInput(customer: Customer): CustomerInput {
     city: customer.city ?? "",
     state: customer.state ?? "",
     zipCode: customer.zipCode ?? "",
+    cityCode: customer.cityCode ?? "",
+    ieStatus: customer.ieStatus,
+    stateRegistration: customer.stateRegistration ?? "",
     notes: customer.notes ?? "",
   };
 }

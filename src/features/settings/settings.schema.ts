@@ -74,6 +74,13 @@ export const companyProfileSchema = z.object({
     .max(2, "Use a sigla do estado.")
     .optional()
     .or(z.literal("")),
+
+  city_code: z
+    .string()
+    .trim()
+    .regex(/^(\d{7})?$/, "O código da cidade tem 7 números. Digite o CEP para preencher sozinho.")
+    .optional()
+    .or(z.literal("")),
 });
 
 export type CompanyProfileSchema = z.infer<

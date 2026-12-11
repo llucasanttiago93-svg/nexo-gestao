@@ -52,6 +52,7 @@ export async function insertVariations(
     cest: parent.cest,
     unit: parent.unit,
     origin: parent.origin,
+    icms_st: parent.icmsSt,
   }));
 
   const { error } = await supabase.from("products").insert(rows);

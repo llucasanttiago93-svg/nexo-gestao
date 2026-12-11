@@ -1,5 +1,6 @@
 import type {
   Customer,
+  CustomerIeStatus,
   CustomerInput,
 } from "@/features/customers/customers.types";
 
@@ -16,6 +17,9 @@ export interface CustomerRow {
   city: string | null;
   state: string | null;
   zip_code: string | null;
+  city_code: string | null;
+  ie_status: CustomerIeStatus;
+  state_registration: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -40,6 +44,9 @@ export function mapCustomer(row: CustomerRow): Customer {
     city: row.city,
     state: row.state,
     zipCode: row.zip_code,
+    cityCode: row.city_code ?? null,
+    ieStatus: row.ie_status ?? "non_contributor",
+    stateRegistration: row.state_registration ?? null,
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -66,6 +73,9 @@ export function toCustomerPayload(
     city: optionalText(input.city),
     state: optionalText(input.state),
     zip_code: optionalText(input.zipCode),
+    city_code: optionalText(input.cityCode),
+    ie_status: input.ieStatus,
+    state_registration: input.ieStatus === "contributor" ? optionalText(input.stateRegistration) : null,
     notes: optionalText(input.notes),
   };
 }

@@ -23,6 +23,7 @@ export const PRODUCT_SELECT = `
   cest,
   unit,
   origin,
+  icms_st,
   categories (
     name
   )
@@ -49,6 +50,7 @@ export interface ProductRow {
   cest: string | null;
   unit: string;
   origin: number;
+  icms_st: boolean | null;
   categories: CategoryRelation;
 }
 
@@ -66,6 +68,7 @@ export interface ProductWritePayload {
   cest: string | null;
   unit: string;
   origin: number;
+  icms_st: boolean;
 }
 
 function getCategoryName(categories: CategoryRelation): string {
@@ -101,6 +104,7 @@ export function mapProduct(row: ProductRow): Product {
     cest: row.cest,
     unit: row.unit,
     origin: row.origin,
+    icmsSt: row.icms_st ?? false,
   };
 }
 
@@ -127,5 +131,6 @@ export function toProductUpdatePayload(
     cest: toOptionalDigits(product.cest),
     unit: product.unit,
     origin: product.origin,
+    icms_st: product.icmsSt,
   };
 }

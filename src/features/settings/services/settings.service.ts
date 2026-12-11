@@ -47,6 +47,7 @@ export async function saveCompanyProfile(
     neighborhood: optionalText(formData.neighborhood),
     city: optionalText(formData.city),
     state: formData.state?.trim().toUpperCase() || null,
+    city_code: optionalText(formData.city_code),
   });
 }
 

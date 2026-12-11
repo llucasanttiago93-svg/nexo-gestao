@@ -1,3 +1,6 @@
+/** Situação do cliente perante o ICMS (a nota fiscal pede). */
+export type CustomerIeStatus = "contributor" | "exempt" | "non_contributor";
+
 export interface Customer {
   id: string;
   name: string;
@@ -11,6 +14,9 @@ export interface Customer {
   city: string | null;
   state: string | null;
   zipCode: string | null;
+  cityCode: string | null;
+  ieStatus: CustomerIeStatus;
+  stateRegistration: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -28,6 +34,9 @@ export interface CustomerInput {
   city: string;
   state: string;
   zipCode: string;
+  cityCode: string;
+  ieStatus: CustomerIeStatus;
+  stateRegistration: string;
   notes: string;
 }
 

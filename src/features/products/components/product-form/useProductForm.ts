@@ -21,6 +21,7 @@ const EMPTY_PRODUCT: ProductFormData = {
   cest: "",
   unit: "UN",
   origin: 0,
+  icmsSt: false,
 };
 
 /** Estado do formulário de produto, recarregado quando os valores iniciais mudam. */

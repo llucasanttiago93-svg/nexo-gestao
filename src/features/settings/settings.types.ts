@@ -16,6 +16,8 @@ export interface CompanyProfile {
   neighborhood: string | null;
   city: string | null;
   state: string | null;
+  /** Código IBGE da cidade (nota fiscal). */
+  city_code: string | null;
   created_at: string;
   updated_at: string;
 }

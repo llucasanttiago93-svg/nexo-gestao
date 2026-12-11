@@ -1,4 +1,4 @@
-import { Settings } from "lucide-react";
+import { CalendarCheck, Settings } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -22,7 +22,15 @@ export function Invoices() {
           description="Notas emitidas pelo Nexo. Para emitir, abra um pedido e clique em &quot;Emitir nota fiscal&quot;."
         />
 
-        <Can permission="invoices.edit">
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/invoices/closing"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50"
+          >
+            <CalendarCheck className="h-4 w-4" aria-hidden="true" />
+            Fechamento do mês
+          </Link>
+          <Can permission="invoices.edit">
           <Link
             to="/invoices/settings"
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50"
@@ -30,7 +38,8 @@ export function Invoices() {
             <Settings className="h-4 w-4" aria-hidden="true" />
             Configurar nota fiscal
           </Link>
-        </Can>
+          </Can>
+        </div>
       </section>
 
       <InvoiceStatusFilter value={list.status} onChange={list.setStatus} />

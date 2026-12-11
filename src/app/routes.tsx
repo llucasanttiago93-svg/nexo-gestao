@@ -16,6 +16,7 @@ import { Dashboard } from "@/pages/dashboard/Dashboard";
 import { Finance } from "@/pages/finance/Finance";
 import { InvoiceDetails } from "@/pages/invoices/InvoiceDetails";
 import { Invoices } from "@/pages/invoices/Invoices";
+import { InvoiceClosing } from "@/pages/invoices/InvoiceClosing";
 import { InvoiceSettings } from "@/pages/invoices/InvoiceSettings";
 import { OrderCreate } from "@/pages/orders/OrderCreate";
 import { OrderDetails } from "@/pages/orders/OrderDetails";
@@ -70,6 +71,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
 
   { path: "/invoices", title: "Notas fiscais", module: "invoices", permission: "invoices.view", element: <Invoices /> },
   { path: "/invoices/settings", title: "Configurar nota fiscal", module: "invoices", permission: "invoices.edit", element: <InvoiceSettings /> },
+  { path: "/invoices/closing", title: "Fechamento do mês", module: "invoices", permission: "invoices.view", element: <InvoiceClosing /> },
   { path: "/invoices/:id", title: "Nota fiscal", module: "invoices", permission: "invoices.view", element: <InvoiceDetails /> },
 
   { path: "/customers", title: "Clientes", module: "customers", permission: "customers.view", element: <Customers /> },

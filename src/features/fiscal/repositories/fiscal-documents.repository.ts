@@ -44,6 +44,23 @@ export async function findFiscalDocumentsPage(
   return { documents: toDocuments(data), total: count ?? 0 };
 }
 
+/** Notas de verdade autorizadas ou canceladas emitidas no período (fechamento do mês). */
+export async function findIssuedFiscalDocuments(organizationId: string, range: { from: string; to: string }): Promise<FiscalDocument[]> {
+  const { data, error } = await supabase
+    .from("fiscal_documents")
+    .select(FISCAL_DOCUMENT_LIST_SELECT)
+    .eq("organization_id", organizationId)
+    .eq("environment", "production")
+    .in("status", ["authorized", "cancelled"])
+    .gte("issued_at", range.from)
+    .lt("issued_at", range.to)
+    .order("issued_at", { ascending: true })
+    .limit(5000);
+
+  throwIfError(error, "Não foi possível carregar as notas do mês");
+  return toDocuments(data);
+}
+
 export async function findFiscalDocumentById(organizationId: string, id: string): Promise<FiscalDocument | null> {
   const { data, error } = await supabase
     .from("fiscal_documents")

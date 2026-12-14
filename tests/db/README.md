@@ -20,8 +20,8 @@ E2E_ORG_ID=<id da Empresa Teste>
 
 ## Quando rodar
 
-- Depois de rodar uma migração nova no Supabase.
-- Antes de enviar mudanças em funções do banco (estoque, financeiro, PDV, kits...).
+- Depois de um conjunto de melhorias ou implementações (não a cada mudança: cada rodada custa tempo).
+- Quando for pedido.
 
 Resultado: `OK`, `ATENÇÃO` (comportamento para conferir) ou `FALHOU`. O comando termina com erro se
 algum teste falhar.

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { Can } from "@/features/permissions/components/Can";
 
@@ -13,10 +12,14 @@ import { useFinanceOverview } from "@/features/finance/hooks/useFinanceOverview"
 import { usePayablesTab } from "@/features/finance/hooks/usePayablesTab";
 import { useReceivablesTab } from "@/features/finance/hooks/useReceivablesTab";
 
-import type { FinanceTab } from "@/features/finance/finance.constants";
+import { FINANCE_TABS, type FinanceTab } from "@/features/finance/finance.constants";
 
 export function Finance() {
-  const [activeTab, setActiveTab] = useState<FinanceTab>("overview");
+  // A aba fica no endereço (?tab=payable) para os avisos da Visão geral abrirem direto nela.
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab");
+  const activeTab: FinanceTab = FINANCE_TABS.find((tab) => tab.id === requested)?.id ?? "overview";
+  const setActiveTab = (tab: FinanceTab) => setParams(tab === "overview" ? {} : { tab }, { replace: true });
 
   // Os estados de todas as abas ficam aqui para os filtros não se perderem ao trocar de aba.
   const overview = useFinanceOverview();

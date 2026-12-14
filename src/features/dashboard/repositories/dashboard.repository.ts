@@ -33,6 +33,7 @@ export async function findOrderTotalsInRange(
     .from("orders")
     .select("id, total")
     .eq("organization_id", scope.organizationId)
+    .neq("status", "cancelled")
     .gte("created_at", range.start)
     .lt("created_at", range.end);
 

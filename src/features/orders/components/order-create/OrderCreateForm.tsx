@@ -30,12 +30,19 @@ export function OrderCreateForm({ data, onCancel }: OrderCreateFormProps) {
           </button>
 
           <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
-            Novo pedido
+            {form.isCopy ? "Repetir pedido" : "Novo pedido"}
           </h1>
 
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            Crie um novo pedido para seu cliente.
+            {form.isCopy
+              ? "Já preenchemos com o cliente e os produtos do pedido anterior, com o preço de hoje. Confira e salve."
+              : "Escolha o cliente, adicione os produtos e salve. O estoque baixa quando o pedido é salvo."}
           </p>
+          {form.copyWarnings.length > 0 && (
+            <ul role="alert" className="mt-3 list-disc rounded-lg bg-amber-50 py-2 pl-8 pr-3 text-sm text-amber-800">
+              {form.copyWarnings.map((warning) => <li key={warning}>{warning}</li>)}
+            </ul>
+          )}
         </div>
       </section>
 

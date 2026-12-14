@@ -16,8 +16,8 @@ import type {
 } from "@/features/orders/orders.types";
 
 /** Itens do pedido e o produto que está sendo escolhido para adicionar. */
-export function useOrderCart(products: OrderCreateProduct[]) {
-  const [items, setItems] = useState<OrderCreateItem[]>([]);
+export function useOrderCart(products: OrderCreateProduct[], initialItems: OrderCreateItem[] = []) {
+  const [items, setItems] = useState<OrderCreateItem[]>(initialItems);
   const [selectedProductId, setSelectedProductId] = useState("");
   const [quantity, setQuantity] = useState(1);
 

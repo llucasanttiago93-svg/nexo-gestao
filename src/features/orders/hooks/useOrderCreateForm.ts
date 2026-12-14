@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useCreateOrderMutation } from "@/features/orders/hooks/orders.mutations";
 import { useOrderCart } from "@/features/orders/hooks/useOrderCart";
+import { buildCopiedCart, type OrderCopy } from "@/features/orders/orders.copy.rules";
 import { getErrorMessage } from "@/utils/errors";
 import {
   calculateOrderTotal,
@@ -11,17 +12,22 @@ import {
 
 import type { OrderCreateProduct } from "@/features/orders/orders.types";
 
+const EMPTY_COPY: OrderCopy = { customerId: "", items: [], discount: 0, shipping: 0, paymentMethod: null, notes: "" };
+
 /** Estado completo da tela de novo pedido: cliente, carrinho, valores e envio. */
 export function useOrderCreateForm(products: OrderCreateProduct[]) {
   const navigate = useNavigate();
+  const copy = (useLocation().state as { copy?: OrderCopy } | null)?.copy;
+  const [copied] = useState(() => (copy ? buildCopiedCart(copy, products) : null));
   const mutation = useCreateOrderMutation();
-  const cart = useOrderCart(products);
+  const cart = useOrderCart(products, copied?.items);
 
-  const [customerId, setCustomerId] = useState("");
-  const [discount, setDiscount] = useState(0);
-  const [shipping, setShipping] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState("");
-  const [notes, setNotes] = useState("");
+  const start = copy ?? EMPTY_COPY;
+  const [customerId, setCustomerId] = useState(start.customerId);
+  const [discount, setDiscount] = useState(start.discount);
+  const [shipping, setShipping] = useState(start.shipping);
+  const [paymentMethod, setPaymentMethod] = useState(start.paymentMethod ?? "");
+  const [notes, setNotes] = useState(start.notes);
 
   const canSubmit = Boolean(customerId) && cart.items.length > 0;
 
@@ -47,6 +53,9 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
   }
 
   return {
+    /** Avisos do "Repetir pedido" (produto sem estoque, quantidade reduzida). */
+    copyWarnings: copied?.warnings ?? [],
+    isCopy: Boolean(copy),
     cart,
     customerId,
     setCustomerId,

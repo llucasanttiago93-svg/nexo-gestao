@@ -1,6 +1,8 @@
 import { POS_SEARCH_LIMIT } from "@/features/pos/pos.constants";
 
-import type { PosProduct } from "@/features/pos/pos.types";
+import type { PosPayment, PosPaymentMethod, PosProduct, PosSession, PosSessionMovement, PosSessionSale, PosSessionSummary } from "@/features/pos/pos.types";
+
+const round = (value: number) => Math.round(value * 100) / 100;
 
 function normalize(text: string): string {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -27,9 +29,50 @@ export function searchPosProducts(products: PosProduct[], term: string): PosProd
   return [...exact, ...partial].slice(0, POS_SEARCH_LIMIT);
 }
 
+/** "3*7891000315507" (ou "3x...") = 3 unidades do produto. Sem multiplicador, 1. */
+export function parseScanTerm(raw: string): { quantity: number; term: string } {
+  const match = /^\s*(\d{1,4})\s*[*xX]\s*(.+)$/.exec(raw);
+  if (!match) return { quantity: 1, term: raw };
+  const quantity = Number(match[1]);
+  return quantity > 0 ? { quantity, term: match[2] } : { quantity: 1, term: match[2] };
+}
+
+/** Desconto em reais a partir do valor digitado (em R$ ou em %). Nunca passa do subtotal. */
+export function resolveDiscount(subtotal: number, value: number, mode: "value" | "percent"): number {
+  if (!(value > 0)) return 0;
+  const discount = mode === "percent" ? (subtotal * Math.min(value, 100)) / 100 : value;
+  return round(Math.min(discount, subtotal));
+}
+
 /** Troco do pagamento em dinheiro; nunca negativo. */
 export function calculateChange(total: number, received: number): number {
-  return Math.max(Math.round((received - total) * 100) / 100, 0);
+  return Math.max(round(received - total), 0);
+}
+
+export interface PaymentSettlement {
+  /** Valores que ficam na venda (o dinheiro já sem o troco). */
+  payments: PosPayment[];
+  /** Quanto ainda falta pagar. */
+  remaining: number;
+  change: number;
+}
+
+/**
+ * Junta as formas de pagamento digitadas. Só o dinheiro pode passar do que falta
+ * (a diferença vira troco); cartão e Pix acima do total são erro.
+ */
+export function settlePayments(total: number, entries: PosPayment[]): PaymentSettlement {
+  const valid = entries.filter((entry) => entry.amount > 0);
+  const nonCash = round(valid.filter((entry) => entry.method !== "cash").reduce((sum, entry) => sum + entry.amount, 0));
+  const cash = round(valid.filter((entry) => entry.method === "cash").reduce((sum, entry) => sum + entry.amount, 0));
+  const cashDue = Math.max(round(total - nonCash), 0);
+  const cashKept = Math.min(cash, cashDue);
+  const change = round(cash - cashKept);
+
+  const payments: PosPayment[] = valid.filter((entry) => entry.method !== "cash").map((entry) => ({ ...entry, amount: round(entry.amount) }));
+  if (cashKept > 0) payments.push({ method: "cash", amount: round(cashKept) });
+
+  return { payments, change, remaining: Math.max(round(total - nonCash - cashKept), 0) };
 }
 
 export interface PosCheckoutCheck {
@@ -37,16 +80,59 @@ export interface PosCheckoutCheck {
   subtotal: number;
   discount: number;
   total: number;
-  /** Só no dinheiro: valor entregue pelo cliente (0 = não informado). */
-  received?: number;
+  entries: PosPayment[];
+  hasSession: boolean;
 }
 
 /** Motivo para não finalizar a venda, ou `null` se está tudo certo. */
 export function getCheckoutError(check: PosCheckoutCheck): string | null {
+  if (!check.hasSession) return "Abra o caixa antes de vender.";
   if (check.itemsCount === 0) return "Adicione pelo menos um produto.";
   if (check.discount < 0) return "O desconto não pode ser negativo.";
   if (check.discount > check.subtotal) return "O desconto não pode ser maior que o subtotal.";
-  if (check.received && check.received < check.total) return "O valor recebido é menor que o total.";
 
+  const nonCash = round(check.entries.filter((entry) => entry.method !== "cash").reduce((sum, entry) => sum + Math.max(entry.amount, 0), 0));
+  if (nonCash > check.total + 0.001) return "Cartão e Pix não podem passar do total. Só o dinheiro tem troco.";
+
+  const { remaining } = settlePayments(check.total, check.entries);
+  if (check.total > 0 && remaining > 0) return `Ainda falta receber ${remaining.toFixed(2).replace(".", ",")}.`;
   return null;
+}
+
+const EMPTY_METHODS: Record<PosPaymentMethod, number> = { cash: 0, pix: 0, debit_card: 0, credit_card: 0, other: 0 };
+
+/** Resumo do caixa: vendas por forma de pagamento e o dinheiro esperado na gaveta. */
+export function summarizeSession(session: Pick<PosSession, "openingAmount">, sales: PosSessionSale[], movements: PosSessionMovement[]): PosSessionSummary {
+  const valid = sales.filter((sale) => sale.status !== "cancelled");
+  const byMethod = { ...EMPTY_METHODS };
+  for (const sale of valid) {
+    for (const payment of sale.payments) byMethod[payment.method] = round(byMethod[payment.method] + payment.amount);
+  }
+  const supplies = round(movements.filter((item) => item.type === "supply").reduce((sum, item) => sum + item.amount, 0));
+  const withdrawals = round(movements.filter((item) => item.type === "withdrawal").reduce((sum, item) => sum + item.amount, 0));
+
+  return {
+    salesCount: valid.length,
+    salesTotal: round(valid.reduce((sum, sale) => sum + sale.total, 0)),
+    byMethod,
+    supplies,
+    withdrawals,
+    expectedCash: round(session.openingAmount + byMethod.cash + supplies - withdrawals),
+  };
+}
+
+/** Linha de pagamento como a pessoa digitou: valor vazio (null) = "o que falta". */
+export interface PaymentRow {
+  method: PosPaymentMethod;
+  amount: number | null;
+}
+
+/** Transforma as linhas em pagamentos: a primeira linha sem valor recebe o que falta (as outras vazias, nada). */
+export function resolvePaymentRows(total: number, rows: PaymentRow[]): PosPayment[] {
+  const typed = round(rows.reduce((sum, row) => sum + (row.amount && row.amount > 0 ? row.amount : 0), 0));
+  const firstBlank = rows.findIndex((row) => row.amount === null);
+  return rows.map((row, index) => ({
+    method: row.method,
+    amount: row.amount === null ? (index === firstBlank ? Math.max(round(total - typed), 0) : 0) : row.amount,
+  }));
 }

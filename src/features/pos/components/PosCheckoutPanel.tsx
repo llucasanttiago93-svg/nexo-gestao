@@ -1,3 +1,6 @@
+import { Trash2 } from "lucide-react";
+import type { RefObject } from "react";
+
 import { PosPaymentMethods } from "@/features/pos/components/PosPaymentMethods";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -8,23 +11,47 @@ interface PosCheckoutPanelProps {
   checkout: ReturnType<typeof usePosCheckout>;
   subtotal: number;
   hasItems: boolean;
+  canSell: boolean;
   customers: OrderCreateCustomer[];
+  discountRef: RefObject<HTMLInputElement | null>;
+  onFinish: () => void;
 }
 
 const FIELD = "h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 const LABEL = "mb-1.5 block text-sm font-medium text-slate-700";
 
-function TotalRow({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function TotalRow({ label, value, tone = "normal" }: { label: string; value: string; tone?: "normal" | "strong" | "good" | "warn" }) {
+  const styles = { normal: "text-sm text-slate-600", strong: "text-2xl font-bold text-slate-900", good: "text-base font-semibold text-green-700", warn: "text-base font-semibold text-amber-700" };
   return (
-    <div className={`flex justify-between ${strong ? "text-lg font-bold text-slate-900" : "text-sm text-slate-600"}`}>
+    <div className={`flex items-baseline justify-between ${styles[tone]}`}>
       <span>{label}</span>
       <span>{value}</span>
     </div>
   );
 }
 
-/** Cliente, desconto, forma de pagamento, totais e o botão de finalizar. */
-export function PosCheckoutPanel({ checkout, subtotal, hasItems, customers }: PosCheckoutPanelProps) {
+function DiscountField({ checkout, discountRef }: Pick<PosCheckoutPanelProps, "checkout" | "discountRef">) {
+  return (
+    <div>
+      <span className={LABEL}>Desconto <span className="font-normal text-slate-400">(F4)</span></span>
+      <div className="flex gap-2">
+        <input ref={discountRef} inputMode="decimal" placeholder="0" aria-label="Desconto" value={checkout.discountText}
+          onChange={(e) => checkout.setDiscountText(e.target.value)} className={FIELD} />
+        <div className="flex shrink-0 overflow-hidden rounded-lg border border-slate-200">
+          {(["value", "percent"] as const).map((mode) => (
+            <button key={mode} type="button" aria-pressed={checkout.discountMode === mode} onClick={() => checkout.setDiscountMode(mode)}
+              className={`w-11 text-sm font-medium ${checkout.discountMode === mode ? "bg-slate-900 text-white" : "bg-white text-slate-600"}`}>
+              {mode === "value" ? "R$" : "%"}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Cliente, desconto, pagamento, totais e os botões de finalizar e cancelar. */
+export function PosCheckoutPanel({ checkout, subtotal, hasItems, canSell, customers, discountRef, onFinish }: PosCheckoutPanelProps) {
   const { formatCurrency } = useSettings();
 
   return (
@@ -39,44 +66,37 @@ export function PosCheckoutPanel({ checkout, subtotal, hasItems, customers }: Po
         </select>
       </label>
 
-      <div>
-        <span className={LABEL}>Forma de pagamento</span>
-        <PosPaymentMethods value={checkout.paymentMethod} onChange={checkout.setPaymentMethod} />
-      </div>
+      <DiscountField checkout={checkout} discountRef={discountRef} />
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className={LABEL}>Desconto</span>
-          <input inputMode="decimal" placeholder="0,00" value={checkout.discountText}
-            onChange={(e) => checkout.setDiscountText(e.target.value)} className={FIELD} />
-        </label>
-        {checkout.isCash && (
-          <label className="block">
-            <span className={LABEL}>Valor recebido</span>
-            <input inputMode="decimal" placeholder="0,00" value={checkout.receivedText}
-              onChange={(e) => checkout.setReceivedText(e.target.value)} className={FIELD} />
-          </label>
-        )}
+      <div>
+        <span className={LABEL}>Pagamento</span>
+        <PosPaymentMethods rows={checkout.rows} onMethod={checkout.setMethod} onUpdate={checkout.updateRow} onAdd={checkout.addRow} onRemove={checkout.removeRow} />
       </div>
 
       <div className="space-y-1.5 border-t border-slate-100 pt-4">
         <TotalRow label="Subtotal" value={formatCurrency(subtotal)} />
-        <TotalRow label="Total" value={formatCurrency(checkout.total)} strong />
-        {checkout.change !== null && <TotalRow label="Troco" value={formatCurrency(checkout.change)} />}
+        {checkout.discount > 0 && <TotalRow label="Desconto" value={`- ${formatCurrency(checkout.discount)}`} />}
+        <TotalRow label="Total" value={formatCurrency(checkout.total)} tone="strong" />
+        {hasItems && checkout.remaining > 0 && <TotalRow label="Falta receber" value={formatCurrency(checkout.remaining)} tone="warn" />}
+        {checkout.change > 0 && <TotalRow label="Troco" value={formatCurrency(checkout.change)} tone="good" />}
       </div>
 
-      {checkout.error && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{checkout.error}</p>
-      )}
+      <input placeholder="Observação da venda (opcional)" aria-label="Observação da venda" value={checkout.notes}
+        onChange={(e) => checkout.setNotes(e.target.value)} className={FIELD} />
 
-      <button
-        type="button"
-        disabled={!hasItems || checkout.isFinishing}
-        onClick={checkout.finish}
-        className="h-12 w-full rounded-xl bg-green-600 text-base font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {checkout.isFinishing ? "Finalizando..." : "Finalizar venda"}
+      {checkout.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{checkout.error}</p>}
+
+      <button type="button" disabled={!hasItems || !canSell || checkout.isFinishing} onClick={onFinish}
+        className="h-14 w-full rounded-xl bg-green-600 text-lg font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+        {checkout.isFinishing ? "Finalizando..." : "Finalizar venda (F9)"}
       </button>
+
+      {hasItems && (
+        <button type="button" onClick={() => window.confirm("Limpar a venda atual? Os produtos saem do carrinho.") && checkout.cancelSale()} className="inline-flex w-full items-center justify-center gap-2 rounded-lg py-2 text-sm text-slate-500 hover:bg-slate-50 hover:text-red-700">
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          Cancelar esta venda (limpar tudo)
+        </button>
+      )}
     </div>
   );
 }

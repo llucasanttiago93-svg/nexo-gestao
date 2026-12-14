@@ -95,12 +95,22 @@ function buildIde(input: FiscalDraftInput): Record<string, unknown> {
   };
 }
 
-function buildPayment(input: FiscalDraftInput, total: number): Record<string, unknown> {
-  const code = (input.paymentMethod && PAYMENT_CODES[input.paymentMethod]) || "99";
+function paymentLine(method: string | null, amount: number): Record<string, unknown> {
+  const code = (method && PAYMENT_CODES[method]) || "99";
   const card = code === "03" || code === "04" ? { card: { tpIntegra: 2 } } : {};
   const other = code === "99" ? { xPag: "Outros" } : {};
+  return { indPag: 0, tPag: code, vPag: amount, ...card, ...other };
+}
 
-  return { detPag: [{ indPag: 0, tPag: code, vPag: total, ...card, ...other }] };
+/** Pagamento dividido vira uma linha por forma (a soma é o total da venda). */
+function buildPayment(input: FiscalDraftInput, total: number): Record<string, unknown> {
+  const payments = input.payments ?? [];
+  const paid = Math.round(payments.reduce((sum, payment) => sum + payment.amount, 0) * 100) / 100;
+
+  if (payments.length > 0 && Math.abs(paid - total) < 0.01) {
+    return { detPag: payments.map((payment) => paymentLine(payment.method, payment.amount)) };
+  }
+  return { detPag: [paymentLine(input.paymentMethod, total)] };
 }
 
 function buildAdditionalInfo(input: FiscalDraftInput, items: CalculatedItem[]): string {

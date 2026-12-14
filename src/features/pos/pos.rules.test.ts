@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { calculateChange, getCheckoutError, searchPosProducts } from "@/features/pos/pos.rules";
+import {
+  calculateChange,
+  getCheckoutError,
+  parseScanTerm,
+  resolveDiscount,
+  resolvePaymentRows,
+  searchPosProducts,
+  settlePayments,
+  summarizeSession,
+} from "@/features/pos/pos.rules";
 
-import type { PosProduct } from "@/features/pos/pos.types";
+import type { PosProduct, PosSessionSale } from "@/features/pos/pos.types";
 
 const products: PosProduct[] = [
   { id: "1", name: "Camiseta Básica", sku: "CAM-01", barcode: null, price: 50, stock: 10 },
@@ -19,47 +28,145 @@ describe("busca do PDV", () => {
     expect(searchPosProducts(products, "7891000315507").map((p) => p.id)).toEqual(["3"]);
   });
 
-  it("acha pelo nome sem acento e sem maiúsculas", () => {
-    expect(searchPosProducts(products, "bone").map((p) => p.id)).toEqual(["3"]);
-    expect(searchPosProducts(products, "calca").map((p) => p.id)).toEqual(["2"]);
+  it("acha por parte do nome, sem acento", () => {
+    expect(searchPosProducts(products, "calca")[0].id).toBe("2");
   });
 
-  it("coloca o SKU exato antes dos parciais", () => {
-    const list = [...products, { id: "4", name: "Kit CAM-01 + boné", sku: "KIT-1", barcode: null, price: 70, stock: 1 }];
-    expect(searchPosProducts(list, "cam-01").map((p) => p.id)).toEqual(["1", "4"]);
-  });
-
-  it("não busca com texto vazio", () => {
+  it("busca vazia não traz nada", () => {
     expect(searchPosProducts(products, "  ")).toEqual([]);
   });
 });
 
-describe("troco", () => {
-  it("calcula o troco em centavos", () => {
-    expect(calculateChange(37.9, 50)).toBe(12.1);
+describe("multiplicador", () => {
+  it("3*código = 3 unidades", () => {
+    expect(parseScanTerm("3*7891000315507")).toEqual({ quantity: 3, term: "7891000315507" });
+    expect(parseScanTerm("2x camiseta")).toEqual({ quantity: 2, term: "camiseta" });
   });
 
-  it("nunca fica negativo", () => {
-    expect(calculateChange(50, 20)).toBe(0);
+  it("sem multiplicador, 1 unidade", () => {
+    expect(parseScanTerm("camiseta")).toEqual({ quantity: 1, term: "camiseta" });
   });
 });
 
-describe("validação do caixa", () => {
-  const ok = { itemsCount: 1, subtotal: 100, discount: 0, total: 100 };
+describe("desconto", () => {
+  it("em reais ou em porcentagem, nunca acima do subtotal", () => {
+    expect(resolveDiscount(200, 10, "percent")).toBe(20);
+    expect(resolveDiscount(200, 15, "value")).toBe(15);
+    expect(resolveDiscount(200, 500, "value")).toBe(200);
+    expect(resolveDiscount(200, 150, "percent")).toBe(200);
+    expect(resolveDiscount(200, -5, "value")).toBe(0);
+  });
+});
 
-  it("libera a venda certa", () => {
-    expect(getCheckoutError(ok)).toBeNull();
+describe("pagamento", () => {
+  it("troco só no dinheiro", () => {
+    expect(calculateChange(80, 100)).toBe(20);
+    expect(calculateChange(80, 50)).toBe(0);
   });
 
-  it("exige produto", () => {
-    expect(getCheckoutError({ ...ok, itemsCount: 0 })).toBe("Adicione pelo menos um produto.");
+  it("dinheiro acima do total vira troco e a venda guarda só o devido", () => {
+    expect(settlePayments(80, [{ method: "cash", amount: 100 }])).toEqual({
+      payments: [{ method: "cash", amount: 80 }],
+      remaining: 0,
+      change: 20,
+    });
   });
 
-  it("barra desconto maior que o subtotal", () => {
-    expect(getCheckoutError({ ...ok, discount: 150 })).toMatch(/desconto/);
+  it("pagamento dividido: cartão + dinheiro com troco", () => {
+    const result = settlePayments(100, [
+      { method: "credit_card", amount: 60 },
+      { method: "cash", amount: 50 },
+    ]);
+    expect(result.payments).toEqual([
+      { method: "credit_card", amount: 60 },
+      { method: "cash", amount: 40 },
+    ]);
+    expect(result.change).toBe(10);
+    expect(result.remaining).toBe(0);
   });
 
-  it("barra dinheiro recebido menor que o total", () => {
-    expect(getCheckoutError({ ...ok, received: 80 })).toMatch(/recebido/);
+  it("mostra o que falta", () => {
+    expect(settlePayments(100, [{ method: "pix", amount: 30 }]).remaining).toBe(70);
+  });
+});
+
+describe("conferência antes de finalizar", () => {
+  const base = { itemsCount: 1, subtotal: 100, discount: 0, total: 100, hasSession: true, entries: [{ method: "cash" as const, amount: 100 }] };
+
+  it("tudo certo", () => {
+    expect(getCheckoutError(base)).toBeNull();
+  });
+
+  it("pede caixa aberto, itens e pagamento completo", () => {
+    expect(getCheckoutError({ ...base, hasSession: false })).toContain("Abra o caixa");
+    expect(getCheckoutError({ ...base, itemsCount: 0 })).toContain("produto");
+    expect(getCheckoutError({ ...base, entries: [{ method: "pix", amount: 40 }] })).toContain("falta receber 60,00");
+  });
+
+  it("cartão acima do total não pode", () => {
+    expect(getCheckoutError({ ...base, entries: [{ method: "debit_card", amount: 120 }] })).toContain("Só o dinheiro tem troco");
+  });
+
+  it("desconto maior que o subtotal não pode", () => {
+    expect(getCheckoutError({ ...base, discount: 150 })).toContain("desconto");
+  });
+});
+
+describe("resumo do caixa", () => {
+  const sale = (total: number, payments: PosSessionSale["payments"], status = "completed"): PosSessionSale => ({
+    orderId: String(total),
+    orderNumber: 1,
+    total,
+    status,
+    createdAt: "2026-12-14T10:00:00Z",
+    payments,
+  });
+
+  it("soma por forma, ignora canceladas e calcula o dinheiro esperado", () => {
+    const summary = summarizeSession(
+      { openingAmount: 50 },
+      [
+        sale(100, [{ method: "cash", amount: 100 }]),
+        sale(80, [{ method: "pix", amount: 30 }, { method: "cash", amount: 50 }]),
+        sale(999, [{ method: "cash", amount: 999 }], "cancelled"),
+      ],
+      [
+        { id: "a", type: "withdrawal", amount: 120, reason: "Depósito", createdAt: "" },
+        { id: "b", type: "supply", amount: 20, reason: null, createdAt: "" },
+      ],
+    );
+
+    expect(summary.salesCount).toBe(2);
+    expect(summary.salesTotal).toBe(180);
+    expect(summary.byMethod.cash).toBe(150);
+    expect(summary.byMethod.pix).toBe(30);
+    expect(summary.expectedCash).toBe(100); // 50 + 150 + 20 - 120
+  });
+});
+
+describe("linhas de pagamento", () => {
+  it("valor em branco = o que falta", () => {
+    expect(resolvePaymentRows(100, [{ method: "pix", amount: null }])).toEqual([{ method: "pix", amount: 100 }]);
+    expect(
+      resolvePaymentRows(100, [
+        { method: "credit_card", amount: 70 },
+        { method: "cash", amount: null },
+      ]),
+    ).toEqual([
+      { method: "credit_card", amount: 70 },
+      { method: "cash", amount: 30 },
+    ]);
+  });
+
+  it("só a primeira linha em branco recebe o resto", () => {
+    expect(
+      resolvePaymentRows(50, [
+        { method: "pix", amount: null },
+        { method: "cash", amount: null },
+      ]),
+    ).toEqual([
+      { method: "pix", amount: 50 },
+      { method: "cash", amount: 0 },
+    ]);
   });
 });

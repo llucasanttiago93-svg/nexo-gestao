@@ -50,6 +50,7 @@ interface OrderRow {
   discount: Numeric;
   shipping: Numeric;
   customers: One<CustomerRow>;
+  order_payments: { method: string; amount: Numeric }[] | null;
   order_items: OrderItemRow[];
 }
 
@@ -57,6 +58,7 @@ export interface OrderForInvoice {
   id: string;
   orderNumber: number;
   paymentMethod: string | null;
+  payments: { method: string; amount: number }[];
   discount: number;
   shipping: number;
   recipient: FiscalRecipient | null;
@@ -65,6 +67,7 @@ export interface OrderForInvoice {
 
 const ORDER_FOR_INVOICE_SELECT = `
   id, order_number, payment_method, discount, shipping,
+  order_payments ( method, amount ),
   customers ( name, document, email, ie_status, state_registration, zip_code, address, number, complement,
               neighborhood, city, state, city_code ),
   order_items ( product_id, product_name, sku, quantity, unit_price,
@@ -142,6 +145,7 @@ export async function findOrderForInvoice(organizationId: string, orderId: strin
     id: row.id,
     orderNumber: row.order_number,
     paymentMethod: row.payment_method,
+    payments: (row.order_payments ?? []).map((payment) => ({ method: payment.method, amount: Number(payment.amount) })),
     discount: Number(row.discount ?? 0),
     shipping: Number(row.shipping ?? 0),
     recipient: mapRecipient(first(row.customers)),

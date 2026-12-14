@@ -1,0 +1,42 @@
+import { ErrorPanel } from "@/components/ui/ErrorPanel";
+import { PosRegister } from "@/features/pos/components/PosRegister";
+import { PosCloseSessionModal } from "@/features/pos/components/session/PosCloseSessionModal";
+import { PosMovementModal } from "@/features/pos/components/session/PosMovementModal";
+import { PosOpenSession } from "@/features/pos/components/session/PosOpenSession";
+import { PosSessionBar } from "@/features/pos/components/session/PosSessionBar";
+import { usePosSession } from "@/features/pos/hooks/usePosSession";
+
+/** Frente de caixa: pede para abrir o caixa e, com ele aberto, mostra a venda e as ações do caixa. */
+export function PosSessionScreen() {
+  const pos = usePosSession();
+
+  if (pos.isLoading) return <p className="text-sm text-slate-500">Carregando o caixa...</p>;
+  if (pos.loadError) return <ErrorPanel title="Não foi possível abrir o caixa" error={pos.loadError} onRetry={pos.retry} />;
+  if (!pos.session) return <PosOpenSession error={pos.error} isSaving={pos.isSaving} onOpen={pos.openSession} />;
+
+  const summary = pos.details?.summary ?? null;
+  const movementType = pos.dialog === "withdrawal" || pos.dialog === "supply" ? pos.dialog : null;
+
+  return (
+    <div className="space-y-5">
+      <PosSessionBar
+        session={pos.session}
+        summary={summary}
+        onWithdrawal={() => pos.openDialog("withdrawal")}
+        onSupply={() => pos.openDialog("supply")}
+        onClose={() => pos.openDialog("close")}
+      />
+      <PosRegister key={pos.session.id} sessionId={pos.session.id} />
+      <PosMovementModal type={movementType} error={pos.error} isSaving={pos.isSaving} onSave={pos.recordMovement} onClose={pos.closeDialog} />
+      <PosCloseSessionModal
+        open={pos.dialog === "close"}
+        session={pos.session}
+        summary={summary}
+        error={pos.error}
+        isSaving={pos.isSaving}
+        onConfirm={pos.closeSession}
+        onClose={pos.closeDialog}
+      />
+    </div>
+  );
+}

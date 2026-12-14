@@ -6,7 +6,7 @@ import {
   changeCartItemQuantity,
   removeCartItem,
 } from "@/features/orders/services/order-cart.service";
-import { searchPosProducts } from "@/features/pos/pos.rules";
+import { parseScanTerm, searchPosProducts } from "@/features/pos/pos.rules";
 
 import type { OrderCreateItem } from "@/features/orders/orders.types";
 import type { PosProduct } from "@/features/pos/pos.types";
@@ -17,14 +17,16 @@ export function usePosCart(products: PosProduct[]) {
   const [term, setTerm] = useState("");
   const [warning, setWarning] = useState<string | null>(null);
 
-  const results = useMemo(() => searchPosProducts(products, term), [products, term]);
+  // "3*código" busca o código e adiciona 3 unidades.
+  const scan = useMemo(() => parseScanTerm(term), [term]);
+  const results = useMemo(() => searchPosProducts(products, scan.term), [products, scan.term]);
   const subtotal = useMemo(() => calculateSubtotal(items), [items]);
   const findProduct = (productId: string) => products.find((product) => product.id === productId);
 
-  function addProduct(product: PosProduct) {
-    const next = addProductToCart(items, product, 1);
+  function addProduct(product: PosProduct, quantity = scan.quantity) {
+    const next = addProductToCart(items, product, quantity);
 
-    setWarning(next ? null : `Sem estoque suficiente de ${product.name}.`);
+    setWarning(next ? null : `Sem estoque suficiente de ${product.name} (tem ${product.stock}).`);
     if (next) setItems(next);
     setTerm("");
   }
@@ -41,9 +43,17 @@ export function usePosCart(products: PosProduct[]) {
     results,
     warning,
     setTerm,
-    addProduct,
+    addProduct: (product: PosProduct) => addProduct(product),
+    quantityHint: scan.quantity > 1 ? scan.quantity : null,
     /** Enter na busca: adiciona o primeiro resultado (leitor de código de barras). */
-    addFirstResult: () => results[0] && addProduct(results[0]),
+    addFirstResult: () => {
+      if (results[0]) addProduct(results[0]);
+      else if (scan.term.trim()) setWarning(`Nenhum produto encontrado para "${scan.term.trim()}".`);
+    },
+    clearSearch: () => {
+      setTerm("");
+      setWarning(null);
+    },
     changeQuantity,
     stockOf: (productId: string) => findProduct(productId)?.stock ?? 1,
     removeItem: (productId: string) => setItems((current) => removeCartItem(current, productId)),

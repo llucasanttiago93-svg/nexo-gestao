@@ -26,6 +26,7 @@ export async function previewOrderInvoice(options: IssueFromOrderInput): Promise
     discount: order.discount,
     shipping: options.model === "nfce" ? 0 : order.shipping,
     paymentMethod: order.paymentMethod,
+    payments: order.payments,
     presence: options.model === "nfce" ? "in_person" : options.presence,
     intermediary: options.model === "nfe" && options.presence === "marketplace" ? toIntermediary(settings.marketplaces, options.marketplaceId) : null,
   };

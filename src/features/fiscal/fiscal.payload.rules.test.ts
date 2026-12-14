@@ -83,4 +83,23 @@ describe("buildFiscalDraft", () => {
     const draft = buildFiscalDraft(sampleDraftInput({ paymentMethod: "credit_card" }));
     expect(get(draft.payload, "pag", "detPag", 0)).toMatchObject({ tPag: "03", card: { tpIntegra: 2 } });
   });
+
+  it("pagamento dividido vira uma linha por forma", () => {
+    const base = buildFiscalDraft(sampleDraftInput());
+    const half = Math.round((base.total / 2) * 100) / 100;
+    const payments = [
+      { method: "cash", amount: half },
+      { method: "pix", amount: Math.round((base.total - half) * 100) / 100 },
+    ];
+    const draft = buildFiscalDraft(sampleDraftInput({ paymentMethod: "multiple", payments }));
+
+    expect(get(draft.payload, "pag", "detPag", 0)).toMatchObject({ tPag: "01", vPag: half });
+    expect(get(draft.payload, "pag", "detPag", 1)).toMatchObject({ tPag: "17" });
+  });
+
+  it("pagamentos que não fecham com o total são ignorados (usa o total numa linha só)", () => {
+    const draft = buildFiscalDraft(sampleDraftInput({ paymentMethod: "pix", payments: [{ method: "cash", amount: 0.01 }] }));
+    expect(get(draft.payload, "pag", "detPag", 1)).toBeUndefined();
+    expect(get(draft.payload, "pag", "detPag", 0)).toMatchObject({ tPag: "17", vPag: draft.total });
+  });
 });

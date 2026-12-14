@@ -69,6 +69,8 @@ export interface FiscalDraftInput {
   discount: number;
   shipping: number;
   paymentMethod: string | null;
+  /** Pagamento dividido (PDV): uma linha por forma. Vazio = usa `paymentMethod` com o total. */
+  payments?: { method: string; amount: number }[];
   presence: SalePresence;
   intermediary: FiscalIntermediary | null;
 }

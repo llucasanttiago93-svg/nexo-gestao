@@ -1,4 +1,5 @@
 import { CalendarDays, CreditCard, User } from "lucide-react";
+import { getPaymentMethodLabel } from "@/features/orders/orders.constants";
 import { useNavigate } from "react-router-dom";
 
 import { formatShortDate } from "@/features/orders/components/order-details/order-details.format";
@@ -51,7 +52,7 @@ export function OrderSidebar({ order }: { order: Order }) {
           <div>
             <p className="text-xs text-[var(--color-text-muted)]">Forma de pagamento</p>
             <p className="mt-1 text-sm font-medium text-[var(--color-text-primary)]">
-              {order.paymentMethod || "Não informado"}
+              {getPaymentMethodLabel(order.paymentMethod)}
             </p>
           </div>
         </div>

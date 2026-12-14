@@ -10,17 +10,19 @@ interface PosSaleRow {
   total: number | string;
 }
 
-/** Função do banco que faz a venda inteira numa transação (migração 023). */
-export async function callCreatePosSale(input: PosSaleInput): Promise<PosSaleResult> {
-  const { data, error } = await supabase.rpc("create_pos_sale", {
+/** Função do banco que faz a venda inteira numa transação (migração 036). */
+export async function callFinishPosSale(input: PosSaleInput): Promise<PosSaleResult> {
+  const { data, error } = await supabase.rpc("finish_pos_sale", {
+    p_session_id: input.sessionId,
     p_items: input.items,
-    p_payment_method: input.paymentMethod,
+    p_payments: input.payments,
     p_customer_id: input.customerId,
     p_discount: input.discount,
+    p_notes: input.notes,
   });
 
   if (error?.code === "PGRST202") {
-    throw new SystemError("O PDV ainda não está pronto nesta conta", "Função create_pos_sale não existe (migração 023).");
+    throw new SystemError("O caixa ainda não está pronto nesta conta", "Função finish_pos_sale não existe (migração 036).");
   }
 
   throwIfError(error, "Não foi possível finalizar a venda");

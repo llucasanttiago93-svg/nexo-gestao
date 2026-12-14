@@ -1,0 +1,48 @@
+import { ArrowDownToLine, ArrowUpFromLine, Lock } from "lucide-react";
+
+import { useSettings } from "@/features/settings/hooks/useSettings";
+
+import type { PosSession, PosSessionSummary } from "@/features/pos/pos.types";
+
+interface PosSessionBarProps {
+  session: PosSession;
+  summary: PosSessionSummary | null;
+  onWithdrawal: () => void;
+  onSupply: () => void;
+  onClose: () => void;
+}
+
+const BUTTON = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50";
+
+/** Faixa do caixa aberto: desde quando, quanto vendeu e as ações do caixa. */
+export function PosSessionBar({ session, summary, onWithdrawal, onSupply, onClose }: PosSessionBarProps) {
+  const { formatCurrency } = useSettings();
+  const since = new Date(session.openedAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-green-200 bg-green-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm text-green-900">
+        <span className="font-semibold">Caixa aberto</span> desde {since}
+        {summary && (
+          <span className="text-green-800">
+            {" "}· {summary.salesCount} {summary.salesCount === 1 ? "venda" : "vendas"} · {formatCurrency(summary.salesTotal)}
+          </span>
+        )}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={onSupply} className={BUTTON} title="Colocar mais troco na gaveta">
+          <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
+          Reforço de troco
+        </button>
+        <button type="button" onClick={onWithdrawal} className={BUTTON} title="Tirar dinheiro da gaveta (sangria)">
+          <ArrowUpFromLine className="h-4 w-4" aria-hidden="true" />
+          Retirada (sangria)
+        </button>
+        <button type="button" onClick={onClose} className={`${BUTTON} border-slate-900 bg-slate-900 text-white hover:bg-slate-800`}>
+          <Lock className="h-4 w-4" aria-hidden="true" />
+          Fechar caixa
+        </button>
+      </div>
+    </div>
+  );
+}

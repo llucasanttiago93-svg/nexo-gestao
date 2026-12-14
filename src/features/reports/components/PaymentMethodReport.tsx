@@ -5,6 +5,8 @@ import {
   Smartphone,
 } from "lucide-react";
 
+import { PAYMENT_METHOD_LABELS } from "@/features/orders/orders.constants";
+
 import type { PaymentMethodReport as PaymentMethodReportType } from "@/features/reports/reports.types";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -39,16 +41,7 @@ function getPaymentIcon(method: string) {
 }
 
 function formatPaymentMethod(method: string) {
-  const labels: Record<string, string> = {
-    pix: "Pix",
-    credit_card: "Cartão de crédito",
-    debit_card: "Cartão de débito",
-    cash: "Dinheiro",
-    bank_transfer: "Transferência",
-    boleto: "Boleto",
-  };
-
-  return labels[method] ?? method;
+  return PAYMENT_METHOD_LABELS[method] ?? method;
 }
 
 export function PaymentMethodReport({

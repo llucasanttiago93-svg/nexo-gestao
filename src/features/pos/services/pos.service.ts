@@ -1,32 +1,31 @@
-import { callCreatePosSale } from "@/features/pos/repositories/pos.repository";
-import { getCheckoutError } from "@/features/pos/pos.rules";
+import { callFinishPosSale } from "@/features/pos/repositories/pos.repository";
+import { getCheckoutError, settlePayments } from "@/features/pos/pos.rules";
 
-import type { PosSaleInput, PosSaleResult } from "@/features/pos/pos.types";
+import type { PosPayment, PosSaleInput, PosSaleResult } from "@/features/pos/pos.types";
 
-export interface FinishPosSaleInput extends PosSaleInput {
+export interface FinishPosSaleInput extends Omit<PosSaleInput, "payments"> {
   subtotal: number;
   total: number;
-  received?: number;
+  /** Valores digitados (o dinheiro pode ter troco). */
+  entries: PosPayment[];
 }
 
-/** Confere a venda e manda para o banco. Preços e estoque são conferidos lá de novo. */
+/** Confere a venda e manda para o banco. Preços, estoque e caixa são conferidos lá de novo. */
 export async function finishPosSale(input: FinishPosSaleInput): Promise<PosSaleResult> {
+  if (input.items.length > 0 && input.total <= 0) {
+    throw new Error("O caixa não finaliza venda de valor zero. Diminua o desconto ou registre como pedido.");
+  }
+
   const problem = getCheckoutError({
     itemsCount: input.items.length,
     subtotal: input.subtotal,
     discount: input.discount,
     total: input.total,
-    received: input.paymentMethod === "cash" ? input.received : undefined,
+    entries: input.entries,
+    hasSession: Boolean(input.sessionId),
   });
+  if (problem) throw new Error(problem);
 
-  if (problem) {
-    throw new Error(problem);
-  }
-
-  return callCreatePosSale({
-    items: input.items,
-    paymentMethod: input.paymentMethod,
-    customerId: input.customerId,
-    discount: input.discount,
-  });
+  const { payments } = settlePayments(input.total, input.entries);
+  return callFinishPosSale({ ...input, payments });
 }

@@ -6,6 +6,23 @@ export const PAYMENT_METHOD_OPTIONS = [
   { value: "bank_transfer", label: "Transferência bancária" },
 ] as const;
 
+/** Nome de cada forma de pagamento, para mostrar na tela. */
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  pix: "Pix",
+  credit_card: "Cartão de crédito",
+  debit_card: "Cartão de débito",
+  cash: "Dinheiro",
+  bank_transfer: "Transferência",
+  boleto: "Boleto",
+  other: "Outra",
+  multiple: "Vários (pagamento dividido)",
+};
+
+export function getPaymentMethodLabel(method: string | null | undefined): string {
+  if (!method) return "Não informado";
+  return PAYMENT_METHOD_LABELS[method] ?? method;
+}
+
 export const ORDER_STATUS_LABELS = {
   pending: "Pendente",
   confirmed: "Confirmado",

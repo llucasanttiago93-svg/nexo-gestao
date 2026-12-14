@@ -20,22 +20,30 @@ export function getAddressGaps(address: FiscalAddress | null): string[] {
   return gaps;
 }
 
-/** O que falta nos dados da empresa para emitir nota. */
-export function getIssuerProblems(issuer: FiscalIssuer): string[] {
+/** O que falta no cadastro da empresa (CNPJ e endereço, que vêm do Perfil da empresa). */
+export function getCompanyProblems(issuer: FiscalIssuer): string[] {
   const problems: string[] = [];
-
-  if (!isValidCnpj(issuer.cnpj)) problems.push("O CNPJ da empresa está vazio ou errado (Configurações › Perfil da empresa).");
-  if (!issuer.legalName.trim()) problems.push("Falta a razão social da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
-  if (!digitsOnly(issuer.stateRegistration)) problems.push("Falta a inscrição estadual da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
+  if (!isValidCnpj(issuer.cnpj)) problems.push("O CNPJ da empresa está vazio ou errado.");
 
   const gaps = getAddressGaps(issuer.address);
-  if (gaps.length) problems.push(`Endereço da empresa incompleto: ${gaps.join(", ")} (Configurações › Perfil da empresa).`);
-
-  if (usesNormalIcms(issuer.regime) && issuer.icmsRate <= 0) {
-    problems.push("Informe a alíquota de ICMS da empresa (Notas fiscais › Configurar nota fiscal, bloco Empresa).");
-  }
-
+  if (gaps.length) problems.push(`Endereço da empresa incompleto: ${gaps.join(", ")}.`);
   return problems;
+}
+
+/** O que falta nos dados fiscais (razão social, inscrição estadual e ICMS do regime normal). */
+export function getFiscalDataProblems(issuer: FiscalIssuer): string[] {
+  const problems: string[] = [];
+  if (!issuer.legalName.trim()) problems.push("Falta a razão social da empresa.");
+  if (!digitsOnly(issuer.stateRegistration)) problems.push("Falta a inscrição estadual da empresa.");
+  if (usesNormalIcms(issuer.regime) && issuer.icmsRate <= 0) problems.push("Informe a alíquota de ICMS da empresa.");
+  return problems;
+}
+
+const where = (step: number) => (problem: string) => `${problem.replace(/\.$/, "")} (Notas fiscais › Configurar nota fiscal, etapa ${step}).`;
+
+/** O que falta nos dados da empresa para emitir nota, dizendo em que etapa da configuração corrigir. */
+export function getIssuerProblems(issuer: FiscalIssuer): string[] {
+  return [...getCompanyProblems(issuer).map(where(1)), ...getFiscalDataProblems(issuer).map(where(2))];
 }
 
 function itemProblems(items: FiscalItemInput[]): string[] {

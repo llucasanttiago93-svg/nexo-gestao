@@ -5,10 +5,17 @@ import { invokeFiscalFunction } from "@/features/fiscal/repositories/fiscal-func
 import { upsertFiscalSettings } from "@/features/fiscal/repositories/fiscal-settings.repository";
 import { getFiscalSettings, getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
 import { needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
+import { getSetupProgress, type SetupProgress } from "@/features/fiscal/fiscal.setup.rules";
 import { fileToBase64, getFileExtension } from "@/utils/files";
 
 import type { CertificateInput, ConnectProviderInput, FiscalSettingsInput, NfceCscInput } from "@/features/fiscal/fiscal.inputs";
+import type { FiscalIssuer } from "@/features/fiscal/fiscal.draft.types";
 import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
+
+export interface SetupStatus {
+  issuer: FiscalIssuer;
+  progress: SetupProgress;
+}
 
 
 export async function saveFiscalSettings(input: FiscalSettingsInput): Promise<FiscalSettings> {
@@ -45,8 +52,8 @@ export async function saveNfceCsc(input: NfceCscInput): Promise<void> {
   await invokeFiscalFunction("nfce-csc", { id: input.id.trim(), token: input.token.trim() });
 }
 
-/** O que falta na empresa para emitir (lista vazia = pronto). */
-export async function getIssuerChecklist(): Promise<string[]> {
-  const { issuer } = await getIssuer();
-  return getIssuerProblems(issuer);
+/** Em que etapa da configuração a empresa está e o que falta em cada uma. */
+export async function getSetupProgressStatus(): Promise<SetupStatus> {
+  const { settings, issuer } = await getIssuer();
+  return { issuer, progress: getSetupProgress(settings, issuer) };
 }

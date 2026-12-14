@@ -81,6 +81,9 @@ export const PROVIDER_OPTIONS: { value: FiscalProviderName; label: string; descr
   },
 ];
 
+/** Página do painel da Dotcompany onde se cria a chave da API. */
+export const DOTCOMPANY_KEYS_URL = "https://app.dotcompany.com.br/api-dev/keys";
+
 /** Formas de pagamento do sistema → código da nota (tPag). */
 export const PAYMENT_CODES: Record<string, string> = {
   cash: "01",

@@ -3,19 +3,16 @@ import { Link } from "react-router-dom";
 
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
-import { CertificateCard } from "@/features/fiscal/components/fiscal-settings/CertificateCard";
-import { FiscalSettingsForm } from "@/features/fiscal/components/fiscal-settings/FiscalSettingsForm";
-import { FiscalSetupChecklist } from "@/features/fiscal/components/fiscal-settings/FiscalSetupChecklist";
-import { MarketplacesCard } from "@/features/fiscal/components/fiscal-settings/MarketplacesCard";
-import { NfceCscCard } from "@/features/fiscal/components/fiscal-settings/NfceCscCard";
-import { ProviderConnectCard } from "@/features/fiscal/components/fiscal-settings/ProviderConnectCard";
+import { FiscalOptionalSettings } from "@/features/fiscal/components/fiscal-settings/FiscalOptionalSettings";
+import { FiscalSetupWizard } from "@/features/fiscal/components/fiscal-settings/FiscalSetupWizard";
 import { useFiscalSettingsQuery } from "@/features/fiscal/hooks/fiscal.queries";
+import { CompanyProfileForm } from "@/features/settings/components/company-profile/CompanyProfileForm";
 
 export function InvoiceSettings() {
   const { data: settings, isLoading, isError, error, refetch } = useFiscalSettingsQuery();
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-6 sm:space-y-8">
       <Link to="/invoices" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Notas fiscais
@@ -23,7 +20,7 @@ export function InvoiceSettings() {
 
       <PageTitle
         title="Configurar nota fiscal"
-        description="Faça uma vez: dados fiscais da empresa, provedor e certificado. Depois é só emitir pelos pedidos."
+        description="Siga as etapas na ordem. É feito uma vez só: depois é só emitir a nota pelo pedido."
       />
 
       {isLoading && <div className="h-64 animate-pulse rounded-xl bg-white" />}
@@ -31,12 +28,8 @@ export function InvoiceSettings() {
 
       {settings && (
         <>
-          <FiscalSetupChecklist settings={settings} />
-          <FiscalSettingsForm />
-          <ProviderConnectCard settings={settings} />
-          <CertificateCard settings={settings} />
-          <NfceCscCard settings={settings} />
-          <MarketplacesCard settings={settings} />
+          <FiscalSetupWizard settings={settings} companyForm={<CompanyProfileForm embedded />} />
+          <FiscalOptionalSettings settings={settings} />
         </>
       )}
     </div>

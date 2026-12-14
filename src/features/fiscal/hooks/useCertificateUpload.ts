@@ -6,7 +6,7 @@ import { getErrorMessage } from "@/utils/errors";
 type Feedback = { text: string; ok: boolean } | null;
 
 /** Envio do certificado digital A1 (arquivo e senha vão direto ao provedor). */
-export function useCertificateUpload() {
+export function useCertificateUpload(onDone?: () => void) {
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<Feedback>(null);
@@ -14,7 +14,7 @@ export function useCertificateUpload() {
 
   const submit = () => {
     if (!file) {
-      setMessage({ text: "Escolha o arquivo do certificado.", ok: false });
+      setMessage({ text: "Primeiro clique em \"Escolher arquivo\" e selecione o certificado.", ok: false });
       return;
     }
     setMessage(null);
@@ -22,12 +22,14 @@ export function useCertificateUpload() {
       .mutateAsync({ file, password })
       .then(() => {
         setPassword("");
+        setFile(null);
         setMessage({ text: "Certificado enviado ao provedor.", ok: true });
+        onDone?.();
       })
       .catch((error: unknown) => setMessage({ text: getErrorMessage(error), ok: false }));
   };
 
-  return { setFile, password, setPassword, message, submit, isPending: mutation.isPending };
+  return { file, setFile, password, setPassword, message, submit, isPending: mutation.isPending };
 }
 
 /** CSC da NFC-e: código que a SEFAZ do estado fornece para o QR Code do cupom. */

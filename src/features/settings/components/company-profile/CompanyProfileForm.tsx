@@ -12,15 +12,21 @@ import { SaveFormFooter } from "@/features/settings/components/SaveFormFooter";
 import { SettingsSectionHeader } from "@/features/settings/components/SettingsSectionHeader";
 import { useCompanyProfileForm } from "@/features/settings/hooks/useCompanyProfileForm";
 
-export function CompanyProfileForm() {
+interface CompanyProfileFormProps {
+  /** Dentro de outra tela (ex.: configurar nota fiscal): sem moldura nem título próprios. */
+  embedded?: boolean;
+}
+
+export function CompanyProfileForm({ embedded = false }: CompanyProfileFormProps) {
   const { form, mutation, onSubmit } = useCompanyProfileForm();
   const { errors, isDirty } = form.formState;
 
   return (
     <form onSubmit={onSubmit}>
       <Card
-        title="Perfil da empresa"
-        description="Informações utilizadas nos dados cadastrais da empresa."
+        title={embedded ? undefined : "Perfil da empresa"}
+        description={embedded ? undefined : "Informações utilizadas nos dados cadastrais da empresa."}
+        className={embedded ? "border-0 shadow-none [&>div]:p-0" : ""}
       >
         <div className="space-y-6">
           <SettingsSectionHeader

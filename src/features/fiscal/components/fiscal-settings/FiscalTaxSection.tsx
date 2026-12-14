@@ -1,6 +1,5 @@
 import Input from "@/components/ui/Input";
-import { FiscalSectionTitle } from "@/features/fiscal/components/fiscal-settings/FiscalSectionTitle";
-import { LABEL_CLASS, SECTION_CLASS } from "@/features/fiscal/components/fiscal-settings/fiscal-settings.styles";
+import { LABEL_CLASS } from "@/features/fiscal/components/fiscal-settings/fiscal-settings.styles";
 import { usesNormalIcms } from "@/features/fiscal/fiscal.constants";
 import { optionalNumber } from "@/features/fiscal/hooks/useFiscalSettingsForm";
 
@@ -21,11 +20,13 @@ export function FiscalTaxSection({ form, regime }: FiscalTaxSectionProps) {
   const contributions = regime === "presumido" || regime === "real";
 
   return (
-    <section className={SECTION_CLASS}>
-      <FiscalSectionTitle
-        title="Impostos"
-        description="O Nexo calcula os impostos da nota com estes números. Confirme com o seu contador."
-      />
+    <div className="space-y-5 border-t border-[var(--color-border)] pt-5">
+      <div>
+        <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Impostos</h3>
+        <p className="mt-0.5 text-sm text-[var(--color-text-secondary)]">
+          O Nexo calcula os impostos da nota com estes números. Na dúvida, deixe como está e confirme com o seu contador.
+        </p>
+      </div>
 
       <div className="grid gap-5 md:grid-cols-3">
         {normal ? (
@@ -80,6 +81,6 @@ export function FiscalTaxSection({ form, regime }: FiscalTaxSectionProps) {
         </label>
         <textarea id="additionalInfo" rows={3} {...register("additionalInfo")} className="w-full rounded-lg border border-gray-300 p-3 text-sm" />
       </div>
-    </section>
+    </div>
   );
 }

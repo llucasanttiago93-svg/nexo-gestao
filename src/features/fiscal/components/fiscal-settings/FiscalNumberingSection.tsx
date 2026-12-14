@@ -1,6 +1,4 @@
 import Input from "@/components/ui/Input";
-import { FiscalSectionTitle } from "@/features/fiscal/components/fiscal-settings/FiscalSectionTitle";
-import { SECTION_CLASS } from "@/features/fiscal/components/fiscal-settings/fiscal-settings.styles";
 
 import type { UseFormReturn } from "react-hook-form";
 import type { FiscalSettingsFormData } from "@/features/fiscal/fiscal.schema";
@@ -23,11 +21,7 @@ export function FiscalNumberingSection({ form, environment }: FiscalNumberingSec
   const number = { valueAsNumber: true } as const;
 
   return (
-    <section className={SECTION_CLASS}>
-      <FiscalSectionTitle
-        title="Ambiente e numeração"
-        description="Se você já emitia notas em outro sistema (ex.: Bling), use a mesma série e continue do número seguinte ao da última nota. Ex.: última foi 1048, coloque 1049."
-      />
+    <div className="space-y-5">
 
       <fieldset className="grid gap-2 sm:grid-cols-2">
         {ENVIRONMENTS.map((option) => (
@@ -41,6 +35,11 @@ export function FiscalNumberingSection({ form, environment }: FiscalNumberingSec
           </label>
         ))}
       </fieldset>
+
+      <p className="text-sm leading-6 text-[var(--color-text-secondary)]">
+        Já emitia notas em outro sistema (ex.: Bling)? Use a mesma série e continue do número seguinte ao da última
+        nota. Ex.: a última foi 1048, coloque 1049.
+      </p>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Input id="nfeSeries" type="number" label="Série da NF-e" {...register("nfeSeries", number)} error={errors.nfeSeries?.message} />
@@ -65,6 +64,6 @@ export function FiscalNumberingSection({ form, environment }: FiscalNumberingSec
         As notas de teste têm numeração própria e não gastam esses números. O Nexo avisa o provedor do próximo número, e
         ele só deixa a numeração avançar, nunca voltar (a SEFAZ recusaria número repetido).
       </p>
-    </section>
+    </div>
   );
 }

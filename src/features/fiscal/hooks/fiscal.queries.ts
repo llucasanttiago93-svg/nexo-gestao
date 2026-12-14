@@ -8,7 +8,8 @@ import { getReceiptReadiness } from "@/features/fiscal/services/fiscal-receipt.s
 import { getFiscalDocument, getFiscalDocuments, getOrderFiscalDocuments } from "@/features/fiscal/services/fiscal-documents.service";
 import { previewOrderInvoice } from "@/features/fiscal/services/fiscal-draft.service";
 import { getFiscalSettings } from "@/features/fiscal/services/fiscal-issuer.service";
-import { getIssuerChecklist } from "@/features/fiscal/services/fiscal-settings.service";
+import { getSetupProgressStatus } from "@/features/fiscal/services/fiscal-settings.service";
+import { useCompanyProfileQuery } from "@/features/settings/hooks/settings.queries";
 
 import type { FiscalDocumentsFilter, IssueFromOrderInput } from "@/features/fiscal/fiscal.inputs";
 
@@ -28,8 +29,14 @@ export function useReceiptReadinessQuery() {
   return useQuery({ queryKey: fiscalQueryKeys.receiptReady(), queryFn: getReceiptReadiness, staleTime: 5 * 60_000 });
 }
 
-export function useIssuerChecklistQuery() {
-  return useQuery({ queryKey: fiscalQueryKeys.checklist(), queryFn: getIssuerChecklist });
+/** Andamento da configuração; refaz a conta quando o perfil da empresa é salvo. */
+export function useSetupStatusQuery() {
+  const { dataUpdatedAt } = useCompanyProfileQuery();
+  return useQuery({
+    queryKey: fiscalQueryKeys.setup(dataUpdatedAt),
+    queryFn: getSetupProgressStatus,
+    placeholderData: (previous) => previous,
+  });
 }
 
 export function useFiscalDocumentsQuery(filter: FiscalDocumentsFilter) {

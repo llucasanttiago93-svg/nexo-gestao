@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -31,10 +31,14 @@ function toFormValues(settings: FiscalSettings): FiscalSettingsFormData {
 /** Número vazio no campo opcional vira `null`. */
 export const optionalNumber = (value: unknown) => (value === "" || value === null ? null : Number(value));
 
-/** Formulário da configuração fiscal: carrega o que está salvo e grava. */
-export function useFiscalSettingsForm() {
+/**
+ * Formulário da configuração fiscal: carrega o que está salvo e grava.
+ * `onSaved` roda depois de salvar (ex.: abrir a próxima etapa).
+ */
+export function useFiscalSettingsForm(onSaved?: () => void) {
   const query = useFiscalSettingsQuery();
   const mutation = useSaveFiscalSettingsMutation();
+  const [hasInvalid, setHasInvalid] = useState(false);
   const form = useForm<FiscalSettingsFormData>({ resolver: zodResolver(fiscalSettingsSchema) });
   const { reset, control } = form;
 
@@ -45,10 +49,15 @@ export function useFiscalSettingsForm() {
   const regime = useWatch({ control, name: "taxRegime" });
   const environment = useWatch({ control, name: "environment" });
 
-  const onSubmit = form.handleSubmit(async (data) => {
-    await mutation.mutateAsync(data);
-    reset(data);
-  });
+  const onSubmit = form.handleSubmit(
+    async (data) => {
+      setHasInvalid(false);
+      await mutation.mutateAsync(data);
+      reset(data);
+      onSaved?.();
+    },
+    () => setHasInvalid(true),
+  );
 
-  return { form, query, mutation, onSubmit, regime, environment };
+  return { form, query, mutation, onSubmit, regime, environment, hasInvalid };
 }

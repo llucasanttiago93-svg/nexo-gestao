@@ -9,27 +9,41 @@ import { FiscalTaxSection } from "@/features/fiscal/components/fiscal-settings/F
 import { useFiscalSettingsForm } from "@/features/fiscal/hooks/useFiscalSettingsForm";
 import { getErrorMessage } from "@/utils/errors";
 
-/** Dados fiscais da empresa (regime, inscrições, numeração e impostos). */
-export function FiscalSettingsForm() {
-  const { form, query, mutation, onSubmit, regime, environment } = useFiscalSettingsForm();
+interface FiscalSettingsFormProps {
+  /** "data": regime, inscrições e impostos (etapa 2). "numbering": ambiente e numeração (etapa 5). */
+  part: "data" | "numbering";
+  submitLabel: string;
+  onSaved?: () => void;
+}
 
-  if (query.isLoading) return <div className="h-96 animate-pulse rounded-xl bg-white" />;
+/** Parte da configuração fiscal; cada etapa salva a sua. */
+export function FiscalSettingsForm({ part, submitLabel, onSaved }: FiscalSettingsFormProps) {
+  const { form, query, mutation, onSubmit, regime, environment, hasInvalid } = useFiscalSettingsForm(onSaved);
+
+  if (query.isLoading) return <div className="h-64 animate-pulse rounded-xl bg-gray-50" />;
   if (query.isError) {
     return <ErrorPanel title="Não foi possível carregar a configuração" error={query.error} onRetry={() => void query.refetch()} />;
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
-      <FiscalCompanySection form={form} regime={regime} />
-      <FiscalNumberingSection form={form} environment={environment} />
-      <FiscalTaxSection form={form} regime={regime} />
+    <form onSubmit={onSubmit} className="space-y-6">
+      {part === "data" ? (
+        <>
+          <FiscalCompanySection form={form} regime={regime} />
+          <FiscalTaxSection form={form} regime={regime} />
+        </>
+      ) : (
+        <FiscalNumberingSection form={form} environment={environment} />
+      )}
+
+      {hasInvalid && <InlineAlert message="Confira os campos marcados em vermelho. Se nada aparecer aqui, complete a etapa 2 primeiro." />}
+      {mutation.isError && <InlineAlert message={getErrorMessage(mutation.error)} />}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-        {mutation.isError && <InlineAlert message={getErrorMessage(mutation.error)} />}
-        {mutation.isSuccess && !form.formState.isDirty && <p className="text-sm text-green-700">Configuração salva.</p>}
-        <Button type="submit" loading={mutation.isPending} disabled={!form.formState.isDirty}>
+        {mutation.isSuccess && !form.formState.isDirty && <p className="text-sm text-green-700">Salvo.</p>}
+        <Button type="submit" loading={mutation.isPending}>
           <Save className="h-4 w-4" aria-hidden="true" />
-          Salvar configuração
+          {submitLabel}
         </Button>
       </div>
     </form>

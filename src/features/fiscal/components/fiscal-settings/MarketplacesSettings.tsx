@@ -2,26 +2,20 @@ import { Plus, Trash2 } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import { FiscalSectionTitle } from "@/features/fiscal/components/fiscal-settings/FiscalSectionTitle";
-import { SECTION_CLASS } from "@/features/fiscal/components/fiscal-settings/fiscal-settings.styles";
 import { useMarketplaces } from "@/features/fiscal/hooks/useMarketplaces";
 import { formatDocument } from "@/utils/documents";
 
 import type { FiscalSettings } from "@/features/fiscal/fiscal.types";
 
 /** Marketplaces onde a empresa vende: vão na NF-e como "intermediador" da venda. */
-export function MarketplacesCard({ settings }: { settings: FiscalSettings }) {
+export function MarketplacesSettings({ settings }: { settings: FiscalSettings }) {
   const marketplaces = useMarketplaces();
 
   return (
-    <section className={SECTION_CLASS}>
-      <FiscalSectionTitle
-        title="Marketplaces — opcional"
-        description="Vende pelo Mercado Livre, Shopee ou outro site? A nota dessas vendas precisa dizer qual site intermediou. Cadastre cada um uma vez. O CNPJ do marketplace aparece no painel do vendedor (ou pergunte ao contador)."
-      />
+    <div className="space-y-5">
 
       {settings.marketplaces.length === 0 ? (
-        <p className="text-sm text-gray-500">Nenhum marketplace cadastrado.</p>
+        <p className="text-sm text-gray-500">Nenhum marketplace cadastrado. Preencha os campos abaixo e clique em &quot;Cadastrar marketplace&quot;.</p>
       ) : (
         <ul className="divide-y divide-[var(--color-border)] rounded-lg border border-[var(--color-border)]">
           {settings.marketplaces.map((item) => (
@@ -61,6 +55,6 @@ export function MarketplacesCard({ settings }: { settings: FiscalSettings }) {
         <Plus className="h-4 w-4" aria-hidden="true" />
         Cadastrar marketplace
       </Button>
-    </section>
+    </div>
   );
 }

@@ -1,0 +1,51 @@
+import type {
+  ImportBill,
+  ImportOrder,
+  ImportPerson,
+  ImportProduct,
+  ImportPurchase,
+} from "@/features/bling-import/bling-import.types";
+
+/** Formato que as funções bling_import_* do banco esperam (migração 044). */
+export function toProductPayload(product: ImportProduct) {
+  return {
+    ref: product.ref, name: product.name, sku: product.sku, price: product.price, cost: product.cost,
+    stock: product.stock, min_stock: product.minStock, unit: product.unit, ncm: product.ncm, cest: product.cest,
+    barcode: product.barcode, origin: product.origin, active: product.active, category: product.category,
+  };
+}
+
+export function toPersonPayload(person: ImportPerson) {
+  return {
+    ref: person.ref, name: person.name, document: person.document, email: person.email, phone: person.phone,
+    address: person.address, number: person.number, complement: person.complement, neighborhood: person.neighborhood,
+    city: person.city, state: person.state, zip_code: person.zipCode, state_registration: person.stateRegistration,
+    notes: person.notes,
+  };
+}
+
+export function toOrderPayload(order: ImportOrder) {
+  return {
+    ref: order.ref, date: order.date, customer_document: order.customerDocument, customer_name: order.customerName,
+    payment_method: order.paymentMethod, payment_status: order.paymentStatus, discount: order.discount,
+    shipping: order.shipping, total: order.total, notes: order.notes,
+    items: order.items.map((item) => ({ name: item.name, sku: item.sku, quantity: item.quantity, unit_price: item.unitPrice, total: item.total })),
+  };
+}
+
+export function toBillPayload(bill: ImportBill) {
+  return {
+    ref: bill.ref, description: bill.description, person_document: bill.personDocument, person_name: bill.personName,
+    order_ref: bill.orderRef, category: bill.category, account: bill.account, due_date: bill.dueDate,
+    amount: bill.amount, paid_amount: bill.paidAmount, paid_at: bill.paidAt, status: bill.status,
+    payment_method: bill.paymentMethod, notes: bill.notes,
+  };
+}
+
+export function toPurchasePayload(purchase: ImportPurchase) {
+  return {
+    ref: purchase.ref, number: purchase.number, date: purchase.date, supplier_document: purchase.supplierDocument,
+    supplier_name: purchase.supplierName, total: purchase.total, notes: purchase.notes,
+    items: purchase.items.map((item) => ({ name: item.name, sku: item.sku, quantity: item.quantity, unit_cost: item.unitCost, total: item.total })),
+  };
+}

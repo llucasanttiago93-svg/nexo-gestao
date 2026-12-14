@@ -1,3 +1,4 @@
+import { BlingImportCard } from "@/features/bling-import/components/BlingImportCard";
 import { CompanyProfileForm } from "@/features/settings/components/company-profile/CompanyProfileForm";
 import { PreferencesForm } from "@/features/settings/components/preferences/PreferencesForm";
 import {
@@ -45,6 +46,7 @@ const Settings = () => {
       <CompanyProfileForm />
       <PreferencesForm />
       <UsersAccessCard />
+      <BlingImportCard />
     </div>
   );
 };

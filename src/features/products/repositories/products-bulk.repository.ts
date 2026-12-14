@@ -41,3 +41,14 @@ export async function findAllProducts(organizationId: string): Promise<Product[]
     if (rows.length < PAGE) return products;
   }
 }
+
+/** Reajuste de preços no banco (migração 038). Devolve quantos produtos mudaram. */
+export async function callAdjustPrices(percent: number, rounding: string, categoryIds: string[] | null): Promise<number> {
+  const { data, error } = await supabase.rpc("adjust_product_prices", {
+    p_percent: percent,
+    p_rounding: rounding,
+    p_category_ids: categoryIds,
+  });
+  throwIfError(error, "Não foi possível reajustar os preços");
+  return Number(data ?? 0);
+}

@@ -100,3 +100,19 @@ export function calculateMargin(price: number, cost: number): { profit: number; 
 export function toDuplicateValues(product: Product): ProductFormData {
   return { ...toProductFormValues(product), name: `${product.name} (cópia)`, sku: "", barcode: "", stock: 0 };
 }
+
+export type PriceRounding = "cents" | "ninety" | "whole";
+
+/** Novo preço no reajuste em lote (mesma conta da função adjust_product_prices do banco). */
+export function adjustPrice(price: number, percent: number, rounding: PriceRounding): number {
+  const raw = price * (1 + percent / 100);
+  const rounded = rounding === "ninety" ? Math.floor(raw) + 0.9 : rounding === "whole" ? Math.round(raw) : Math.round(raw * 100) / 100;
+  return Math.max(Math.round(rounded * 100) / 100, 0.01);
+}
+
+/** Motivo para não reajustar, ou null. */
+export function getPriceAdjustError(percent: number): string | null {
+  if (!Number.isFinite(percent) || percent === 0) return "Informe quanto mudar, em % (ex.: 10 para aumentar, -5 para baixar).";
+  if (percent <= -90 || percent > 500) return "Use um reajuste entre -90% e 500%.";
+  return null;
+}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  adjustPrice,
   calculateMargin,
+  getPriceAdjustError,
   toDuplicateValues,
   formatNcm,
   generateSku,
@@ -92,5 +94,19 @@ describe("toDuplicateValues", () => {
       barcode: "7891234567895", ncm: "61091000", cest: null, unit: "UN", origin: 0, icmsSt: false,
     });
     expect(copy).toMatchObject({ name: "Camisa (cópia)", sku: "", barcode: "", stock: 0, price: 50, categoryId: "c" });
+  });
+});
+
+describe("adjustPrice", () => {
+  it("reajusta e arredonda", () => {
+    expect(adjustPrice(49.9, 10, "cents")).toBe(54.89);
+    expect(adjustPrice(49.9, 10, "ninety")).toBe(54.9);
+    expect(adjustPrice(49.9, 10, "whole")).toBe(55);
+    expect(adjustPrice(100, -5, "cents")).toBe(95);
+  });
+  it("valida o percentual", () => {
+    expect(getPriceAdjustError(0)).toContain("Informe");
+    expect(getPriceAdjustError(-95)).toContain("entre");
+    expect(getPriceAdjustError(10)).toBeNull();
   });
 });

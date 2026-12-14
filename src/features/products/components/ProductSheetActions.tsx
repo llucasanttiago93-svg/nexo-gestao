@@ -1,7 +1,9 @@
-import { Download, Upload } from "lucide-react";
+import { Download, Percent, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Can } from "@/features/permissions/components/Can";
+import { PriceAdjustModal } from "@/features/products/components/price-adjust/PriceAdjustModal";
+import { usePriceAdjust } from "@/features/products/hooks/usePriceAdjust";
 import { useProductSheets } from "@/features/products/hooks/useProductSheets";
 
 const BUTTON =
@@ -10,6 +12,7 @@ const BUTTON =
 /** Importar e exportar produtos por planilha (Excel/CSV). */
 export function ProductSheetActions() {
   const sheets = useProductSheets();
+  const adjust = usePriceAdjust();
 
   return (
     <>
@@ -18,6 +21,13 @@ export function ProductSheetActions() {
           <Upload size={18} />
           Importar planilha
         </Link>
+      </Can>
+      <Can permission="products.edit">
+        <button type="button" onClick={adjust.show} className={BUTTON}>
+          <Percent size={18} />
+          Reajustar preços
+        </button>
+        <PriceAdjustModal adjust={adjust} />
       </Can>
       <button type="button" onClick={sheets.exportProducts} disabled={sheets.isExporting} className={BUTTON}
         title={sheets.exportError ?? "Baixa todos os produtos numa planilha que abre no Excel"}>

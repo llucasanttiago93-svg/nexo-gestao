@@ -57,10 +57,3 @@ export function buildOrderMessage(order: OrderDetails, companyName: string): str
   return `Olá, ${order.customerName}! Aqui é da ${companyName}. Segue o seu pedido nº ${order.orderNumber}:\n${items.join("\n")}${discount}\nTotal: ${money(order.total)}.\nObrigado pela compra!`;
 }
 
-/** Endereço numa linha: "Rua X, 10 - Centro - Cidade/UF". */
-export function joinAddress(parts: { street?: string | null; number?: string | null; district?: string | null; city?: string | null; state?: string | null }): string | null {
-  const street = [parts.street, parts.number].filter(Boolean).join(", ");
-  const city = [parts.city, parts.state].filter(Boolean).join("/");
-  const text = [street, parts.district, city].filter(Boolean).join(" - ");
-  return text || null;
-}

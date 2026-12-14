@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { buildReceiptHtml } from "@/features/pos/pos.receipt.format";
 import { useCompanyProfileQuery } from "@/features/settings/hooks/settings.queries";
 import { useSettings } from "@/features/settings/hooks/useSettings";
+import { joinAddress } from "@/utils/address";
 import { printHtml } from "@/utils/print";
 
 import type { CompletedSale } from "@/features/pos/hooks/usePosCheckout";
@@ -25,6 +26,8 @@ export function PosSaleDone({ sale, onNewSale }: PosSaleDoneProps) {
       buildReceiptHtml({
         companyName: company?.name ?? "",
         companyDocument: company?.document ?? null,
+        companyPhone: company?.phone ?? null,
+        companyAddress: company ? joinAddress({ street: company.address, number: company.number, district: company.neighborhood, city: company.city, state: company.state }) : null,
         orderNumber: sale.orderNumber,
         date: new Date(),
         customerName: sale.customerName,

@@ -1,5 +1,6 @@
 import { useCustomerQuery } from "@/features/customers/hooks/customers.queries";
-import { buildOrderDocumentHtml, buildOrderMessage, joinAddress } from "@/features/orders/orders.document.format";
+import { buildOrderDocumentHtml, buildOrderMessage } from "@/features/orders/orders.document.format";
+import { joinAddress } from "@/utils/address";
 import { useCompanyProfileQuery } from "@/features/settings/hooks/settings.queries";
 import { printHtml } from "@/utils/print";
 import { buildWhatsAppUrl } from "@/utils/whatsapp";

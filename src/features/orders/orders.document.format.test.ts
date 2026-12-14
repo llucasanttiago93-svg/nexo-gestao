@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildOrderDocumentHtml, buildOrderMessage, joinAddress } from "@/features/orders/orders.document.format";
+import { buildOrderDocumentHtml, buildOrderMessage } from "@/features/orders/orders.document.format";
+import { joinAddress } from "@/utils/address";
 
 import type { OrderDetails } from "@/features/orders/orders.types";
 

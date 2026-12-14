@@ -6,6 +6,8 @@ import type { PosPayment } from "@/features/pos/pos.types";
 export interface ReceiptData {
   companyName: string;
   companyDocument: string | null;
+  companyPhone?: string | null;
+  companyAddress?: string | null;
   orderNumber: number;
   date: Date;
   customerName: string | null;
@@ -46,6 +48,8 @@ export function buildReceiptHtml(data: ReceiptData): string {
 </style></head><body>
 <h1>${escapeHtml(data.companyName)}</h1>
 ${data.companyDocument ? `<p>${escapeHtml(data.companyDocument)}</p>` : ""}
+${data.companyAddress ? `<p>${escapeHtml(data.companyAddress)}</p>` : ""}
+${data.companyPhone ? `<p>Tel.: ${escapeHtml(data.companyPhone)}</p>` : ""}
 <p>Venda #${data.orderNumber} · ${escapeHtml(data.date.toLocaleString("pt-BR"))}</p>
 ${data.customerName ? `<p>Cliente: ${escapeHtml(data.customerName)}</p>` : ""}
 <hr><table>${items}</table><hr>

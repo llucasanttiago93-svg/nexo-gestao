@@ -9,12 +9,12 @@ describe("exportação dos relatórios", () => {
     const rows = buildReportExportRows({
       filters,
       products: [
-        { productId: "p1", productName: "Camisa", sku: "C1", quantity: 2, revenue: 100, cost: 40, grossProfit: 60, margin: 60 },
+        { productId: "p1", productName: "Camisa", sku: "C1", quantity: 2, revenue: 100, cost: 40, grossProfit: 60, margin: 60, abcClass: "A" },
       ],
       customers: [{ customerId: "c1", customerName: "Ana", orders: 1, revenue: 100 }],
     });
 
-    expect(rows).toContainEqual(["Camisa", "C1", 2, 100, 40, 60, 60]);
+    expect(rows).toContainEqual(["Camisa", "C1", 2, 100, 40, 60, 60, "A"]);
     expect(rows).toContainEqual(["Ana", 1, 100]);
   });
 

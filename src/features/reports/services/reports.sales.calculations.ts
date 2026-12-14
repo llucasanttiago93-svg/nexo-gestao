@@ -1,3 +1,4 @@
+import { classifyAbc } from "@/features/reports/reports.abc.rules";
 /**
  * Agrupamentos de vendas dos relatórios (produtos, clientes, categorias e formas de
  * pagamento): funções puras, sem banco e sem React.
@@ -21,7 +22,7 @@ export function groupProductSales(
   items: ReportOrderItemRow[],
   costByProduct: Map<string, number>,
 ): ProductSalesReport[] {
-  const grouped = new Map<string, ProductSalesReport>();
+  const grouped = new Map<string, Omit<ProductSalesReport, "abcClass">>();
 
   for (const item of items) {
     const key = item.product_id ?? item.product_name;
@@ -45,7 +46,7 @@ export function groupProductSales(
     grouped.set(key, current);
   }
 
-  return sortByRevenueDesc(grouped.values());
+  return classifyAbc(sortByRevenueDesc(grouped.values()));
 }
 
 export function groupCustomerSales(

@@ -38,7 +38,7 @@ export function buildReportExportRows(data: ReportExportData): CsvCell[][] {
     [],
     ...summaryRows(data.summary),
     ["Vendas por produto"],
-    ["Produto", "SKU", "Quantidade", "Faturamento", "Custo", "Lucro bruto", "Margem (%)"],
+    ["Produto", "SKU", "Quantidade", "Faturamento", "Custo", "Lucro bruto", "Margem (%)", "Curva ABC"],
     ...data.products.map((item) => [
       item.productName,
       item.sku,
@@ -47,6 +47,7 @@ export function buildReportExportRows(data: ReportExportData): CsvCell[][] {
       round(item.cost),
       round(item.grossProfit),
       round(item.margin),
+      item.abcClass,
     ]),
     [],
     ["Vendas por cliente"],

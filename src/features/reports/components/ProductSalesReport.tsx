@@ -1,4 +1,7 @@
 import { Package } from "lucide-react";
+import { useState } from "react";
+
+import { ABC_DESCRIPTIONS, type AbcClass } from "@/features/reports/reports.abc.rules";
 
 import type { ProductSalesReport as ProductSalesReportType } from "@/features/reports/reports.types";
 import { useSettings } from "@/features/settings/hooks/useSettings";
@@ -12,11 +15,27 @@ function formatPercent(value: number) {
   return `${value.toFixed(1).replace(".", ",")}%`;
 }
 
+const ABC_STYLES: Record<AbcClass, string> = {
+  A: "bg-emerald-100 text-emerald-800",
+  B: "bg-amber-100 text-amber-800",
+  C: "bg-slate-100 text-slate-600",
+};
+
+function AbcBadge({ value }: { value: AbcClass }) {
+  return (
+    <span title={ABC_DESCRIPTIONS[value]} className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold ${ABC_STYLES[value]}`}>
+      {value}
+    </span>
+  );
+}
+
 export function ProductSalesReport({
   data,
   isLoading = false,
 }: ProductSalesReportProps) {
   const { formatCurrency } = useSettings();
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? data : data.slice(0, 10);
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white">
@@ -26,7 +45,8 @@ export function ProductSalesReport({
         </h2>
 
         <p className="mt-1 text-sm text-slate-500">
-          Faturamento, custo e margem dos produtos vendidos.
+          Faturamento, custo e margem dos produtos vendidos. A letra é a curva ABC:{" "}
+          {(Object.keys(ABC_DESCRIPTIONS) as AbcClass[]).map((key) => `${key} = ${ABC_DESCRIPTIONS[key].toLowerCase()}`).join(" ")}
         </p>
       </div>
 
@@ -52,7 +72,7 @@ export function ProductSalesReport({
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
-          {data.slice(0, 10).map((product, index) => (
+          {visible.map((product, index) => (
             <div
               key={`${product.productId}-${product.productName}`}
               className="px-5 py-4"
@@ -64,7 +84,8 @@ export function ProductSalesReport({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-900">
+                  <p className="flex items-center gap-2 truncate text-sm font-medium text-slate-900">
+                    <AbcBadge value={product.abcClass} />
                     {product.productName}
                   </p>
 
@@ -134,6 +155,12 @@ export function ProductSalesReport({
               </div>
             </div>
           ))}
+          {data.length > 10 && (
+            <button type="button" onClick={() => setShowAll((value) => !value)}
+              className="w-full px-5 py-3 text-sm font-medium text-blue-700 hover:bg-slate-50">
+              {showAll ? "Mostrar só os 10 primeiros" : `Ver todos os ${data.length} produtos`}
+            </button>
+          )}
         </div>
       )}
     </div>

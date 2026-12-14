@@ -1,3 +1,5 @@
+import type { AbcClass } from "@/features/reports/reports.abc.rules";
+
 export interface ReportPeriod {
   startDate: string;
   endDate: string;
@@ -46,6 +48,8 @@ export interface ProductSalesReport {
   cost: number;
   grossProfit: number;
   margin: number;
+  /** Curva ABC: A = os que mais faturam. */
+  abcClass: AbcClass;
 }
 
 export interface CustomerSalesReport {

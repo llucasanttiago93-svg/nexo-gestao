@@ -88,3 +88,10 @@ export function generateSku(name: string, random: () => number = Math.random): s
   const suffix = Array.from({ length: 4 }, () => SKU_ALPHABET[Math.floor(random() * SKU_ALPHABET.length)]).join("");
   return `${prefix}-${suffix}`;
 }
+
+/** Lucro por unidade e margem (% do preço de venda). Null sem custo informado. */
+export function calculateMargin(price: number, cost: number): { profit: number; marginPercent: number } | null {
+  if (!(cost > 0) || !(price > 0)) return null;
+  const profit = Math.round((price - cost) * 100) / 100;
+  return { profit, marginPercent: Math.round((profit / price) * 1000) / 10 };
+}

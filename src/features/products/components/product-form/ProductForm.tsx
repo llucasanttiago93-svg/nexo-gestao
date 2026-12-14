@@ -1,4 +1,5 @@
 import { CategorySelect } from "@/features/products/components/product-form/CategorySelect";
+import { MarginHint } from "@/features/products/components/product-form/MarginHint";
 import { NumberField } from "@/features/products/components/product-form/NumberField";
 import { ProductFiscalSection } from "@/features/products/components/product-form/ProductFiscalSection";
 import { ProductField } from "@/features/products/components/product-form/ProductField";
@@ -96,6 +97,7 @@ export function ProductForm({
             errors={errors}
             hint="Quanto você paga ao fornecedor. Usado para calcular o lucro."
           />
+          <MarginHint control={control} />
           <NumberField
             name="stock"
             label={lockStock ? stockLabel : "Estoque"}

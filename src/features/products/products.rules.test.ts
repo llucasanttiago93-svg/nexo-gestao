@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  calculateMargin,
   formatNcm,
   generateSku,
   isValidCest,
@@ -68,5 +69,16 @@ describe("generateSku", () => {
 
   it("nome sem letras vira PRD", () => {
     expect(generateSku("***", () => 0.99)).toBe("PRD-9999");
+  });
+});
+
+describe("calculateMargin", () => {
+  it("lucro e margem sobre o preço", () => {
+    expect(calculateMargin(100, 60)).toEqual({ profit: 40, marginPercent: 40 });
+    expect(calculateMargin(49.9, 22)).toEqual({ profit: 27.9, marginPercent: 55.9 });
+  });
+  it("negativo quando vende abaixo do custo; null sem custo", () => {
+    expect(calculateMargin(50, 60)?.profit).toBe(-10);
+    expect(calculateMargin(50, 0)).toBeNull();
   });
 });

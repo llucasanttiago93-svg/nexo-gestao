@@ -91,7 +91,7 @@ export async function insertCustomer(
 export async function updateCustomerById(
   organizationId: string,
   customerId: string,
-  payload: CustomerWritePayload,
+  payload: Partial<CustomerWritePayload>,
 ): Promise<Customer> {
   const { data, error } = await supabase
     .from("customers")

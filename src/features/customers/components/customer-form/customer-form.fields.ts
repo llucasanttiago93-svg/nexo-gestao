@@ -77,6 +77,7 @@ export const EMPTY_CUSTOMER: CustomerInput = {
   cityCode: "",
   ieStatus: "non_contributor",
   stateRegistration: "",
+  creditLimit: "",
   notes: "",
 };
 
@@ -97,6 +98,7 @@ export function toCustomerInput(customer: Customer): CustomerInput {
     cityCode: customer.cityCode ?? "",
     ieStatus: customer.ieStatus,
     stateRegistration: customer.stateRegistration ?? "",
+    creditLimit: customer.creditLimit == null ? "" : customer.creditLimit.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
     notes: customer.notes ?? "",
   };
 }

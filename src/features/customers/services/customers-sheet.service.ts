@@ -15,6 +15,17 @@ export interface CustomerImportResult {
   failed: { line: number; message: string }[];
 }
 
+/**
+ * Na atualização pela planilha, o que a planilha não traz fica como está:
+ * limite de fiado (não vem na planilha) e código IBGE da cidade quando vazio.
+ */
+function toImportUpdatePayload(data: CustomerInput) {
+  const payload: Partial<ReturnType<typeof toCustomerPayload>> = toCustomerPayload(data);
+  delete payload.credit_limit;
+  if (!payload.city_code) delete payload.city_code;
+  return payload;
+}
+
 /** Importa clientes: CPF/CNPJ que já existe atualiza o cadastro; o resto vira cliente novo. */
 export async function importCustomers(rows: CustomerImportRow[], onProgress?: (done: number) => void): Promise<CustomerImportResult> {
   const owner = { userId: await getCurrentUserId(), organizationId: await getCurrentOrganizationId() };
@@ -26,7 +37,7 @@ export async function importCustomers(rows: CustomerImportRow[], onProgress?: (d
     try {
       const existingId = row.data.document ? existing.get(row.data.document) : undefined;
       if (existingId) {
-        await updateCustomerById(owner.organizationId, existingId, toCustomerPayload(row.data));
+        await updateCustomerById(owner.organizationId, existingId, toImportUpdatePayload(row.data));
         result.updated += 1;
       } else {
         await insertCustomer(owner, toCustomerPayload(row.data));

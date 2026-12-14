@@ -1,3 +1,5 @@
+import { parseBrazilianDecimal } from "@/utils/decimal";
+
 import type {
   Customer,
   CustomerIeStatus,
@@ -20,6 +22,7 @@ export interface CustomerRow {
   city_code: string | null;
   ie_status: CustomerIeStatus;
   state_registration: string | null;
+  credit_limit?: number | string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -47,6 +50,7 @@ export function mapCustomer(row: CustomerRow): Customer {
     cityCode: row.city_code ?? null,
     ieStatus: row.ie_status ?? "non_contributor",
     stateRegistration: row.state_registration ?? null,
+    creditLimit: row.credit_limit == null ? null : Number(row.credit_limit),
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -76,6 +80,7 @@ export function toCustomerPayload(
     city_code: optionalText(input.cityCode),
     ie_status: input.ieStatus,
     state_registration: input.ieStatus === "contributor" ? optionalText(input.stateRegistration) : null,
+    credit_limit: input.creditLimit.trim() ? parseBrazilianDecimal(input.creditLimit) : null,
     notes: optionalText(input.notes),
   };
 }

@@ -17,6 +17,8 @@ export interface Customer {
   cityCode: string | null;
   ieStatus: CustomerIeStatus;
   stateRegistration: string | null;
+  /** Quanto pode ficar devendo no fiado; null = sem limite. */
+  creditLimit: number | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -37,6 +39,8 @@ export interface CustomerInput {
   cityCode: string;
   ieStatus: CustomerIeStatus;
   stateRegistration: string;
+  /** Limite de fiado digitado ("" = sem limite). */
+  creditLimit: string;
   notes: string;
 }
 

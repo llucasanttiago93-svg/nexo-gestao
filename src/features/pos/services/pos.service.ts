@@ -1,5 +1,8 @@
 import { callFinishPosSale } from "@/features/pos/repositories/pos.repository";
+import { getCreditLimitError } from "@/features/pos/pos.credit.rules";
 import { getCheckoutError, settlePayments } from "@/features/pos/pos.rules";
+import { getCustomerCredit } from "@/features/pos/services/pos-credit.service";
+import { formatMoneyBRL } from "@/utils/decimal";
 
 import type { PosPayment, PosSaleInput, PosSaleResult } from "@/features/pos/pos.types";
 
@@ -28,5 +31,14 @@ export async function finishPosSale(input: FinishPosSaleInput): Promise<PosSaleR
   if (problem) throw new Error(problem);
 
   const { payments } = settlePayments(input.total, input.entries);
+  await assertWithinCreditLimit(input.customerId, payments);
   return callFinishPosSale({ ...input, payments });
+}
+
+/** Venda fiado não pode passar do limite do cliente (quando ele tem limite). */
+async function assertWithinCreditLimit(customerId: string | null | undefined, payments: PosPayment[]): Promise<void> {
+  const onAccount = payments.filter((payment) => payment.method === "on_account").reduce((sum, payment) => sum + payment.amount, 0);
+  if (!customerId || onAccount <= 0) return;
+  const problem = getCreditLimitError(await getCustomerCredit(customerId), onAccount, formatMoneyBRL);
+  if (problem) throw new Error(problem);
 }

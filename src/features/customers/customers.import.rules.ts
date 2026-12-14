@@ -60,6 +60,7 @@ export function buildCustomerRow(cells: string[], columns: CustomerColumns, line
     cityCode: "",
     ieStatus: isCompanyWithIe ? "contributor" : "non_contributor",
     stateRegistration: isCompanyWithIe ? stateRegistration : "",
+    creditLimit: "",
     notes: get("notes"),
   };
 

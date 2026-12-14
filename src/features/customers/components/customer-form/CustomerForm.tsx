@@ -6,6 +6,7 @@ import {
   MAIN_FIELDS,
 } from "@/features/customers/components/customer-form/customer-form.fields";
 import { CustomerFieldsGrid } from "@/features/customers/components/customer-form/CustomerFieldsGrid";
+import { CustomerCreditSection } from "@/features/customers/components/customer-form/CustomerCreditSection";
 import { CustomerFiscalSection } from "@/features/customers/components/customer-form/CustomerFiscalSection";
 import { useCustomerForm } from "@/features/customers/hooks/useCustomerForm";
 
@@ -60,6 +61,8 @@ export function CustomerForm({
       </FormSection>
 
       <CustomerFiscalSection register={register} errors={errors} ieStatus={watch("ieStatus")} />
+
+      <CustomerCreditSection register={register} errors={errors} />
 
       <FormSection
         title="Observações"

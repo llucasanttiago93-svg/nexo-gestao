@@ -7,3 +7,8 @@ export function parseBrazilianDecimal(value: string): number {
 export function toBrazilianDecimalInput(value: number): string {
   return value.toFixed(2).replace(".", ",");
 }
+
+/** Valor em reais para mensagens, ex.: "R$ 1.234,50". */
+export function formatMoneyBRL(value: number): string {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}

@@ -22,6 +22,10 @@ import type { PageWindow } from "@/utils/pagination";
 
 type OrderFilters = Pick<GetOrdersParams, "status" | "paymentStatus"> & {
   orderNumber?: number;
+  /** Só pedidos destes clientes (busca por nome). */
+  customerIds?: string[];
+  createdFrom?: string;
+  createdTo?: string;
 };
 
 export async function findOrdersPage(
@@ -37,6 +41,10 @@ export async function findOrdersPage(
   if (filters.orderNumber !== undefined) {
     query = query.eq("order_number", filters.orderNumber);
   }
+
+  if (filters.customerIds) query = query.in("customer_id", filters.customerIds);
+  if (filters.createdFrom) query = query.gte("created_at", filters.createdFrom);
+  if (filters.createdTo) query = query.lt("created_at", filters.createdTo);
 
   if (filters.status && filters.status !== "all") {
     query = query.eq("status", filters.status);

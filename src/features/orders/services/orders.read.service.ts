@@ -1,3 +1,4 @@
+import { getCustomers } from "@/features/customers/services/customers.service";
 import { getTenantScope } from "@/features/organization/services/organization.service";
 import { findOrderCustomers, findSellableProducts } from "@/features/orders/repositories/order-form-data.repository";
 import {
@@ -9,6 +10,7 @@ import {
   buildPagination,
   resolvePageWindow,
 } from "@/utils/pagination";
+import { getPeriodRange } from "@/utils/date-range";
 
 import type {
   GetOrdersParams,
@@ -18,11 +20,18 @@ import type {
   OrdersResult,
 } from "@/features/orders/orders.types";
 
-/** A busca só filtra por número do pedido; texto não numérico é ignorado. */
+/** Número digitado = busca pelo número do pedido. */
 function parseOrderNumber(search?: string): number | undefined {
   const term = search?.trim();
-
   return term && /^\d+$/.test(term) ? Number(term) : undefined;
+}
+
+/** Texto digitado = busca pelo nome, telefone ou documento do cliente (até 100 clientes). */
+async function findCustomerIds(search?: string): Promise<string[] | undefined> {
+  const term = search?.trim();
+  if (!term || parseOrderNumber(term) !== undefined) return undefined;
+  const { customers } = await getCustomers({ search: term, pageSize: 100 });
+  return customers.map((customer) => customer.id);
 }
 
 export async function getOrders(
@@ -30,9 +39,15 @@ export async function getOrders(
 ): Promise<OrdersResult> {
   const scope = await getTenantScope();
   const window = resolvePageWindow(params.page, params.pageSize);
+  const customerIds = await findCustomerIds(params.search);
+  if (customerIds?.length === 0) return { orders: [], ...buildPagination(0, window) };
+  const range = getPeriodRange(params.period ?? "all");
 
   const { orders, total } = await findOrdersPage(scope, window, {
     orderNumber: parseOrderNumber(params.search),
+    customerIds,
+    createdFrom: range?.start,
+    createdTo: range?.end,
     status: params.status,
     paymentStatus: params.paymentStatus,
   });

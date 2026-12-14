@@ -1,3 +1,5 @@
+import type { PeriodKey } from "@/utils/date-range";
+
 export type OrderStatus =
   | "pending"
   | "confirmed"
@@ -41,6 +43,7 @@ export interface GetOrdersParams {
   search?: string;
   status?: OrderStatus | "all";
   paymentStatus?: PaymentStatus | "all";
+  period?: PeriodKey;
   page?: number;
   pageSize?: number;
 }

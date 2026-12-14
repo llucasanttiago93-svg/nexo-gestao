@@ -21,3 +21,25 @@ export function getLocalToday(now = new Date()): string {
   const offset = now.getTimezoneOffset() * 60_000;
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
 }
+
+export type PeriodKey = "all" | "today" | "7d" | "30d" | "month" | "last_month";
+
+export const PERIOD_OPTIONS: { value: PeriodKey; label: string }[] = [
+  { value: "all", label: "Qualquer data" },
+  { value: "today", label: "Hoje" },
+  { value: "7d", label: "Últimos 7 dias" },
+  { value: "30d", label: "Últimos 30 dias" },
+  { value: "month", label: "Este mês" },
+  { value: "last_month", label: "Mês passado" },
+];
+
+/** Intervalo de um período rápido; "all" = sem filtro (null). Dias contam pelo fuso do aparelho. */
+export function getPeriodRange(period: PeriodKey, now = new Date()): DateRange | null {
+  if (period === "all") return null;
+  if (period === "month") return getMonthRange(0, now);
+  if (period === "last_month") return getMonthRange(-1, now);
+  const days = period === "today" ? 0 : period === "7d" ? 6 : 29;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days);
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return { start: start.toISOString(), end: end.toISOString() };
+}

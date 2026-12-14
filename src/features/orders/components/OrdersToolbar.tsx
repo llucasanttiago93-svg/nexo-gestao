@@ -6,7 +6,7 @@ import type { useOrdersList } from "@/features/orders/hooks/useOrdersList";
 
 type OrdersList = ReturnType<typeof useOrdersList>;
 
-/** Busca por número + filtros de status da listagem de pedidos. */
+/** Busca por número ou cliente + período + filtros de status da listagem de pedidos. */
 export function OrdersToolbar({ list }: { list: OrdersList }) {
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-[var(--shadow-sm)]">
@@ -20,12 +20,14 @@ export function OrdersToolbar({ list }: { list: OrdersList }) {
           <input
             value={list.search}
             onChange={(event) => list.setSearch(event.target.value)}
-            placeholder="Buscar por número do pedido..."
+            placeholder="Buscar pelo número do pedido ou nome do cliente..."
             className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-white pl-10 pr-3 text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)] focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </div>
 
         <OrderFilters
+          period={list.period}
+          onPeriodChange={list.setPeriod}
           status={list.status}
           paymentStatus={list.paymentStatus}
           onStatusChange={list.setStatus}

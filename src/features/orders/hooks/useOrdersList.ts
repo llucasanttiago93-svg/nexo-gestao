@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useOrdersQuery } from "@/features/orders/hooks/orders.queries";
 import { useDebounce } from "@/hooks/useDebounce";
+import type { PeriodKey } from "@/utils/date-range";
 
 import type {
   OrderStatus,
@@ -13,6 +14,7 @@ export function useOrdersList() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<OrderStatus | "all">("all");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "all">("all");
+  const [period, setPeriod] = useState<PeriodKey>("all");
   const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(search, 200);
@@ -21,6 +23,7 @@ export function useOrdersList() {
     search: debouncedSearch,
     status,
     paymentStatus,
+    period,
     page,
     pageSize: 10,
   });
@@ -37,7 +40,9 @@ export function useOrdersList() {
     search,
     status,
     paymentStatus,
+    period,
     setPage,
+    setPeriod: withPageReset(setPeriod),
     setSearch: withPageReset(setSearch),
     setStatus: withPageReset(setStatus),
     setPaymentStatus: withPageReset(setPaymentStatus),

@@ -4,6 +4,7 @@ export const PAYMENT_METHOD_OPTIONS = [
   { value: "debit_card", label: "Cartão de débito" },
   { value: "cash", label: "Dinheiro" },
   { value: "bank_transfer", label: "Transferência bancária" },
+  { value: "boleto", label: "Boleto" },
 ] as const;
 
 /** Nome de cada forma de pagamento, para mostrar na tela. */

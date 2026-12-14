@@ -16,6 +16,7 @@ export const financeQueryKeys = {
   receivableList: (params: FinanceListParams) =>
     [...financeQueryKeys.receivables(), "list", params] as const,
   receivable: (id: string) => [...financeQueryKeys.receivables(), "detail", id] as const,
+  orderReceivable: (orderId: string) => [...financeQueryKeys.receivables(), "order", orderId] as const,
   receivableInstallments: (id: string) =>
     [...financeQueryKeys.receivables(), "installments", id] as const,
 

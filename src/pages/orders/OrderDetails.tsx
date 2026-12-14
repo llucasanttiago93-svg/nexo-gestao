@@ -9,6 +9,8 @@ import { OrderSidebar } from "@/features/orders/components/order-details/OrderSi
 import { useOrderDetailsQuery } from "@/features/orders/hooks/orders.queries";
 import { canChargeOrder } from "@/features/orders/orders.rules";
 import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
+import { OrderBillingCard } from "@/features/finance/components/order-billing/OrderBillingCard";
+import { Can } from "@/features/permissions/components/Can";
 import { OrderInvoiceCard } from "@/features/fiscal/components/order-invoice/OrderInvoiceCard";
 import { OrderReturnsSection } from "@/features/returns/components/OrderReturnsSection";
 import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
@@ -70,6 +72,11 @@ export function OrderDetails() {
         <div className="space-y-5">
           <OrderDocumentActions order={order} />
           <OrderSidebar order={order} />
+          {canAccess("finance") && (
+            <Can permission="finance.view">
+              <OrderBillingCard order={order} />
+            </Can>
+          )}
           {canChargeOrder(order) && (
             <PixChargeButton
               amount={order.total}

@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { WAITING_REASON, isFinal, resultToValues } from "./document.update.rules.ts";
 import { FiscalError, ProviderUnavailableError, ProviderValidationError } from "./errors.ts";
 import { advanceNextNumber, claimForSending, findDocument, findSettings, updateDocument, type DocumentRow } from "./fiscal.repository.ts";
+import { getIntermediaryProblem } from "./intermediary.rules.ts";
 import { loadProvider } from "./providers.ts";
 import { buildRandomCode, formatBrasiliaDate, normalizeCancelReason, prepareForSend } from "./send.rules.ts";
 
@@ -111,6 +112,8 @@ export async function emitDocument(clients: Clients, documentId: string) {
 
   const settings = await findSettings(clients.admin, clients.organizationId);
   const providerName = document.provider ?? settings.provider;
+  const intermediaryProblem = getIntermediaryProblem(providerName, document.payload);
+  if (intermediaryProblem) throw new FiscalError(intermediaryProblem);
   const provider = await loadProvider(clients.admin, clients.organizationId, providerName);
 
   if (document.provider !== providerName) {

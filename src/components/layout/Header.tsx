@@ -2,6 +2,7 @@ import { Menu } from "lucide-react";
 
 import { TrialBadge } from "@/components/layout/TrialBadge";
 import { UserMenu } from "@/components/layout/UserMenu";
+import { GlobalSearch } from "@/features/search/components/GlobalSearch";
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -24,6 +25,7 @@ export function Header({ onMenuClick }: HeaderProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <GlobalSearch />
         <TrialBadge />
         <UserMenu />
       </div>

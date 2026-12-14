@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Activity } from "@/pages/activity/Activity";
 import { AcceptInvitation } from "@/pages/auth/AcceptInvitation";
 import { Login } from "@/pages/auth/Login";
+import { CustomerImport } from "@/pages/customers/CustomerImport";
 import { CustomerCreate } from "@/pages/customers/CustomerCreate";
 import { CustomerEdit } from "@/pages/customers/CustomerEdit";
 import { Customers } from "@/pages/customers/Customers";
@@ -93,6 +94,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/invoices/:id", title: "Nota fiscal", module: "invoices", permission: "invoices.view", element: <InvoiceDetails /> },
 
   { path: "/customers", title: "Clientes", module: "customers", permission: "customers.view", element: <Customers /> },
+  { path: "/customers/import", title: "Importar clientes", module: "customers", permission: "customers.create", element: <CustomerImport /> },
   { path: "/customers/new", title: "Novo cliente", module: "customers", permission: "customers.create", element: <CustomerCreate /> },
   { path: "/customers/:id/edit", title: "Editar cliente", module: "customers", permission: "customers.edit", element: <CustomerEdit /> },
 

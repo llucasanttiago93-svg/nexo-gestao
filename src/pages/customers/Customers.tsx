@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { CustomerSheetActions } from "@/features/customers/components/CustomerSheetActions";
 import { CustomerFilters } from "@/features/customers/components/CustomerFilters";
 import { CustomersListContent } from "@/features/customers/components/CustomersListContent";
 import { DeleteCustomerModal } from "@/features/customers/components/DeleteCustomerModal";
@@ -33,6 +34,8 @@ export function Customers() {
             </p>
           </div>
 
+          <div className="flex flex-wrap gap-2">
+          <CustomerSheetActions />
           <Can permission="customers.create">
             <Link
               to="/customers/new"
@@ -42,6 +45,7 @@ export function Customers() {
               Novo cliente
             </Link>
           </Can>
+          </div>
         </div>
 
         <CustomerFilters search={list.search} onSearchChange={list.setSearch} />

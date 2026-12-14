@@ -1,3 +1,4 @@
+import { mapColumnsByAliases } from "@/utils/sheet-columns";
 
 /** Campos que a planilha pode trazer. */
 export type ImportField =
@@ -23,19 +24,9 @@ const COLUMN_ALIASES: Record<ImportField, string[]> = {
 
 export type ImportColumns = Partial<Record<ImportField, number>>;
 
-export function normalizeHeader(header: string): string {
-  return header.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-}
-
 /** Descobre em qual coluna está cada campo. */
 export function mapColumns(headers: string[]): ImportColumns {
-  const normalized = headers.map(normalizeHeader);
-  const columns: ImportColumns = {};
-  for (const field of Object.keys(COLUMN_ALIASES) as ImportField[]) {
-    const index = normalized.findIndex((header) => COLUMN_ALIASES[field].includes(header));
-    if (index >= 0) columns[field] = index;
-  }
-  return columns;
+  return mapColumnsByAliases(headers, COLUMN_ALIASES);
 }
 
 /** O que falta para a planilha servir (nome e preço são obrigatórios). */

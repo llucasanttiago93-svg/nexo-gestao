@@ -1,3 +1,4 @@
+import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -123,7 +124,7 @@ export async function callTransferBetweenAccounts(input: TransferFinanceAccountI
     p_description: input.description ?? null,
   });
 
-  if (error) throw error;
+  throwIfError(error, "Não foi possível transferir entre as contas");
 
   return data;
 }

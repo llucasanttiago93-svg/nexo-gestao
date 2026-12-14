@@ -1,4 +1,5 @@
 import { getTenantScope } from "@/features/organization/services/organization.service";
+import { getAccountFormError, getTransferError } from "@/features/finance/finance.accounts.rules";
 import {
   callGetOrCreateDefaultAccount,
   callTransferBetweenAccounts,
@@ -28,16 +29,20 @@ export async function getFinanceAccount(accountId: string): Promise<FinanceAccou
 export async function createFinanceAccount(
   input: CreateFinanceAccountInput,
 ): Promise<FinanceAccount> {
-  return insertFinanceAccount(await getTenantScope(), {
-    ...input,
-    initialBalance: input.initialBalance ?? 0,
-  });
+  const initialBalance = input.initialBalance ?? 0;
+  const error = getAccountFormError({ name: input.name, initialBalance });
+  if (error) throw new Error(error);
+
+  return insertFinanceAccount(await getTenantScope(), { ...input, name: input.name.trim(), initialBalance });
 }
 
 export async function updateFinanceAccount(
   accountId: string,
   input: UpdateFinanceAccountInput,
 ): Promise<FinanceAccount> {
+  const error = getAccountFormError({ name: input.name, initialBalance: 0 });
+  if (error) throw new Error(error);
+
   return updateFinanceAccountById(await getTenantScope(), accountId, input);
 }
 
@@ -46,5 +51,8 @@ export function getOrCreateDefaultFinanceAccount(): Promise<string> {
 }
 
 export function transferBetweenFinanceAccounts(input: TransferFinanceAccountInput) {
+  const error = getTransferError(input);
+  if (error) return Promise.reject(new Error(error));
+
   return callTransferBetweenAccounts(input);
 }

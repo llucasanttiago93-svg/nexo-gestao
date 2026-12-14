@@ -1,4 +1,5 @@
 import { throwIfError } from "@/lib/database-error";
+import { buildContainsFilter } from "@/lib/search-filter";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -15,14 +16,6 @@ interface SupplierOwner {
   organizationId: string;
 }
 
-/** Escapa caracteres especiais usados no filtro `.or()` do PostgREST. */
-function escapeSearch(search: string): string {
-  return search
-    .replace(/\\/g, "\\\\")
-    .replace(/%/g, "\\%")
-    .replace(/,/g, "\\,");
-}
-
 export async function findSuppliersPage(
   organizationId: string,
   window: PageWindow,
@@ -36,10 +29,10 @@ export async function findSuppliersPage(
     .range(window.from, window.to);
 
   if (search) {
-    const term = escapeSearch(search);
+    const term = search;
 
     query = query.or(
-      `name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,document.ilike.%${term}%`,
+      buildContainsFilter(["name", "email", "phone", "document"], term),
     );
   }
 

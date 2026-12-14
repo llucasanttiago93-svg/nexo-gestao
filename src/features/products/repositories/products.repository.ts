@@ -2,6 +2,7 @@ import {
   throwIfError,
   UNIQUE_VIOLATION,
 } from "@/lib/database-error";
+import { buildContainsFilter } from "@/lib/search-filter";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -52,7 +53,7 @@ export async function findProductsPage(
   const byStock = filters.stock && filters.stock !== "all";
 
   if (search) {
-    query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%,barcode.ilike.%${search}%`);
+    query = query.or(buildContainsFilter(["name", "sku", "barcode"], search));
   } else if (!filters.includeVariations && !byStock) {
     // Sem busca, a lista mostra só os produtos principais; as variações ficam dentro deles.
     query = query.is("parent_id", null);

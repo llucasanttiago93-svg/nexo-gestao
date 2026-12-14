@@ -61,3 +61,16 @@ export function buildFinancePage(total: number, page: number, pageSize: number) 
     totalPages: Math.ceil(total / pageSize),
   };
 }
+
+/** Conta parcelada (divide o valor) ou conta fixa (repete o mesmo valor todo mês). */
+export type PayableMode = "installments" | "recurring";
+
+/**
+ * Valor total e número de parcelas que vão para o banco.
+ * Conta fixa de R$ 1.500 por 12 meses = total de R$ 18.000 em 12 parcelas de R$ 1.500.
+ */
+export function buildPayablePlan(mode: PayableMode, amount: number, count: number): { total: number; installments: number } {
+  const installments = Math.max(1, Math.trunc(count));
+  const total = mode === "recurring" ? Math.round(amount * installments * 100) / 100 : amount;
+  return { total, installments };
+}

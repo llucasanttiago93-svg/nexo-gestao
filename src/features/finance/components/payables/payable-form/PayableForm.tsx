@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
   PAYABLE_FORM_DEFAULTS,
@@ -23,11 +23,14 @@ export function PayableForm({ categories, isSubmitting = false, onClose, onSubmi
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
     formState: { errors },
   } = useForm<PayableFormValues>({
     resolver: zodResolver(payableFormSchema),
     defaultValues: PAYABLE_FORM_DEFAULTS,
   });
+  const mode = useWatch({ control, name: "mode" });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
@@ -37,7 +40,7 @@ export function PayableForm({ categories, isSubmitting = false, onClose, onSubmi
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Financeiro</p>
             <h2 className="mt-1 text-xl font-semibold text-slate-900">Nova conta a pagar</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Cadastre uma despesa, vencimento e condições de pagamento.
+              Uma despesa (à vista ou parcelada) ou uma conta fixa que se repete todo mês.
             </p>
           </div>
 
@@ -56,7 +59,16 @@ export function PayableForm({ categories, isSubmitting = false, onClose, onSubmi
           onSubmit={handleSubmit((values) => onSubmit(toCreatePayableInput(values)))}
           className="space-y-5 px-6 py-6"
         >
-          <PayableFormFields register={register} errors={errors} categories={categories} />
+          <PayableFormFields
+            register={register}
+            errors={errors}
+            categories={categories}
+            mode={mode}
+            onModeChange={(mode) => {
+              setValue("mode", mode);
+              setValue("installments", mode === "recurring" ? "12" : "1");
+            }}
+          />
 
           <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
             <button

@@ -15,6 +15,8 @@ export interface ReceiptData {
   total: number;
   payments: PosPayment[];
   change: number;
+  /** Vencimento do fiado (AAAA-MM-DD). */
+  dueDate?: string | null;
 }
 
 const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -53,6 +55,7 @@ ${data.discount > 0 ? row("Desconto", `- ${money(data.discount)}`) : ""}
 ${row("TOTAL", money(data.total), true)}
 ${payments}
 ${data.change > 0 ? row("Troco", money(data.change)) : ""}
+${data.dueDate ? row("Fiado: pagar até", data.dueDate.split("-").reverse().join("/")) : ""}
 </table><hr>
 <p>Não é documento fiscal.</p>
 <p>Obrigado pela preferência!</p>

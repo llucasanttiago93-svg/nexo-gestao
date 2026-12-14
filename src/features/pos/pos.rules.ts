@@ -82,6 +82,7 @@ export interface PosCheckoutCheck {
   total: number;
   entries: PosPayment[];
   hasSession: boolean;
+  hasCustomer: boolean;
 }
 
 /** Motivo para não finalizar a venda, ou `null` se está tudo certo. */
@@ -91,15 +92,19 @@ export function getCheckoutError(check: PosCheckoutCheck): string | null {
   if (check.discount < 0) return "O desconto não pode ser negativo.";
   if (check.discount > check.subtotal) return "O desconto não pode ser maior que o subtotal.";
 
+  if (!check.hasCustomer && check.entries.some((entry) => entry.method === "on_account")) {
+    return "Para vender fiado, escolha o cliente (quem vai pagar depois).";
+  }
+
   const nonCash = round(check.entries.filter((entry) => entry.method !== "cash").reduce((sum, entry) => sum + Math.max(entry.amount, 0), 0));
-  if (nonCash > check.total + 0.001) return "Cartão e Pix não podem passar do total. Só o dinheiro tem troco.";
+  if (nonCash > check.total + 0.001) return "Cartão, Pix e fiado não podem passar do total. Só o dinheiro tem troco.";
 
   const { remaining } = settlePayments(check.total, check.entries);
   if (check.total > 0 && remaining > 0) return `Ainda falta receber ${remaining.toFixed(2).replace(".", ",")}.`;
   return null;
 }
 
-const EMPTY_METHODS: Record<PosPaymentMethod, number> = { cash: 0, pix: 0, debit_card: 0, credit_card: 0, other: 0 };
+const EMPTY_METHODS: Record<PosPaymentMethod, number> = { cash: 0, pix: 0, debit_card: 0, credit_card: 0, other: 0, on_account: 0 };
 
 /** Resumo do caixa: vendas por forma de pagamento e o dinheiro esperado na gaveta. */
 export function summarizeSession(session: Pick<PosSession, "openingAmount">, sales: PosSessionSale[], movements: PosSessionMovement[]): PosSessionSummary {
@@ -141,4 +146,16 @@ export function resolvePaymentRows(total: number, rows: PaymentRow[]): PosPaymen
 export function getSessionDifference(session: { expectedCash: number | null; countedCash: number | null }): number | null {
   if (session.expectedCash === null || session.countedCash === null) return null;
   return Math.round((session.countedCash - session.expectedCash) * 100) / 100;
+}
+
+/** Data (AAAA-MM-DD) daqui a N dias, para o vencimento do fiado. */
+export function addDaysIso(from: Date, days: number): string {
+  const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** A venda tem parte no fiado? */
+export function hasOnAccount(entries: { method: PosPaymentMethod }[]): boolean {
+  return entries.some((entry) => entry.method === "on_account");
 }

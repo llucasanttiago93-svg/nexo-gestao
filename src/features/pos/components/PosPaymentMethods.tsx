@@ -29,7 +29,7 @@ export function PosPaymentMethods({ rows, onMethod, onUpdate, onAdd, onRemove }:
               type="button"
               onClick={() => onMethod(method.value)}
               aria-pressed={rows[0].method === method.value}
-              className={`flex h-11 items-center justify-between rounded-lg border px-3 text-sm font-medium transition ${
+              className={`flex h-11 items-center justify-between rounded-lg border px-3 text-sm font-medium transition last:col-span-2 ${
                 rows[0].method === method.value ? "border-blue-600 bg-blue-50 text-blue-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >

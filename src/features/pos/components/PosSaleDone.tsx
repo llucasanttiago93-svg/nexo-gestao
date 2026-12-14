@@ -34,6 +34,7 @@ export function PosSaleDone({ sale, onNewSale }: PosSaleDoneProps) {
         total: sale.total,
         payments: sale.payments,
         change: sale.change,
+        dueDate: sale.dueDate,
       }),
     );
   }

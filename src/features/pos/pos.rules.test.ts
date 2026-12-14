@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addDaysIso,
   getSessionDifference,
   calculateChange,
   getCheckoutError,
@@ -92,7 +93,7 @@ describe("pagamento", () => {
 });
 
 describe("conferência antes de finalizar", () => {
-  const base = { itemsCount: 1, subtotal: 100, discount: 0, total: 100, hasSession: true, entries: [{ method: "cash" as const, amount: 100 }] };
+  const base = { itemsCount: 1, subtotal: 100, discount: 0, total: 100, hasSession: true, hasCustomer: false, entries: [{ method: "cash" as const, amount: 100 }] };
 
   it("tudo certo", () => {
     expect(getCheckoutError(base)).toBeNull();
@@ -102,6 +103,12 @@ describe("conferência antes de finalizar", () => {
     expect(getCheckoutError({ ...base, hasSession: false })).toContain("Abra o caixa");
     expect(getCheckoutError({ ...base, itemsCount: 0 })).toContain("produto");
     expect(getCheckoutError({ ...base, entries: [{ method: "pix", amount: 40 }] })).toContain("falta receber 60,00");
+  });
+
+  it("fiado exige cliente", () => {
+    const fiado = { ...base, entries: [{ method: "on_account" as const, amount: 100 }] };
+    expect(getCheckoutError(fiado)).toContain("escolha o cliente");
+    expect(getCheckoutError({ ...fiado, hasCustomer: true })).toBeNull();
   });
 
   it("cartão acima do total não pode", () => {
@@ -179,5 +186,11 @@ describe("getSessionDifference", () => {
   it("positiva quando sobra, negativa quando falta", () => {
     expect(getSessionDifference({ expectedCash: 100, countedCash: 102.5 })).toBe(2.5);
     expect(getSessionDifference({ expectedCash: 100.1, countedCash: 100 })).toBe(-0.1);
+  });
+});
+
+describe("addDaysIso", () => {
+  it("soma dias atravessando o mês", () => {
+    expect(addDaysIso(new Date(2026, 0, 20), 30)).toBe("2026-02-19");
   });
 });

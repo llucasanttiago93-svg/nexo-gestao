@@ -99,7 +99,8 @@ function paymentLine(method: string | null, amount: number): Record<string, unkn
   const code = (method && PAYMENT_CODES[method]) || "99";
   const card = code === "03" || code === "04" ? { card: { tpIntegra: 2 } } : {};
   const other = code === "99" ? { xPag: "Outros" } : {};
-  return { indPag: 0, tPag: code, vPag: amount, ...card, ...other };
+  // indPag 1 = pagamento a prazo (fiado).
+  return { indPag: method === "on_account" ? 1 : 0, tPag: code, vPag: amount, ...card, ...other };
 }
 
 /** Pagamento dividido vira uma linha por forma (a soma é o total da venda). */

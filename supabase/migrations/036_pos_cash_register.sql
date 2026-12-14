@@ -8,6 +8,8 @@
 --      suprimento (reforço) e fechar com conferência do dinheiro.
 --   3. Pagamento dividido: uma venda pode ter várias formas
 --      (ex.: parte em dinheiro, parte no cartão).
+--   4. Fiado (on_account): a parte "pagar depois" fica em aberto na
+--      conta a receber do cliente, com vencimento escolhido.
 -- ============================================================
 
 BEGIN;
@@ -150,7 +152,7 @@ CREATE TABLE IF NOT EXISTS public.order_payments (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE CASCADE,
     order_id uuid NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
-    method text NOT NULL CHECK (method IN ('cash', 'pix', 'debit_card', 'credit_card', 'other')),
+    method text NOT NULL CHECK (method IN ('cash', 'pix', 'debit_card', 'credit_card', 'other', 'on_account')),
     amount numeric(12,2) NOT NULL CHECK (amount > 0),
     created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -339,7 +341,8 @@ CREATE OR REPLACE FUNCTION public.finish_pos_sale(
     p_payments jsonb,
     p_customer_id uuid DEFAULT NULL,
     p_discount numeric DEFAULT 0,
-    p_notes text DEFAULT NULL
+    p_notes text DEFAULT NULL,
+    p_due_date date DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -353,6 +356,8 @@ DECLARE
     v_customer_id uuid := p_customer_id;
     v_payment jsonb;
     v_paid numeric(12,2) := 0;
+    v_on_account numeric(12,2) := 0;
+    v_to_receive numeric(12,2);
     v_count integer;
     v_method text;
     v_order_id uuid;
@@ -369,14 +374,25 @@ BEGIN
     END IF;
 
     FOR v_payment IN SELECT * FROM jsonb_array_elements(p_payments) LOOP
-        IF coalesce(v_payment->>'method', '') NOT IN ('cash', 'pix', 'debit_card', 'credit_card', 'other') THEN
+        IF coalesce(v_payment->>'method', '') NOT IN ('cash', 'pix', 'debit_card', 'credit_card', 'other', 'on_account') THEN
             RAISE EXCEPTION 'Forma de pagamento inválida.';
         END IF;
         IF coalesce((v_payment->>'amount')::numeric, 0) <= 0 THEN
             RAISE EXCEPTION 'Cada forma de pagamento precisa de um valor maior que zero.';
         END IF;
         v_paid := v_paid + round((v_payment->>'amount')::numeric, 2);
+        IF v_payment->>'method' = 'on_account' THEN
+            v_on_account := v_on_account + round((v_payment->>'amount')::numeric, 2);
+        END IF;
     END LOOP;
+
+    -- Fiado precisa saber de quem cobrar.
+    IF v_on_account > 0 AND p_customer_id IS NULL THEN
+        RAISE EXCEPTION 'Para vender fiado, escolha o cliente.';
+    END IF;
+    IF v_on_account > 0 AND p_due_date IS NOT NULL AND p_due_date < current_date THEN
+        RAISE EXCEPTION 'O vencimento do fiado não pode ser uma data que já passou.';
+    END IF;
 
     v_count := jsonb_array_length(p_payments);
     v_method := CASE WHEN v_count = 1 THEN p_payments->0->>'method' ELSE 'multiple' END;
@@ -408,8 +424,9 @@ BEGIN
     SELECT v_organization_id, v_order_id, p->>'method', round((p->>'amount')::numeric, 2)
     FROM jsonb_array_elements(p_payments) AS p;
 
-    -- Recebimento: entra na conta padrão da empresa
+    -- Recebimento: o que foi pago agora entra na conta padrão; o fiado fica em aberto.
     v_account_id := public.get_or_create_default_finance_account();
+    v_to_receive := v_paid - v_on_account;
 
     FOR v_installment IN
         SELECT i.id, i.amount - coalesce(i.paid_amount, 0) AS remaining
@@ -420,14 +437,32 @@ BEGIN
           AND i.status <> 'paid'
         ORDER BY i.installment_number
     LOOP
-        IF v_installment.remaining > 0 THEN
-            PERFORM public.pay_receivable_installment(v_installment.id, v_account_id, v_installment.remaining);
+        IF v_to_receive > 0 AND v_installment.remaining > 0 THEN
+            PERFORM public.pay_receivable_installment(
+                v_installment.id, v_account_id, least(v_installment.remaining, v_to_receive)
+            );
+            v_to_receive := v_to_receive - least(v_installment.remaining, v_to_receive);
         END IF;
     END LOOP;
 
+    IF v_on_account > 0 THEN
+        UPDATE public.accounts_receivable_installments i
+        SET due_date = coalesce(p_due_date, current_date + 30),
+            payment_method = 'on_account',
+            updated_at = now()
+        FROM public.accounts_receivable r
+        WHERE r.id = i.receivable_id
+          AND r.order_id = v_order_id
+          AND i.status <> 'paid';
+    END IF;
+
     UPDATE public.orders
     SET status = 'completed',
-        payment_status = 'paid',
+        payment_status = CASE
+            WHEN v_on_account = 0 THEN 'paid'
+            WHEN v_on_account < v_paid THEN 'partially_paid'
+            ELSE 'pending'
+        END,
         pos_session_id = v_session.id,
         updated_at = now()
     WHERE id = v_order_id
@@ -446,12 +481,12 @@ REVOKE ALL ON FUNCTION public.open_pos_session(numeric, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.record_pos_session_movement(uuid, text, numeric, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pos_session_expected_cash(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.close_pos_session(uuid, numeric, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.finish_pos_sale(uuid, jsonb, jsonb, uuid, numeric, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.finish_pos_sale(uuid, jsonb, jsonb, uuid, numeric, text, date) FROM PUBLIC, anon;
 
 GRANT EXECUTE ON FUNCTION public.open_pos_session(numeric, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.record_pos_session_movement(uuid, text, numeric, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pos_session_expected_cash(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.close_pos_session(uuid, numeric, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.finish_pos_sale(uuid, jsonb, jsonb, uuid, numeric, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.finish_pos_sale(uuid, jsonb, jsonb, uuid, numeric, text, date) TO authenticated;
 
 COMMIT;

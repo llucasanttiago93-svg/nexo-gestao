@@ -92,6 +92,8 @@ export const PAYMENT_CODES: Record<string, string> = {
   boleto: "15",
   bank_transfer: "18",
   pix: "17",
+  /** Fiado: "crédito loja", pago depois. */
+  on_account: "05",
 };
 
 /** Código IBGE de cada estado (usado na chave da nota). */

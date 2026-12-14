@@ -2,6 +2,8 @@ import { z } from "zod";
 
 /** Formulário "Nova conta a pagar". Os valores ficam como texto, como chegam dos campos. */
 export const payableFormSchema = z.object({
+  /** "installments": divide o valor em parcelas; "recurring": conta fixa, mesmo valor todo mês. */
+  mode: z.enum(["installments", "recurring"]),
   description: z
     .string()
     .min(1, "Informe a descrição.")
@@ -16,7 +18,7 @@ export const payableFormSchema = z.object({
     .refine((value) => Number.isInteger(Number(value)), "Informe um número inteiro.")
     .refine(
       (value) => Number(value) >= 1 && Number(value) <= 120,
-      "Escolha entre 1 e 120 parcelas.",
+      "Escolha entre 1 e 120.",
     ),
   dueDate: z.string().min(1, "Informe o vencimento."),
   categoryId: z.string(),

@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import type { RefObject } from "react";
 
+import { PosOnAccountFields } from "@/features/pos/components/PosOnAccountFields";
 import { PosPaymentMethods } from "@/features/pos/components/PosPaymentMethods";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -72,6 +73,8 @@ export function PosCheckoutPanel({ checkout, subtotal, hasItems, canSell, custom
         <span className={LABEL}>Pagamento</span>
         <PosPaymentMethods rows={checkout.rows} onMethod={checkout.setMethod} onUpdate={checkout.updateRow} onAdd={checkout.addRow} onRemove={checkout.removeRow} />
       </div>
+
+      <PosOnAccountFields checkout={checkout} />
 
       <div className="space-y-1.5 border-t border-slate-100 pt-4">
         <TotalRow label="Subtotal" value={formatCurrency(subtotal)} />

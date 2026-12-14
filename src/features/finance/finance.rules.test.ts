@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildFinancePage,
+  buildPayablePlan,
   getOutstanding,
   isPendingStatus,
   resolveNextDueDate,
@@ -82,5 +83,15 @@ describe("movimentações de caixa", () => {
       { date: "2026-01-01", income: 200, expense: 50, balance: 150 },
       { date: "2026-02-01", income: 80, expense: 0, balance: 80 },
     ]);
+  });
+});
+
+describe("buildPayablePlan", () => {
+  it("parcelado divide o valor total", () => {
+    expect(buildPayablePlan("installments", 300, 3)).toEqual({ total: 300, installments: 3 });
+  });
+  it("conta fixa repete o valor todo mês", () => {
+    expect(buildPayablePlan("recurring", 1500, 12)).toEqual({ total: 18000, installments: 12 });
+    expect(buildPayablePlan("recurring", 99.9, 3)).toEqual({ total: 299.7, installments: 3 });
   });
 });

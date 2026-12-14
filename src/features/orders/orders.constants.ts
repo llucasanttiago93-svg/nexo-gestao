@@ -16,6 +16,7 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   boleto: "Boleto",
   other: "Outra",
   multiple: "Vários (pagamento dividido)",
+  on_account: "Fiado (a prazo)",
 };
 
 export function getPaymentMethodLabel(method: string | null | undefined): string {

@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { calculateOrderTotal } from "@/features/orders/services/order-cart.service";
 import { useFinishPosSaleMutation } from "@/features/pos/hooks/pos.mutations";
-import { resolveDiscount, resolvePaymentRows, settlePayments } from "@/features/pos/pos.rules";
+import { ON_ACCOUNT_DEFAULT_DAYS } from "@/features/pos/pos.constants";
+import { addDaysIso, hasOnAccount, resolveDiscount, resolvePaymentRows, settlePayments } from "@/features/pos/pos.rules";
 import { parseBrazilianDecimal } from "@/utils/decimal";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -32,6 +33,23 @@ export interface CompletedSale extends PosSaleResult {
   payments: { method: PosPaymentMethod; amount: number }[];
   change: number;
   customerName: string | null;
+  /** Vencimento do fiado, se teve. */
+  dueDate: string | null;
+}
+
+/** Cliente, observação e vencimento do fiado da venda atual. */
+function useSaleDetails() {
+  const [customerId, setCustomerId] = useState("");
+  const [notes, setNotes] = useState("");
+  const [dueDate, setDueDate] = useState(() => addDaysIso(new Date(), ON_ACCOUNT_DEFAULT_DAYS));
+  return {
+    customerId, setCustomerId, notes, setNotes, dueDate, setDueDate,
+    reset: () => {
+      setCustomerId("");
+      setNotes("");
+      setDueDate(addDaysIso(new Date(), ON_ACCOUNT_DEFAULT_DAYS));
+    },
+  };
 }
 
 const FIRST_ROW: PaymentRowState[] = [{ id: 1, method: "cash", amountText: "" }];
@@ -54,24 +72,22 @@ function usePaymentRows() {
 export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
   const mutation = useFinishPosSaleMutation();
   const { rows, setRows, updateRow, addRow, removeRow } = usePaymentRows();
-  const [customerId, setCustomerId] = useState("");
+  const details = useSaleDetails();
   const [discountText, setDiscountText] = useState("");
   const [discountMode, setDiscountMode] = useState<"value" | "percent">("value");
-  const [notes, setNotes] = useState("");
   const [lastSale, setLastSale] = useState<CompletedSale | null>(null);
 
   const discount = resolveDiscount(cart.subtotal, parseBrazilianDecimal(discountText) || 0, discountMode);
   const total = calculateOrderTotal(cart.subtotal, discount, 0);
   const entries = resolvePaymentRows(total, rows.map((row) => ({ method: row.method, amount: toAmount(row.amountText) })));
   const settlement = settlePayments(total, entries);
-
+  const onAccount = hasOnAccount(entries);
 
   function reset() {
     cart.clear();
     setRows(FIRST_ROW);
     setDiscountText("");
-    setNotes("");
-    setCustomerId("");
+    details.reset();
   }
 
   async function finish(customerName: string | null) {
@@ -80,13 +96,14 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
       sessionId,
       items: cart.items.map(({ productId, quantity }) => ({ productId, quantity })),
       entries,
-      customerId: customerId || null,
+      customerId: details.customerId || null,
       discount,
-      notes: notes.trim() || null,
+      notes: details.notes.trim() || null,
+      dueDate: onAccount ? details.dueDate : null,
       subtotal: cart.subtotal,
       total,
     });
-    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, payments: settlement.payments, change: settlement.change, customerName });
+    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, payments: settlement.payments, change: settlement.change, customerName, dueDate: onAccount ? details.dueDate : null });
     reset();
   }
 
@@ -96,10 +113,9 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
     updateRow,
     addRow,
     removeRow,
-    customerId,
-    setCustomerId,
+    ...details,
+    onAccount,
     discountText, setDiscountText, discountMode, setDiscountMode, discount,
-    notes, setNotes,
     total,
     remaining: settlement.remaining,
     change: settlement.change,

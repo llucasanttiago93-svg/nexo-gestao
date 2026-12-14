@@ -1,4 +1,5 @@
-export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other";
+/** on_account = fiado: o cliente paga depois (fica em aberto na conta a receber dele). */
+export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other" | "on_account";
 
 /** Produto disponível para venda no caixa. */
 export interface PosProduct {
@@ -25,6 +26,8 @@ export interface PosSaleInput {
   customerId: string | null;
   discount: number;
   notes: string | null;
+  /** Vencimento do fiado (AAAA-MM-DD); null sem fiado. */
+  dueDate: string | null;
 }
 
 export interface PosSaleResult {

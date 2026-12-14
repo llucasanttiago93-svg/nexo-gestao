@@ -5,6 +5,7 @@ export const POS_PAYMENT_METHODS: { value: PosPaymentMethod; label: string; key:
   { value: "pix", label: "Pix", key: "Alt+2" },
   { value: "debit_card", label: "Débito", key: "Alt+3" },
   { value: "credit_card", label: "Crédito", key: "Alt+4" },
+  { value: "on_account", label: "Fiado", key: "Alt+5" },
 ];
 
 export const POS_METHOD_LABELS: Record<PosPaymentMethod, string> = {
@@ -13,13 +14,17 @@ export const POS_METHOD_LABELS: Record<PosPaymentMethod, string> = {
   debit_card: "Débito",
   credit_card: "Crédito",
   other: "Outra",
+  on_account: "Fiado (pagar depois)",
 };
+
+/** Prazo padrão do fiado, em dias. */
+export const ON_ACCOUNT_DEFAULT_DAYS = 30;
 
 /** Atalhos de teclado do caixa (aparecem na tela para quem quiser usar). */
 export const POS_SHORTCUTS: { key: string; label: string }[] = [
   { key: "F2", label: "Buscar produto" },
   { key: "F4", label: "Desconto" },
-  { key: "Alt+1 a 4", label: "Forma de pagamento" },
+  { key: "Alt+1 a 5", label: "Forma de pagamento" },
   { key: "F9", label: "Finalizar venda" },
   { key: "Esc", label: "Limpar busca" },
 ];

@@ -23,6 +23,7 @@ export async function finishPosSale(input: FinishPosSaleInput): Promise<PosSaleR
     total: input.total,
     entries: input.entries,
     hasSession: Boolean(input.sessionId),
+    hasCustomer: Boolean(input.customerId),
   });
   if (problem) throw new Error(problem);
 

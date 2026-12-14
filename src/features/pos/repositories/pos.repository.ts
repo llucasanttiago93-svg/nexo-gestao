@@ -19,6 +19,7 @@ export async function callFinishPosSale(input: PosSaleInput): Promise<PosSaleRes
     p_customer_id: input.customerId,
     p_discount: input.discount,
     p_notes: input.notes,
+    p_due_date: input.dueDate,
   });
 
   if (error?.code === "PGRST202") {

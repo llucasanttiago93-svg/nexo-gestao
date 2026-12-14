@@ -1,4 +1,6 @@
 import { useSettings } from "@/features/settings/hooks/useSettings";
+import { getEffectiveStatus } from "@/features/finance/finance.rules";
+import { getLocalToday } from "@/utils/date-range";
 import { getReceivableDetailStatus } from "@/features/finance/components/receivables/receivable-status";
 
 import type { AccountReceivable } from "@/features/finance/finance.types";
@@ -21,7 +23,7 @@ interface ReceivableSummaryProps {
 export function ReceivableSummary({ receivable, totalPaid }: ReceivableSummaryProps) {
   const { formatCurrency } = useSettings();
   const remainingAmount = Math.max(receivable.totalAmount - totalPaid, 0);
-  const status = getReceivableDetailStatus(receivable.status);
+  const status = getReceivableDetailStatus(getEffectiveStatus(receivable.status, receivable.nextDueDate, getLocalToday()));
 
   return (
     <>

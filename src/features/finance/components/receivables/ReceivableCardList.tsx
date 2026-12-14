@@ -41,7 +41,7 @@ export function ReceivableCardList({ receivables, onSelect }: ReceivableCardList
               </p>
             </div>
 
-            <ReceivableStatusBadge status={receivable.status} />
+            <ReceivableStatusBadge receivable={receivable} />
           </div>
         </button>
       ))}

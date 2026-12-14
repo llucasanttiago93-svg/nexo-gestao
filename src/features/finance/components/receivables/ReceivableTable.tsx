@@ -45,7 +45,7 @@ function ReceivableRow({ receivable, onSelect }: ReceivableRowProps) {
       </td>
 
       <td className="px-5 py-4">
-        <ReceivableStatusBadge status={receivable.status} />
+        <ReceivableStatusBadge receivable={receivable} />
       </td>
 
       <td className="px-5 py-4">

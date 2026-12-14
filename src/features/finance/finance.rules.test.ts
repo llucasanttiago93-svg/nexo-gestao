@@ -6,6 +6,7 @@ import {
   getOutstanding,
   isPendingStatus,
   resolveNextDueDate,
+  getEffectiveStatus,
 } from "@/features/finance/finance.rules";
 import {
   groupCashFlowByMonth,
@@ -93,5 +94,18 @@ describe("buildPayablePlan", () => {
   it("conta fixa repete o valor todo mês", () => {
     expect(buildPayablePlan("recurring", 1500, 12)).toEqual({ total: 18000, installments: 12 });
     expect(buildPayablePlan("recurring", 99.9, 3)).toEqual({ total: 299.7, installments: 3 });
+  });
+});
+
+describe("getEffectiveStatus", () => {
+  it("em aberto com vencimento passado vira vencido", () => {
+    expect(getEffectiveStatus("open", "2026-12-01", "2026-12-14")).toBe("overdue");
+    expect(getEffectiveStatus("partially_paid", "2026-12-13", "2026-12-14")).toBe("overdue");
+  });
+
+  it("vence hoje ou depois continua em aberto; pago não muda", () => {
+    expect(getEffectiveStatus("open", "2026-12-14", "2026-12-14")).toBe("open");
+    expect(getEffectiveStatus("paid", "2026-12-01", "2026-12-14")).toBe("paid");
+    expect(getEffectiveStatus("open", null, "2026-12-14")).toBe("open");
   });
 });

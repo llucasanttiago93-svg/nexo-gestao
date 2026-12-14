@@ -47,7 +47,7 @@ export function PayableCardList({ payables, isLoading, onSelect }: PayableCardLi
               </div>
             )}
 
-            <PayableStatusBadge status={payable.status} className="mt-2" />
+            <PayableStatusBadge status={payable.status} dueDate={payable.nextDueDate} className="mt-2" />
           </div>
 
           <ArrowRight size={18} className="shrink-0 text-slate-400" />

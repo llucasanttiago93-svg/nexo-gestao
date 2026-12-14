@@ -1,6 +1,8 @@
 import { ArrowDownToLine, CalendarDays, CheckCircle2 } from "lucide-react";
 
 import { useSettings } from "@/features/settings/hooks/useSettings";
+import { getEffectiveStatus } from "@/features/finance/finance.rules";
+import { getLocalToday } from "@/utils/date-range";
 import { getReceivableDetailStatus } from "@/features/finance/components/receivables/receivable-status";
 import { ReceivablePaymentForm } from "@/features/finance/components/receivables/ReceivablePaymentForm";
 import { getInstallmentRemaining } from "@/features/finance/finance.format";
@@ -28,7 +30,7 @@ export function ReceivableInstallmentItem({
   const remaining = getInstallmentRemaining(installment);
   const canPay = isPendingStatus(installment.status) && remaining > 0;
   const isOpenForPayment = payment.payingId === installment.id;
-  const status = getReceivableDetailStatus(installment.status);
+  const status = getReceivableDetailStatus(getEffectiveStatus(installment.status, installment.dueDate, getLocalToday()));
 
   return (
     <div className="rounded-xl border border-gray-200 p-4">

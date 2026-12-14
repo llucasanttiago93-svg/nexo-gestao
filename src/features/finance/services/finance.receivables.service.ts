@@ -1,3 +1,5 @@
+import { getCustomers } from "@/features/customers/services/customers.service";
+import { getLocalToday } from "@/utils/date-range";
 import { buildFinancePage } from "@/features/finance/finance.rules";
 import { getTenantScope } from "@/features/organization/services/organization.service";
 import {
@@ -26,8 +28,14 @@ export async function getAccountsReceivable(params: FinanceListParams = {}) {
   const pageSize = params.pageSize ?? DEFAULT_PAGE_SIZE;
   const from = (page - 1) * pageSize;
 
+  const search = params.search?.trim();
+  const customerIds = search ? (await getCustomers({ search, pageSize: 50 })).customers.map((customer) => customer.id) : undefined;
   const { receivables, total } = await findReceivablesPage(scope, {
-    search: params.search?.trim(),
+    search,
+    customerIds,
+    today: getLocalToday(),
+    startDate: params.startDate || undefined,
+    endDate: params.endDate || undefined,
     status: params.status,
     from,
     to: from + pageSize - 1,

@@ -62,7 +62,7 @@ function PayableRow({ payable, onSelect }: { payable: AccountPayable; onSelect: 
       </td>
 
       <td className="px-6 py-4 text-center">
-        <PayableStatusBadge status={payable.status} />
+        <PayableStatusBadge status={payable.status} dueDate={payable.nextDueDate} />
       </td>
 
       <td className="px-4 py-4 text-right">

@@ -1,3 +1,4 @@
+import { getLocalToday } from "@/utils/date-range";
 import { buildFinancePage } from "@/features/finance/finance.rules";
 import { getTenantScope } from "@/features/organization/services/organization.service";
 import {
@@ -29,6 +30,9 @@ export async function getAccountsPayable(params: FinanceListParams = {}) {
   const { payables, total } = await findPayablesPage(scope, {
     search: params.search?.trim(),
     status: params.status,
+    today: getLocalToday(),
+    startDate: params.startDate || undefined,
+    endDate: params.endDate || undefined,
     from,
     to: from + pageSize - 1,
   });

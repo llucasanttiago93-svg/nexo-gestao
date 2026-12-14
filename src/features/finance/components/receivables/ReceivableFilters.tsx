@@ -47,7 +47,7 @@ export function ReceivableFilters({
             onChange={(event) =>
               onSearchChange(event.target.value)
             }
-            placeholder="Buscar por descrição..."
+            placeholder="Buscar pelo cliente ou nº do pedido..."
             className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-10 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-400 focus:ring-2 focus:ring-gray-100"
           />
         </div>

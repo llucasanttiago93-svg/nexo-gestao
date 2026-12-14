@@ -74,3 +74,12 @@ export function buildPayablePlan(mode: PayableMode, amount: number, count: numbe
   const total = mode === "recurring" ? Math.round(amount * installments * 100) / 100 : amount;
   return { total, installments };
 }
+
+/**
+ * Situação que a tela mostra: em aberto (ou pago em parte) com vencimento já passado é "vencido",
+ * mesmo que o banco ainda não tenha marcado.
+ */
+export function getEffectiveStatus(status: string, dueDate: string | null | undefined, today: string): string {
+  const pending = status === "open" || status === "partially_paid" || status === "overdue";
+  return pending && dueDate && dueDate < today ? "overdue" : status;
+}

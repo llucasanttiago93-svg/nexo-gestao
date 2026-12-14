@@ -1,9 +1,12 @@
 import { getReceivableListStatus } from "@/features/finance/components/receivables/receivable-status";
 
+import { getEffectiveStatus } from "@/features/finance/finance.rules";
+import { getLocalToday } from "@/utils/date-range";
+
 import type { AccountReceivable } from "@/features/finance/finance.types";
 
-export function ReceivableStatusBadge({ status }: { status: AccountReceivable["status"] }) {
-  const config = getReceivableListStatus(status);
+export function ReceivableStatusBadge({ receivable }: { receivable: Pick<AccountReceivable, "status" | "nextDueDate"> }) {
+  const config = getReceivableListStatus(getEffectiveStatus(receivable.status, receivable.nextDueDate, getLocalToday()) as AccountReceivable["status"]);
   const StatusIcon = config.icon;
 
   return (

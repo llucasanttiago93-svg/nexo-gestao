@@ -1,3 +1,4 @@
+import { buildContainsFilter } from "@/lib/search-filter";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -20,17 +21,24 @@ import type { TenantScope } from "@/features/organization/organization.types";
 interface PayableFilters {
   search?: string;
   status?: string;
+  /** Hoje (AAAA-MM-DD), para o filtro "Vencido". */
+  today: string;
+  /** Vencimento das parcelas entre estas datas (AAAA-MM-DD). */
+  startDate?: string;
+  endDate?: string;
   from: number;
   to: number;
 }
 
 export async function findPayablesPage(scope: TenantScope, filters: PayableFilters) {
+  const overdue = filters.status === "overdue";
+  const inner = overdue || Boolean(filters.startDate || filters.endDate);
   let query = supabase
     .from("accounts_payable")
     .select(
       `
         *,
-        accounts_payable_installments (
+        accounts_payable_installments${inner ? "!inner" : ""} (
           due_date,
           amount,
           paid_amount,
@@ -44,12 +52,20 @@ export async function findPayablesPage(scope: TenantScope, filters: PayableFilte
     .order("created_at", { ascending: false });
 
   if (filters.search) {
-    query = query.ilike("description", `%${filters.search}%`);
+    query = query.or(buildContainsFilter(["description"], filters.search));
   }
 
-  if (filters.status) {
+  if (overdue) {
+    query = query
+      .in("status", ["open", "partially_paid", "overdue"])
+      .lt("accounts_payable_installments.due_date", filters.today)
+      .in("accounts_payable_installments.status", ["open", "partially_paid", "overdue"]);
+  } else if (filters.status) {
     query = query.eq("status", filters.status);
   }
+
+  if (filters.startDate) query = query.gte("accounts_payable_installments.due_date", filters.startDate);
+  if (filters.endDate) query = query.lte("accounts_payable_installments.due_date", filters.endDate);
 
   const { data, error, count } = await query.range(filters.from, filters.to);
 

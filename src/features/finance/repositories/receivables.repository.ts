@@ -1,3 +1,4 @@
+import { buildContainsFilter } from "@/lib/search-filter";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -19,12 +20,21 @@ import type { TenantScope } from "@/features/organization/organization.types";
 
 interface ReceivableFilters {
   search?: string;
+  /** Clientes cujo nome bate com a busca. */
+  customerIds?: string[];
   status?: string;
+  /** Hoje (AAAA-MM-DD), para o filtro "Vencido". */
+  today: string;
+  /** Vencimento das parcelas entre estas datas (AAAA-MM-DD). */
+  startDate?: string;
+  endDate?: string;
   from: number;
   to: number;
 }
 
 export async function findReceivablesPage(scope: TenantScope, filters: ReceivableFilters) {
+  const overdue = filters.status === "overdue";
+  const byDate = Boolean(filters.startDate || filters.endDate);
   let query = supabase
     .from("accounts_receivable")
     .select(
@@ -33,7 +43,7 @@ export async function findReceivablesPage(scope: TenantScope, filters: Receivabl
         customers (
           name
         ),
-        accounts_receivable_installments (
+        accounts_receivable_installments${overdue || byDate ? "!inner" : ""} (
           due_date,
           amount,
           paid_amount,
@@ -47,12 +57,23 @@ export async function findReceivablesPage(scope: TenantScope, filters: Receivabl
     .order("created_at", { ascending: false });
 
   if (filters.search) {
-    query = query.ilike("description", `%${filters.search}%`);
+    const byText = buildContainsFilter(["description"], filters.search);
+    const ids = filters.customerIds ?? [];
+    query = query.or(ids.length ? `${byText},customer_id.in.(${ids.join(",")})` : byText);
   }
 
-  if (filters.status) {
+  if (overdue) {
+    // Vencido = ainda falta receber e alguma parcela já passou da data.
+    query = query
+      .in("status", ["open", "partially_paid", "overdue"])
+      .lt("accounts_receivable_installments.due_date", filters.today)
+      .in("accounts_receivable_installments.status", ["open", "partially_paid", "overdue"]);
+  } else if (filters.status) {
     query = query.eq("status", filters.status);
   }
+
+  if (filters.startDate) query = query.gte("accounts_receivable_installments.due_date", filters.startDate);
+  if (filters.endDate) query = query.lte("accounts_receivable_installments.due_date", filters.endDate);
 
   const { data, error, count } = await query.range(filters.from, filters.to);
 

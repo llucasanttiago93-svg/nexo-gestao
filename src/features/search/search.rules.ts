@@ -1,3 +1,5 @@
+import { normalizeText } from "@/utils/text-search";
+
 /** Resultado da busca rápida (Ctrl+K). */
 export interface SearchResult {
   kind: "page" | "product" | "customer" | "order";
@@ -15,9 +17,7 @@ export const SEARCH_GROUP_LABELS: Record<SearchResult["kind"], string> = {
 };
 
 /** Sem acento e minúsculo, para "orcamento" achar "Orçamentos". */
-export function normalizeSearch(text: string): string {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase("pt-BR").trim();
-}
+export const normalizeSearch = normalizeText;
 
 /** Telas do menu cujo nome contém o que foi digitado. */
 export function matchPages(pages: { to: string; label: string }[], term: string, limit = 5): SearchResult[] {

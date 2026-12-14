@@ -3,11 +3,12 @@ import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
 import type { ImportRow } from "@/features/products/products.import.row";
+import type { RowSelection } from "@/hooks/useRowSelection";
 
 const PREVIEW_LIMIT = 200;
 
 /** Conferência linha a linha antes de importar: o que entra, o que tem aviso e o que tem erro. */
-export function ImportPreview({ rows }: { rows: ImportRow[] }) {
+export function ImportPreview({ rows, selection }: { rows: ImportRow[]; selection: RowSelection }) {
   const { formatCurrency } = useSettings();
   const shown = [...rows].sort((a, b) => Number(Boolean(b.errors.length)) - Number(Boolean(a.errors.length))).slice(0, PREVIEW_LIMIT);
 
@@ -16,6 +17,7 @@ export function ImportPreview({ rows }: { rows: ImportRow[] }) {
       <table className="w-full min-w-[640px] text-sm">
         <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
           <tr>
+            <th className="w-10 px-3 py-2"><span className="sr-only">Importar</span></th>
             <th className="px-3 py-2">Linha</th>
             <th className="px-3 py-2">Produto</th>
             <th className="px-3 py-2">Código</th>
@@ -25,7 +27,11 @@ export function ImportPreview({ rows }: { rows: ImportRow[] }) {
         </thead>
         <tbody>
           {shown.map((row) => (
-            <tr key={row.line} className="border-t border-slate-100 align-top">
+            <tr key={row.line} className={`border-t border-slate-100 align-top ${row.data && !selection.isSelected(row.line) ? "opacity-50" : ""}`}>
+              <td className="px-3 py-2">
+                <input type="checkbox" aria-label={`Importar linha ${row.line}`} disabled={!row.data}
+                  checked={Boolean(row.data) && selection.isSelected(row.line)} onChange={() => selection.toggle(row.line)} />
+              </td>
               <td className="px-3 py-2 text-slate-500">{row.line}</td>
               <td className="px-3 py-2 text-slate-800">
                 {row.data?.name ?? "—"}

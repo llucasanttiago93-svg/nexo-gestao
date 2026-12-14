@@ -2,6 +2,7 @@ import { FileSpreadsheet, Upload } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
+import { SelectionToolbar } from "@/components/ui/SelectionToolbar";
 import { ImportPreview } from "@/features/products/components/import/ImportPreview";
 import { ImportResultPanel } from "@/features/products/components/import/ImportResultPanel";
 import { useProductImport } from "@/features/products/hooks/useProductImport";
@@ -40,13 +41,16 @@ export function ProductImport() {
           <p className="text-sm text-slate-700">
             <strong className="text-green-700">{flow.validCount} prontos para importar</strong>
             {flow.errorCount > 0 && <> · <strong className="text-red-700">{flow.errorCount} com erro</strong> (não entram; corrija na planilha e importe de novo)</>}
+            . Desmarque os que você não quer trazer.
           </p>
-          <ImportPreview rows={flow.sheet.rows} />
+          <SelectionToolbar search={flow.search} onSearch={flow.setSearch} placeholder="Procurar na planilha (nome, código, categoria)..."
+            selectedCount={flow.selectedCount} totalCount={flow.validCount} onSelectShown={flow.selectShown} />
+          <ImportPreview rows={flow.shownRows} selection={flow.selection} />
           {flow.importError && <InlineAlert message={flow.importError} />}
           <div className="flex items-center justify-end gap-3">
-            {flow.isImporting && <span className="text-sm text-slate-500">Salvando {flow.progress} de {flow.validCount}...</span>}
-            <Button onClick={flow.start} loading={flow.isImporting} disabled={flow.validCount === 0}>
-              <Upload className="h-4 w-4" /> Importar {flow.validCount} {flow.validCount === 1 ? "produto" : "produtos"}
+            {flow.isImporting && <span className="text-sm text-slate-500">Salvando {flow.progress} de {flow.selectedCount}...</span>}
+            <Button onClick={flow.start} loading={flow.isImporting} disabled={flow.selectedCount === 0}>
+              <Upload className="h-4 w-4" /> Importar {flow.selectedCount} {flow.selectedCount === 1 ? "produto" : "produtos"}
             </Button>
           </div>
         </>

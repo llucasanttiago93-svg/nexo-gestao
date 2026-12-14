@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 import Button from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
+import { SelectionToolbar } from "@/components/ui/SelectionToolbar";
+import { CustomerImportPreview } from "@/features/customers/components/import/CustomerImportPreview";
 import { useCustomerSheets } from "@/features/customers/hooks/useCustomerSheets";
 
 type Sheets = ReturnType<typeof useCustomerSheets>;
@@ -51,7 +53,11 @@ export function CustomerImport() {
           <p className="text-sm text-slate-700">
             <strong className="text-green-700">{sheets.validCount} prontos</strong>
             {sheets.errorRows.length > 0 && <> · <strong className="text-red-700">{sheets.errorRows.length} com erro</strong> (não entram)</>}
+            . Desmarque os que você não quer trazer.
           </p>
+          <SelectionToolbar search={sheets.search} onSearch={sheets.setSearch} placeholder="Procurar na planilha (nome, CPF, telefone, cidade)..."
+            selectedCount={sheets.selectedCount} totalCount={sheets.validCount} onSelectShown={sheets.selectShown} />
+          <CustomerImportPreview rows={sheets.shownRows} selection={sheets.selection} />
           {sheets.errorRows.length > 0 && (
             <div className="max-h-48 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
               {sheets.errorRows.slice(0, 100).map((row) => <p key={row.line}>Linha {row.line}: {row.errors.join(" ")}</p>)}
@@ -59,9 +65,9 @@ export function CustomerImport() {
           )}
           {sheets.importError && <InlineAlert message={sheets.importError} />}
           <div className="flex items-center justify-end gap-3">
-            {sheets.isImporting && <span className="text-sm text-slate-500">Salvando {sheets.progress} de {sheets.validCount}...</span>}
-            <Button onClick={sheets.start} loading={sheets.isImporting} disabled={sheets.validCount === 0}>
-              <Upload className="h-4 w-4" /> Importar {sheets.validCount} {sheets.validCount === 1 ? "cliente" : "clientes"}
+            {sheets.isImporting && <span className="text-sm text-slate-500">Salvando {sheets.progress} de {sheets.selectedCount}...</span>}
+            <Button onClick={sheets.start} loading={sheets.isImporting} disabled={sheets.selectedCount === 0}>
+              <Upload className="h-4 w-4" /> Importar {sheets.selectedCount} {sheets.selectedCount === 1 ? "cliente" : "clientes"}
             </Button>
           </div>
         </>

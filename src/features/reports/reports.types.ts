@@ -75,5 +75,7 @@ export interface DreReport {
   costOfGoods: number;
   grossProfit: number;
   operatingExpenses: number;
+  /** Despesas pagas no período por categoria (sem compras de mercadoria). */
+  expensesByCategory: { name: string; amount: number }[];
   netResult: number;
 }

@@ -30,10 +30,23 @@ function DreLine({ label, value }: { label: string; value: string }) {
   );
 }
 
+function ExpenseBreakdown({ items, format }: { items: DreReport["expensesByCategory"]; format: (value: number) => string }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="border-t border-slate-200 p-5">
+      <h3 className="text-sm font-semibold text-slate-700">Para onde foi o dinheiro das despesas</h3>
+      <p className="mt-1 text-xs text-slate-500">Contas pagas no período. Compras de mercadoria não entram aqui: elas já contam no custo dos produtos vendidos.</p>
+      <ul className="mt-3 space-y-1.5">
+        {items.map((item) => <li key={item.name}><DreLine label={item.name} value={format(item.amount)} /></li>)}
+      </ul>
+    </div>
+  );
+}
+
 /** DRE simplificada: da receita bruta ao resultado líquido. */
 export function DreReportSection({ dre, isLoading }: DreReportSectionProps) {
   const { formatCurrency } = useSettings();
-  const money = (key: keyof DreReport) => formatCurrency(dre?.[key] ?? 0);
+  const money = (key: Exclude<keyof DreReport, "expensesByCategory">) => formatCurrency(dre?.[key] ?? 0);
 
   return (
     <section className="mb-6">
@@ -74,8 +87,10 @@ export function DreReportSection({ dre, isLoading }: DreReportSectionProps) {
         <div className="grid gap-4 border-t border-slate-200 p-5 sm:grid-cols-3">
           <DreLine label="Devoluções" value={money("deductions")} />
           <DreLine label="Custo dos produtos" value={money("costOfGoods")} />
-          <DreLine label="Despesas operacionais" value={money("operatingExpenses")} />
+          <DreLine label="Despesas pagas" value={money("operatingExpenses")} />
         </div>
+
+        <ExpenseBreakdown items={dre?.expensesByCategory ?? []} format={formatCurrency} />
       </div>
     </section>
   );

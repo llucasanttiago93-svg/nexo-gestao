@@ -1,3 +1,5 @@
+import { findExpensesPaidBetween, findPurchasePayableIds } from "@/features/reports/repositories/report-expenses.repository";
+import { summarizeExpenses } from "@/features/reports/services/reports.expenses.calculations";
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
 import {
   findCompletedMovementsBetween,
@@ -58,7 +60,7 @@ export async function getCashFlowReport(filters: ReportFilters): Promise<CashFlo
   return buildCashFlowSeries(await findCompletedMovementsBetween(await getCurrentOrganizationId(), filters));
 }
 
-/** DRE simplificada: receita, devoluções, custo dos produtos vendidos e despesas pagas. */
+/** DRE simplificada: receita, devoluções, custo dos produtos vendidos e despesas pagas no período (sem compras de mercadoria). */
 export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
   const organizationId = await getCurrentOrganizationId();
   const summary = await getReportSummary(filters);
@@ -72,7 +74,11 @@ export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
   const costOfGoods = Math.max(calculateCostOfGoods(items, costByProduct) - returnedCost, 0);
   const netRevenue = summary.revenue - summary.returns;
   const grossProfit = netRevenue - costOfGoods;
-  const operatingExpenses = summary.paidExpenses;
+  const expenses = summarizeExpenses(
+    await findExpensesPaidBetween(organizationId, filters),
+    await findPurchasePayableIds(organizationId),
+  );
+  const operatingExpenses = expenses.total;
 
   return {
     revenue: summary.revenue,
@@ -81,6 +87,7 @@ export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
     costOfGoods,
     grossProfit,
     operatingExpenses,
+    expensesByCategory: expenses.byCategory,
     netResult: grossProfit - operatingExpenses,
   };
 }

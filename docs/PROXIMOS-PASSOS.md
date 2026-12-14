@@ -8,9 +8,14 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
 - Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): **todas as migrações até a 034 já foram rodadas**
   (a 034 dá acesso às tabelas para as Edge Functions). **todas até a 035 já rodaram** (a 035: categorias de produto, leitura de planos).
-  **Falta rodar a 036** (caixa do PDV, pagamento dividido, estorno ao cancelar venda paga).
-  Ela precisa rodar **antes** de publicar o site novo: o PDV novo chama `finish_pos_sale`, que só existe com ela.
-  A próxima migração nova deve ser a **037**.
+  **Faltam rodar, nesta ordem: 036, 037, 038, 039 e 040** (SQL Editor do Supabase, uma de cada vez).
+  - 036: caixa do PDV, pagamento dividido, fiado no PDV, estorno ao cancelar venda paga.
+  - 037: devoluções de pedido (troca/devolução com estorno e volta ao estoque).
+  - 038: reajustar preços de vários produtos de uma vez.
+  - 039: limite de fiado no cadastro do cliente. **Sem ela, salvar cliente dá erro.**
+  - 040: marca de "estoque baixo" para filtrar a lista de produtos.
+  Todas precisam rodar **antes** de publicar o site novo.
+  A próxima migração nova deve ser a **041**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
@@ -39,6 +44,25 @@ Dúvidas em aberto antes de usar de verdade:
   Perguntar ao suporte da DotCompany. A Dados Jah (provedor reserva) envia esse campo.
 
 ## O que entrou recentemente (para testar no site)
+
+**14/12/2026, segunda leva (precisa das migrações 036 a 040):**
+- **Fiado no PDV** (Alt+5): precisa de cliente, escolhe a data de pagamento e respeita o **limite de fiado**
+  do cliente (campo novo no cadastro). O PDV mostra quanto ele já deve e quanto ainda pode comprar fiado.
+- **Cadastro rápido de cliente** no PDV ("+ Novo cliente").
+- **Devoluções** na tela do pedido: escolhe os itens, volta ao estoque e devolve o dinheiro (ou vira crédito).
+  Relatórios e DRE descontam as devoluções.
+- **Repetir pedido** (tela do pedido): abre um pedido novo com o mesmo cliente e produtos, preço e estoque de hoje.
+- **Imprimir pedido** (A4) e mandar no **WhatsApp**.
+- **Pedidos**: filtro por período (hoje, 7 dias, mês...) e busca pelo nome do cliente.
+- **Produtos**: reajustar preços em massa (% por categoria, arredondar em ,90), etiquetas com código de barras,
+  importar/exportar planilha, duplicar produto, margem de lucro no cadastro, filtro de estoque baixo/zerado.
+- **Clientes**: importar/exportar planilha (contatos do Bling).
+- **Compras**: entrada pelo XML da nota do fornecedor (cadastra o que falta). Compras do fornecedor na tela dele.
+- **Financeiro**: conta a pagar repetida (mensal) ou parcelada, "Quem está devendo" com lembrete no WhatsApp,
+  categorias de entradas e saídas (criar, renomear, remover) na Visão geral.
+- **DRE**: despesas pagas no período, separadas por categoria, sem contar duas vezes as compras de mercadoria.
+- **Painel**: faixa "Hoje" (vendas de hoje e de ontem), avisos (contas vencendo, caixa aberto há muito tempo),
+  e a comparação do mês agora é com o mesmo período do mês passado.
 
 **14/12/2026 (precisa da migração 036):**
 - **PDV (frente de caixa)**: abrir caixa com troco inicial, retirada (sangria), reforço de troco e fechar

@@ -39,7 +39,8 @@ export async function findOrdersPage(
     .eq("organization_id", scope.organizationId);
 
   if (filters.orderNumber !== undefined) {
-    query = query.eq("order_number", filters.orderNumber);
+    // O número pode ser o do Nexo ou o do Bling (vendas importadas).
+    query = query.or(`order_number.eq.${filters.orderNumber},import_ref.eq."pedido:${filters.orderNumber}"`);
   }
 
   if (filters.customerIds) query = query.in("customer_id", filters.customerIds);

@@ -38,6 +38,7 @@ export function OrderMobileList({
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                 #{order.orderNumber}
+                {order.blingNumber && <span className="ml-2 text-xs font-normal text-slate-500">Bling nº {order.blingNumber}</span>}
               </p>
 
               <p className="mt-1 truncate text-sm text-[var(--color-text-secondary)]">

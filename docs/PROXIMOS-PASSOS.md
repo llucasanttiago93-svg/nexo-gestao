@@ -19,7 +19,7 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
     A 037 usa a tabela da 042 (devolução que vira crédito): por isso rode **todas**, na ordem.
   - 043: tela Estoque (resumo, valor do estoque, entrada avulsa, perda e uso interno).
   - 044: importar do Bling (Configurações › Trazer dados do Bling).
-  - 045: correções da importação do Bling (código de barras repetido) e leitura da assinatura. **Falta rodar.**
+  - 045: correções da importação do Bling (código de barras repetido) e leitura da assinatura.
   A próxima migração nova deve ser a **046**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
@@ -47,6 +47,21 @@ Dúvidas em aberto antes de usar de verdade:
 - As notas de verdade serão da empresa da cunhada (regime maior que MEI): usar o certificado dela.
 - A API de NF-e da DotCompany **não tem o campo de intermediador** (`infIntermed`), exigido em vendas por marketplace.
   Perguntar ao suporte da DotCompany. A Dados Jah (provedor reserva) envia esse campo.
+
+## Importação do Bling (14/12/2026)
+
+- Dados do Bling importados na empresa **Liveno** (login atual do Lucas): 264 produtos, 1.953 clientes,
+  19 fornecedores, 7.774 vendas, 31 fiados (R$ 6.036,36), 373 contas a pagar, 26 compras.
+- Busca de pedido agora acha pelo número do Bling, e a lista mostra "Bling nº X".
+- **Pendente:**
+  - 169 vendas importadas ficaram sem cliente (comprador não estava nos contatos). Plano: migração 046
+    em que `bling_import_orders` cria o cliente com nome/telefone/endereço da venda e liga também as
+    vendas já importadas sem cliente; depois rodar a importação de novo (o resto é pulado).
+  - A planilha de vendas do Bling não traz a situação: tudo entrou como "Concluído". Os pedidos
+    "Em aberto" no Bling (ex.: 8001, 8003, 8004, 8006) precisam ser mudados à mão para "Pendente".
+  - O script de limpeza apagou os dados de teste da empresa "Nexo Gestão", que é de **outro login**
+    (criado em 30/09). Perguntar ao Lucas se esse login é dele.
+  - Lançar o saldo de hoje de cada caixa/banco (não existe botão ainda).
 
 ## O que entrou recentemente (para testar no site)
 

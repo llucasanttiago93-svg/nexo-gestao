@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   calculateMargin,
+  toDuplicateValues,
   formatNcm,
   generateSku,
   isValidCest,
@@ -80,5 +81,16 @@ describe("calculateMargin", () => {
   it("negativo quando vende abaixo do custo; null sem custo", () => {
     expect(calculateMargin(50, 60)?.profit).toBe(-10);
     expect(calculateMargin(50, 0)).toBeNull();
+  });
+});
+
+describe("toDuplicateValues", () => {
+  it("limpa código, código de barras e estoque", () => {
+    const copy = toDuplicateValues({
+      id: "p", name: "Camisa", sku: "CAM", categoryId: "c", category: "Roupas", price: 50, costPrice: 20, stock: 9, minStock: 1,
+      status: "active", createdAt: "", parentId: null, variationAttributes: null, hasVariations: false,
+      barcode: "7891234567895", ncm: "61091000", cest: null, unit: "UN", origin: 0, icmsSt: false,
+    });
+    expect(copy).toMatchObject({ name: "Camisa (cópia)", sku: "", barcode: "", stock: 0, price: 50, categoryId: "c" });
   });
 });

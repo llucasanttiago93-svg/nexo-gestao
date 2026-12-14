@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { PageTitle } from "@/components/ui/PageTitle";
@@ -11,6 +11,8 @@ import type { ProductFormData } from "@/features/products/products.schema";
 
 export function ProductCreate() {
   const navigate = useNavigate();
+  // "Duplicar" na edição manda os dados do produto de origem.
+  const copyFrom = (useLocation().state as { copy?: Partial<ProductFormData> } | null)?.copy;
   const createProductMutation = useCreateProductMutation();
 
   const goBack = () => navigate("/products");
@@ -23,8 +25,8 @@ export function ProductCreate() {
     <div className="space-y-5 sm:space-y-6">
       <section>
         <PageTitle
-          title="Novo produto"
-          description="Cadastre um novo produto no catálogo."
+          title={copyFrom ? "Novo produto (cópia)" : "Novo produto"}
+          description={copyFrom ? "Revise o nome e o código antes de salvar. O estoque começa em zero." : "Cadastre um novo produto no catálogo."}
         />
       </section>
 
@@ -38,6 +40,7 @@ export function ProductCreate() {
       )}
 
       <ProductForm
+        defaultValues={copyFrom}
         onSubmit={handleSubmit}
         onCancel={goBack}
         isSubmitting={createProductMutation.isPending}

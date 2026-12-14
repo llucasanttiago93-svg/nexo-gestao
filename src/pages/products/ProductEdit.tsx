@@ -13,7 +13,7 @@ import { VariationParentNotice } from "@/features/products/components/variations
 import { ProductNotFound } from "@/features/products/components/ProductNotFound";
 import { useUpdateProductMutation } from "@/features/products/hooks/products.mutations";
 import { useProductQuery } from "@/features/products/hooks/products.queries";
-import { toProductFormValues } from "@/features/products/products.rules";
+import { toDuplicateValues, toProductFormValues } from "@/features/products/products.rules";
 import { getErrorMessage } from "@/utils/errors";
 
 import type { ProductFormData } from "@/features/products/products.schema";
@@ -63,11 +63,22 @@ export function ProductEdit() {
   return (
     <>
       <div className="space-y-5 sm:space-y-6">
-        <section>
+        <section className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <PageTitle
             title="Editar produto"
             description="Atualize as informações do produto."
           />
+          {!product.parentId && !product.hasVariations && (
+            <Can permission="products.create">
+              <button
+                type="button"
+                onClick={() => navigate("/products/new", { state: { copy: toDuplicateValues(product) } })}
+                className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-white px-4 text-sm font-medium hover:bg-slate-50"
+              >
+                Duplicar produto
+              </button>
+            </Can>
+          )}
         </section>
 
         {product.parentId && <VariationParentNotice parentId={product.parentId} />}

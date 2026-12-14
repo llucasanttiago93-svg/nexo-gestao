@@ -95,3 +95,8 @@ export function calculateMargin(price: number, cost: number): { profit: number; 
   const profit = Math.round((price - cost) * 100) / 100;
   return { profit, marginPercent: Math.round((profit / price) * 1000) / 10 };
 }
+
+/** Cópia do produto para cadastrar um parecido: sem código, sem código de barras e com estoque zero. */
+export function toDuplicateValues(product: Product): ProductFormData {
+  return { ...toProductFormValues(product), name: `${product.name} (cópia)`, sku: "", barcode: "", stock: 0 };
+}

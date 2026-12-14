@@ -23,6 +23,7 @@ export const customerSchema = z.object({
   ieStatus: z.enum(["contributor", "exempt", "non_contributor"]),
   stateRegistration: z.string().trim(),
   creditLimit: z.string().trim().regex(/^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$|^$/, "Digite só o valor, ex.: 500 ou 1.500,00. Deixe vazio para não ter limite."),
+  birthDate: z.string().trim().regex(/^(\d{4}-\d{2}-\d{2})?$/, "Confira a data de nascimento."),
   notes: z.string().trim(),
 }).refine((data) => data.ieStatus !== "contributor" || data.stateRegistration.replace(/\D/g, "").length >= 2, {
   path: ["stateRegistration"],

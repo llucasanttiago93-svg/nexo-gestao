@@ -6,6 +6,7 @@ import {
 import { DashboardAlerts } from "@/features/dashboard/components/DashboardAlerts";
 import { DashboardToday } from "@/features/dashboard/components/DashboardToday";
 import { DashboardMetrics } from "@/features/dashboard/components/DashboardMetrics";
+import { DashboardInsightsSection } from "@/features/dashboard/components/insights/DashboardInsightsSection";
 import { LowStockProducts } from "@/features/dashboard/components/LowStockProducts";
 import { RecentOrders } from "@/features/dashboard/components/RecentOrders";
 import { RevenueChart } from "@/features/dashboard/components/RevenueChart";
@@ -34,6 +35,8 @@ export function Dashboard() {
 
       <FiscalAlerts />
 
+      <DashboardInsightsSection part="top" />
+
       <DashboardMetrics metrics={data.metrics} />
 
       <section className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
@@ -55,6 +58,8 @@ export function Dashboard() {
           <LowStockProducts products={data.lowStockProducts} />
         </div>
       </section>
+
+      <DashboardInsightsSection part="bottom" />
     </div>
   );
 }

@@ -25,9 +25,13 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
     importadas sem cliente: é só importar o backup de novo) e acerta a numeração da NF-e pelo nfe.zip.
   - 047: canal de venda no pedido, taxas das formas de pagamento, marca, peso e medidas do produto.
   - 048: kits (estoque calculado pelos itens; vender/cancelar/devolver kit mexe nos itens).
-  **049 pendente**: situação das vendas do Bling (cancelada quando todas as contas foram canceladas;
+  049 rodada: situação das vendas do Bling (cancelada quando todas as contas foram canceladas;
     o backup não traz a situação) e venda importada não devolve estoque nem estorna caixa ao mudar de situação.
-  A próxima migração nova deve ser a **050**.
+  **050 pendente**: painel novo (saldos, a receber/a pagar da semana, pedidos para enviar, lucro bruto,
+    meta do mês, canais, mais vendidos, clientes sumidos, aniversariantes), estoque baixo só do que importa,
+    data de nascimento do cliente e data de cadastro certa dos clientes do Bling. Depois dela, importar o
+    backup de novo traz "Cliente desde" e a data de nascimento.
+  A próxima migração nova deve ser a **051**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.

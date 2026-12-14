@@ -61,6 +61,7 @@ export function buildCustomerRow(cells: string[], columns: CustomerColumns, line
     ieStatus: isCompanyWithIe ? "contributor" : "non_contributor",
     stateRegistration: isCompanyWithIe ? stateRegistration : "",
     creditLimit: "",
+    birthDate: "",
     notes: get("notes"),
   };
 

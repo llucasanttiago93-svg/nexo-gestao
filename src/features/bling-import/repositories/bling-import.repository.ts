@@ -9,6 +9,7 @@ const MISSING_CODES = new Set(["42883", "PGRST202"]);
 export type BlingImportFunction =
   | "bling_import_products"
   | "bling_import_product_details"
+  | "bling_import_customer_details"
   | "bling_import_customers"
   | "bling_import_suppliers"
   | "bling_import_orders"

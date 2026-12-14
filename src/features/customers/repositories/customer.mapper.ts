@@ -23,6 +23,7 @@ export interface CustomerRow {
   ie_status: CustomerIeStatus;
   state_registration: string | null;
   credit_limit?: number | string | null;
+  birth_date?: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -51,6 +52,7 @@ export function mapCustomer(row: CustomerRow): Customer {
     ieStatus: row.ie_status ?? "non_contributor",
     stateRegistration: row.state_registration ?? null,
     creditLimit: row.credit_limit == null ? null : Number(row.credit_limit),
+    birthDate: row.birth_date ?? null,
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -81,6 +83,7 @@ export function toCustomerPayload(
     ie_status: input.ieStatus,
     state_registration: input.ieStatus === "contributor" ? optionalText(input.stateRegistration) : null,
     credit_limit: input.creditLimit.trim() ? parseBrazilianDecimal(input.creditLimit) : null,
+    birth_date: optionalText(input.birthDate),
     notes: optionalText(input.notes),
   };
 }

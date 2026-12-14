@@ -19,6 +19,8 @@ export interface Customer {
   stateRegistration: string | null;
   /** Quanto pode ficar devendo no fiado; null = sem limite. */
   creditLimit: number | null;
+  /** Data de nascimento (AAAA-MM-DD), para lembrar o aniversário. */
+  birthDate: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -41,6 +43,8 @@ export interface CustomerInput {
   stateRegistration: string;
   /** Limite de fiado digitado ("" = sem limite). */
   creditLimit: string;
+  /** AAAA-MM-DD ou "". */
+  birthDate: string;
   notes: string;
 }
 

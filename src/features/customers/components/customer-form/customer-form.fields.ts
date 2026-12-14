@@ -23,6 +23,7 @@ export const MAIN_FIELDS: CustomerField[] = [
   { name: "email", type: "email", label: "E-mail", placeholder: "cliente@email.com" },
   { name: "phone", type: "tel", label: "Telefone", placeholder: "(11) 99999-9999" },
   { name: "document", label: "CPF / CNPJ", placeholder: "000.000.000-00" },
+  { name: "birthDate", type: "date", label: "Data de nascimento (opcional)", placeholder: "" },
 ];
 
 export const ADDRESS_FIELDS: CustomerField[] = [
@@ -78,8 +79,11 @@ export const EMPTY_CUSTOMER: CustomerInput = {
   ieStatus: "non_contributor",
   stateRegistration: "",
   creditLimit: "",
+  birthDate: "",
   notes: "",
 };
+
+const orEmpty = (value: string | null) => value ?? "";
 
 /** Converte o cliente salvo nos valores iniciais do formulário. */
 export function toCustomerInput(customer: Customer): CustomerInput {
@@ -94,11 +98,12 @@ export function toCustomerInput(customer: Customer): CustomerInput {
     neighborhood: customer.neighborhood ?? "",
     city: customer.city ?? "",
     state: customer.state ?? "",
-    zipCode: customer.zipCode ?? "",
-    cityCode: customer.cityCode ?? "",
+    zipCode: orEmpty(customer.zipCode),
+    cityCode: orEmpty(customer.cityCode),
     ieStatus: customer.ieStatus,
     stateRegistration: customer.stateRegistration ?? "",
     creditLimit: customer.creditLimit == null ? "" : customer.creditLimit.toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
-    notes: customer.notes ?? "",
+    birthDate: orEmpty(customer.birthDate),
+    notes: orEmpty(customer.notes),
   };
 }

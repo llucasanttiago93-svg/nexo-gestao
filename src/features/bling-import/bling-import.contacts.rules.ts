@@ -1,4 +1,4 @@
-import { onlyDigits } from "@/features/bling-import/bling-import.csv.rules";
+import { onlyDigits, parseBlingDate } from "@/features/bling-import/bling-import.csv.rules";
 
 import type { BlingRecord, ImportPerson } from "@/features/bling-import/bling-import.types";
 
@@ -24,6 +24,8 @@ function toPerson(record: BlingRecord): ImportPerson {
     // IE só vale para empresa (no Bling a coluna também guarda RG de pessoa física).
     stateRegistration: document.length === 14 && stateRegistration.length >= 2 ? stateRegistration : "",
     notes,
+    since: parseBlingDate(record["cliente desde"]),
+    birthDate: parseBlingDate(record["data nascimento"]),
   };
 }
 

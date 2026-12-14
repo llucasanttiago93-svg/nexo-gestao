@@ -22,6 +22,10 @@ export function toProductDetailsPayload(product: ImportProduct) {
   };
 }
 
+export function toCustomerDetailsPayload(person: ImportPerson) {
+  return { ref: person.ref, since: person.since, birth_date: person.birthDate };
+}
+
 export function toPersonPayload(person: ImportPerson) {
   return {
     ref: person.ref, name: person.name, document: person.document, email: person.email, phone: person.phone,

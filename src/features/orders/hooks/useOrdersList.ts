@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { useOrdersQuery } from "@/features/orders/hooks/orders.queries";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -12,7 +13,9 @@ import type {
 /** Busca, filtros e página da listagem; mudar um filtro volta para a página 1. */
 export function useOrdersList() {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<OrderStatus | "all">("all");
+  // "/orders?status=pending" (link do painel) já abre filtrado.
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState<OrderStatus | "all">(() => (params.get("status") as OrderStatus | null) ?? "all");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "all">("all");
   const [period, setPeriod] = useState<PeriodKey>("all");
   const [page, setPage] = useState(1);

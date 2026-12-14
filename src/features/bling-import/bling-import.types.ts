@@ -49,6 +49,9 @@ export interface ImportPerson {
   zipCode: string;
   stateRegistration: string;
   notes: string;
+  /** AAAA-MM-DD ou "". */
+  since: string;
+  birthDate: string;
 }
 
 export interface ImportOrderItem {

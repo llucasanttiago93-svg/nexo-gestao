@@ -52,7 +52,8 @@ export async function countCustomers(
     .eq("organization_id", scope.organizationId);
 
   if (range) {
-    query = query.gte("created_at", range.start).lt("created_at", range.end);
+    // Novos de verdade: quem veio da importação do Bling já era cliente antes.
+    query = query.gte("created_at", range.start).lt("created_at", range.end).is("import_ref", null);
   }
 
   const { count, error } = await query;
@@ -91,14 +92,9 @@ export async function findLowestStockProducts(
   scope: TenantScope,
   limit: number,
 ): Promise<StockRow[]> {
-  const { data, error } = await supabase
-    .from("products")
-    .select("id, name, stock, min_stock")
-    .eq("organization_id", scope.organizationId)
-    .eq("has_variations", false)
-    .eq("status", "active")
-    .order("stock", { ascending: true })
-    .limit(limit);
+  // Com mínimo cadastrado, ou zerado e vendido nos últimos 90 dias (sem embalagens e produtos parados).
+  void scope;
+  const { data, error } = await supabase.rpc("dashboard_low_stock", { p_limit: limit });
 
   throwIfError(error, "Não foi possível carregar o estoque");
 

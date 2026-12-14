@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   Archive,
+  Barcode,
   Landmark,
   Lightbulb,
   ListChecks,
@@ -69,6 +70,7 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
   {
     title: "Estoque e compras",
     items: [
+      { to: "/products/labels", label: "Etiquetas de preço", icon: Barcode, module: "products", permission: "products.view" },
       { to: "/products/stock-count", label: "Contagem de estoque", icon: ListChecks, module: "products", permission: "inventory.edit" },
       { to: "/purchases", label: "Compras", icon: PackagePlus, module: "purchases", permission: "purchases.view" },
       { to: "/purchases/reorder", label: "O que comprar", icon: Lightbulb, module: "purchases", permission: "purchases.view" },

@@ -13,7 +13,7 @@ export async function findOrderCustomers(
 ): Promise<OrderCreateCustomer[]> {
   const { data, error } = await supabase
     .from("customers")
-    .select("id, name, email, phone")
+    .select("id, name, email, phone, document")
     .eq("organization_id", scope.organizationId)
     .order("name", { ascending: true });
 

@@ -26,7 +26,7 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
   const [customerId, setCustomerId] = useState(start.customerId);
   const [discount, setDiscount] = useState(start.discount);
   const [shipping, setShipping] = useState(start.shipping);
-  const [paymentMethod, setPaymentMethod] = useState(start.paymentMethod ?? "");
+  const [paymentMethod, setPaymentMethod] = useState(start.paymentMethod ?? "pix");
   const [notes, setNotes] = useState(start.notes);
 
   const canSubmit = Boolean(customerId) && cart.items.length > 0;

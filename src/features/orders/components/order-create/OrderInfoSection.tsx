@@ -1,8 +1,9 @@
-import {
-  ORDER_LABEL_CLASS,
-  ORDER_SELECT_CLASS,
-} from "@/features/orders/components/order-create/order-create.styles";
-import { PAYMENT_METHOD_OPTIONS } from "@/features/orders/orders.constants";
+import { useState } from "react";
+
+import { Check } from "lucide-react";
+
+import { ORDER_LABEL_CLASS } from "@/features/orders/components/order-create/order-create.styles";
+import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_OPTIONS } from "@/features/orders/orders.constants";
 
 interface OrderInfoSectionProps {
   paymentMethod: string;
@@ -10,6 +11,42 @@ interface OrderInfoSectionProps {
   notes: string;
   onNotesChange: (value: string) => void;
   title?: string;
+}
+
+/** Pix já vem escolhido; as outras formas só aparecem ao clicar em "Outras formas de pagamento". */
+function PaymentMethodPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [showAll, setShowAll] = useState(false);
+  const label = PAYMENT_METHOD_LABELS[value] ?? "Não informada";
+
+  return (
+    <div>
+      <p className={ORDER_LABEL_CLASS}>Forma de pagamento</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex h-10 items-center gap-2 rounded-lg border border-blue-500 bg-blue-50 px-4 text-sm font-semibold text-blue-700">
+          <Check className="h-4 w-4" aria-hidden="true" />
+          {label}
+        </span>
+        <button type="button" onClick={() => setShowAll((open) => !open)} aria-expanded={showAll} className="h-10 px-2 text-sm font-medium text-blue-600 hover:underline">
+          {showAll ? "Esconder as outras formas" : "Outras formas de pagamento"}
+        </button>
+      </div>
+
+      {showAll && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {PAYMENT_METHOD_OPTIONS.filter((option) => option.value !== value).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => { onChange(option.value); setShowAll(false); }}
+              className="h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:border-blue-300 hover:bg-slate-50"
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function OrderInfoSection({
@@ -26,25 +63,7 @@ export function OrderInfoSection({
       </h2>
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <div>
-          <label htmlFor="paymentMethod" className={ORDER_LABEL_CLASS}>
-            Forma de pagamento
-          </label>
-
-          <select
-            id="paymentMethod"
-            value={paymentMethod}
-            onChange={(event) => onPaymentMethodChange(event.target.value)}
-            className={ORDER_SELECT_CLASS}
-          >
-            <option value="">Selecione</option>
-            {PAYMENT_METHOD_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <PaymentMethodPicker value={paymentMethod} onChange={onPaymentMethodChange} />
 
         <div>
           <label htmlFor="notes" className={ORDER_LABEL_CLASS}>Observações</label>

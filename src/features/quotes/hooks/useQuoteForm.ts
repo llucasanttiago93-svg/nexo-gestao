@@ -18,7 +18,7 @@ export function useQuoteForm(products: OrderCreateProduct[]) {
   const [customerId, setCustomerId] = useState("");
   const [discount, setDiscount] = useState(0);
   const [shipping, setShipping] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("pix");
   const [notes, setNotes] = useState("");
   const [validUntil, setValidUntil] = useState(() => getDefaultValidUntil());
 

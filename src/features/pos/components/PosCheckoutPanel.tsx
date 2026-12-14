@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import type { RefObject } from "react";
 
+import { CustomerPicker } from "@/features/orders/components/customer-picker/CustomerPicker";
 import { PosCustomerCredit } from "@/features/pos/components/PosCustomerCredit";
 import { PosOnAccountFields } from "@/features/pos/components/PosOnAccountFields";
 import { PosQuickCustomerModal } from "@/features/pos/components/PosQuickCustomerModal";
@@ -39,15 +40,16 @@ function CustomerField({ checkout, customers }: Pick<PosCheckoutPanelProps, "che
   return (
     <div>
       <div className="flex items-center justify-between">
-        <label htmlFor="pos-customer" className={LABEL}>Cliente</label>
+        <span className={LABEL}>Cliente</span>
         <button type="button" onClick={quick.show} className="mb-1 text-xs font-medium text-blue-700 hover:underline">+ Novo cliente</button>
       </div>
-      <select id="pos-customer" value={checkout.customerId} onChange={(e) => checkout.setCustomerId(e.target.value)} className={FIELD}>
-        <option value="">Consumidor final</option>
-        {customers.map((customer) => (
-          <option key={customer.id} value={customer.id}>{customer.name}</option>
-        ))}
-      </select>
+      <CustomerPicker
+        customers={customers}
+        value={checkout.customerId}
+        onChange={checkout.setCustomerId}
+        notFound={<button type="button" onClick={quick.show} className="font-medium text-blue-700 hover:underline">Cadastrar agora</button>}
+        emptyHint="Sem cliente, a venda sai como consumidor final."
+      />
       <PosCustomerCredit customerId={checkout.customerId} />
       <PosQuickCustomerModal quick={quick} />
     </div>

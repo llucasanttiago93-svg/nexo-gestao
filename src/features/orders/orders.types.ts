@@ -69,6 +69,8 @@ export interface OrderCreateCustomer {
   name: string;
   email: string | null;
   phone: string | null;
+  /** CPF ou CNPJ. */
+  document?: string | null;
 }
 
 export interface OrderCreateProduct {

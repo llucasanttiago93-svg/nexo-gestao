@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { LearnMore } from "@/components/ui/LearnMore";
+
 import { CARD_CLASS, HINT_CLASS, TITLE_CLASS } from "@/features/dashboard/components/insights/insights.styles";
 import { calculateGoalProgress } from "@/features/dashboard/dashboard.insights.rules";
 import { useSaveMonthlyGoalMutation } from "@/features/dashboard/hooks/dashboard.mutations";
@@ -33,7 +35,7 @@ export function DashboardGoal({ revenue, goal }: { revenue: number; goal: number
     <section className={CARD_CLASS}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className={TITLE_CLASS}>Meta do mês</h2>
+          <h2 className={TITLE_CLASS}>Meta de vendas deste mês</h2>
           <p className={HINT_CLASS}>{progress ? `${formatCurrency(revenue)} de ${formatCurrency(goal)}` : "Defina quanto quer vender este mês e acompanhe aqui."}</p>
         </div>
         <button type="button" onClick={() => setEditing((open) => !open)} className="text-sm font-medium text-[var(--color-primary)] hover:underline">
@@ -53,6 +55,10 @@ export function DashboardGoal({ revenue, goal }: { revenue: number; goal: number
         </>
       )}
       {editing && <GoalForm initial={goal} onDone={() => setEditing(false)} />}
+      <LearnMore className="mt-3">
+        Quanto você quer vender no mês. A barra mostra quanto já foi vendido do dia 1 até hoje, e o Nexo calcula quanto
+        precisa vender por dia, nos dias que faltam, para chegar lá. No dia 1 do mês seguinte a contagem recomeça (a meta continua a mesma até você mudar).
+      </LearnMore>
     </section>
   );
 }

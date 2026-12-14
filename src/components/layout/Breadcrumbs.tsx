@@ -8,7 +8,7 @@ export function Breadcrumbs({
   currentPage,
 }: BreadcrumbsProps) {
   return (
-    <div className="mb-6 flex items-center gap-2 text-sm">
+    <div className="flex min-w-0 items-center gap-2 text-sm">
       <span className="text-[var(--color-text-muted)]">
         Nexo
       </span>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { PageHelpBar } from "@/components/layout/PageHelpBar";
 import { Header } from "@/components/layout/Header";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
@@ -9,11 +9,14 @@ import { Sidebar } from "@/components/layout/Sidebar";
 interface AppLayoutProps {
   children: React.ReactNode;
   currentPage: string;
+  /** Explicação curta da tela ("Como funciona esta tela"). */
+  help?: string[];
 }
 
 export function AppLayout({
   children,
   currentPage,
+  help,
 }: AppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false);
@@ -33,7 +36,7 @@ export function AppLayout({
           <main className="min-w-0 flex-1 overflow-x-hidden">
             <div className="mx-auto w-full max-w-[1600px] px-3 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 md:pb-6 lg:p-8">
               <div className="print:hidden">
-                <Breadcrumbs currentPage={currentPage} />
+                <PageHelpBar currentPage={currentPage} help={help} />
               </div>
 
               {children}

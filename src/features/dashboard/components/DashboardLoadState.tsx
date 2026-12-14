@@ -30,7 +30,7 @@ export function DashboardTitle() {
     <section>
       <PageTitle
         title="Visão geral"
-        description="Acompanhe os principais indicadores do seu negócio."
+        description="O resumo do seu negócio: hoje, agora e este mês (do dia 1 até hoje)."
       />
     </section>
   );

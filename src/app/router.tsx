@@ -6,6 +6,7 @@ import {
 } from "react-router-dom";
 
 import { ModuleGate } from "@/app/ModuleGate";
+import { PAGE_HELP } from "@/app/page-help";
 import { ProtectedRoute } from "@/app/ProtectedRoute";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { protectedRoutes, publicRoutes } from "@/app/routes";
@@ -39,7 +40,7 @@ export function AppRouter() {
             path={path}
             element={
               <ProtectedRoute>
-                <AppLayout currentPage={title}>
+                <AppLayout currentPage={title} help={PAGE_HELP[path]}>
                   <ErrorBoundary key={path}>
                     <ModuleGate module={module} permission={permission} allowWhenInactive={allowWhenInactive}>
                       {element}

@@ -5,6 +5,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ErrorAlert } from "@/components/ui/ErrorAlert";
 import { FormPageHeader } from "@/components/ui/FormPageHeader";
 
+import { Can } from "@/features/permissions/components/Can";
+import { SupplierPurchasesCard } from "@/features/purchases/components/supplier-history/SupplierPurchasesCard";
 import { toSupplierInput } from "@/features/suppliers/components/supplier-form/supplier-form.fields";
 import { SupplierForm } from "@/features/suppliers/components/supplier-form/SupplierForm";
 import {
@@ -56,7 +58,7 @@ export function SupplierEdit() {
         icon={UserRoundPen}
         iconClassName="bg-orange-50 text-orange-600"
         title="Editar fornecedor"
-        description={`Atualize as informações de ${supplier.name}.`}
+        description={`Dados de ${supplier.name} e as compras feitas com ele.`}
       />
 
       {updateSupplierMutation.isError && (
@@ -73,6 +75,10 @@ export function SupplierEdit() {
         isSubmitting={updateSupplierMutation.isPending}
         submitLabel="Salvar alterações"
       />
+
+      <Can permission="purchases.view">
+        <SupplierPurchasesCard supplierId={supplier.id} />
+      </Can>
     </div>
   );
 }

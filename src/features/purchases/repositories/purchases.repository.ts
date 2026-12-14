@@ -27,11 +27,14 @@ function assertActivated(code: string | undefined) {
 export async function findPurchasesPage(
   organizationId: string,
   window: PageWindow,
+  supplierId?: string,
 ): Promise<{ purchases: Purchase[]; total: number }> {
-  const { data, error, count } = await supabase
+  let query = supabase
     .from("purchases")
     .select("*, suppliers(name), purchase_items(count)", { count: "exact" })
-    .eq("organization_id", organizationId)
+    .eq("organization_id", organizationId);
+  if (supplierId) query = query.eq("supplier_id", supplierId);
+  const { data, error, count } = await query
     .order("purchase_date", { ascending: false })
     .order("number", { ascending: false })
     .range(window.from, window.to);

@@ -19,7 +19,7 @@ import type {
 export async function getPurchases(params: GetPurchasesParams = {}): Promise<PurchasesResult> {
   const organizationId = await getCurrentOrganizationId();
   const window = resolvePageWindow(params.page, params.pageSize);
-  const { purchases, total } = await findPurchasesPage(organizationId, window);
+  const { purchases, total } = await findPurchasesPage(organizationId, window, params.supplierId);
 
   return { purchases, ...buildPagination(total, window) };
 }

@@ -62,6 +62,8 @@ export interface CreatePurchaseResult {
 }
 
 export interface GetPurchasesParams {
+  /** Só as compras deste fornecedor. */
+  supplierId?: string;
   page?: number;
   pageSize?: number;
 }

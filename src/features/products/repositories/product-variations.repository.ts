@@ -63,3 +63,21 @@ export async function insertVariations(
 
   throwIfError(error, "Não foi possível criar as variações");
 }
+
+/** Campos que a variação sempre tem iguais ao produto principal (categoria e dados fiscais). */
+export type VariationSharedFields = Pick<ProductRow, "category_id" | "ncm" | "cest" | "unit" | "origin" | "icms_st">;
+
+/** Copia para as variações o que mudou no produto principal. Preço, estoque e código de barras ficam como estão. */
+export async function updateVariationsSharedFields(
+  organizationId: string,
+  parentId: string,
+  fields: VariationSharedFields,
+): Promise<void> {
+  const { error } = await supabase
+    .from("products")
+    .update({ ...fields, updated_at: new Date().toISOString() })
+    .eq("organization_id", organizationId)
+    .eq("parent_id", parentId);
+
+  throwIfError(error, "Não foi possível atualizar as variações do produto");
+}

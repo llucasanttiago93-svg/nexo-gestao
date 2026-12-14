@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildIssuer, defaultFiscalSettings, getCertificateState, getNextNumber, needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
+import { buildIssuer, defaultFiscalSettings, getCertificateState, getEnvironmentKeyProblem, getNextNumber, needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
 import { buildIssuerEmit } from "@/features/fiscal/fiscal.payload.rules";
 import { getIssuerProblems } from "@/features/fiscal/fiscal.validation.rules";
 
@@ -98,5 +98,18 @@ describe("needsProviderResync", () => {
 
   it("começa pela Dotcompany", () => {
     expect(defaultFiscalSettings().provider).toBe("dotcompany");
+  });
+});
+
+describe("getEnvironmentKeyProblem", () => {
+  const settings = { provider: "dotcompany" as const, providerAccount: "Chave de teste terminada em epZ4" };
+
+  it("não deixa emitir de verdade com a chave de teste", () => {
+    expect(getEnvironmentKeyProblem(settings, "production")).toContain("chave de produção");
+  });
+
+  it("chave de teste no ambiente de teste, ou chave de produção, pode", () => {
+    expect(getEnvironmentKeyProblem(settings, "homologation")).toBeNull();
+    expect(getEnvironmentKeyProblem({ ...settings, providerAccount: "Chave de produção terminada em 9x1A" }, "production")).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ import { getIssuerProblems } from "@/features/fiscal/fiscal.validation.rules";
 import { invokeFiscalFunction } from "@/features/fiscal/repositories/fiscal-function.repository";
 import { upsertFiscalSettings } from "@/features/fiscal/repositories/fiscal-settings.repository";
 import { getFiscalSettings, getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
-import { needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
+import { getEnvironmentKeyProblem, needsProviderResync } from "@/features/fiscal/fiscal.issuer.rules";
 import { getSetupProgress, type SetupProgress } from "@/features/fiscal/fiscal.setup.rules";
 import { fileToBase64, getFileExtension } from "@/utils/files";
 
@@ -20,6 +20,8 @@ export interface SetupStatus {
 
 export async function saveFiscalSettings(input: FiscalSettingsInput): Promise<FiscalSettings> {
   const previous = await getFiscalSettings();
+  const keyProblem = getEnvironmentKeyProblem(previous, input.environment);
+  if (keyProblem) throw new Error(keyProblem);
   return upsertFiscalSettings(await getCurrentOrganizationId(), input, needsProviderResync(previous, input));
 }
 

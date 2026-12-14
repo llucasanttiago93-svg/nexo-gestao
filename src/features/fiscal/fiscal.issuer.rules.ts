@@ -104,6 +104,17 @@ const SYNCED_FIELDS = [
   "environment", "nfeSeries", "nfeNextNumber", "nfceSeries", "nfceNextNumber",
 ] as const;
 
+/**
+ * Notas de verdade com a chave de teste da Dotcompany não saem: avisa já ao salvar.
+ * (O texto da conta vem do servidor: "Chave de teste terminada em ...".)
+ */
+export function getEnvironmentKeyProblem(settings: Pick<FiscalSettings, "provider" | "providerAccount">, environment: FiscalSettingsInput["environment"]): string | null {
+  const testKey = settings.provider === "dotcompany" && Boolean(settings.providerAccount?.includes("de teste"));
+  return environment === "production" && testKey
+    ? "Para emitir notas de verdade, troque a chave de teste pela chave de produção da Dotcompany (começa com dc_live_) na etapa 3. Depois mude para \"Notas de verdade\"."
+    : null;
+}
+
 /** true = mudou algo que o provedor precisa saber (dados da empresa, ambiente ou numeração). */
 export function needsProviderResync(previous: FiscalSettings, input: FiscalSettingsInput): boolean {
   return SYNCED_FIELDS.some((field) => String(previous[field]).trim() !== String(input[field]).trim());

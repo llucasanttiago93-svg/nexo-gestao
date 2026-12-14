@@ -12,8 +12,10 @@ type Json = Record<string, unknown>;
 const PROVIDERS = new Set<ProviderName>(["dadosjah", "dotcompany"]);
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+/** Texto que aparece na tela; diz se a chave é de teste (o Nexo usa isso para avisar antes de emitir de verdade). */
 function maskKey(key: string): string {
-  return `Chave terminada em ${key.slice(-4)}`;
+  const kind = key.startsWith("dc_test_") ? "de teste" : key.startsWith("dc_live_") ? "de produção" : "";
+  return ["Chave", kind, `terminada em ${key.slice(-4)}`].filter(Boolean).join(" ");
 }
 
 function readSecret(provider: ProviderName, body: Json): { secret: unknown; account: string } {

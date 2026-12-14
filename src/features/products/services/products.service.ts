@@ -4,6 +4,7 @@ import { getCategoryTreeIds } from "@/features/categories/services/categories.se
 import { NO_CATEGORY } from "@/features/products/products.constants";
 import { generateSku } from "@/features/products/products.rules";
 import { toProductPayload, toProductUpdatePayload } from "@/features/products/repositories/product.mapper";
+import { updateVariationsSharedFields } from "@/features/products/repositories/product-variations.repository";
 import {
   deleteProductById,
   findProductById,
@@ -69,11 +70,17 @@ export async function updateProduct(
   productId: string,
   product: ProductFormData,
 ): Promise<Product> {
-  return updateProductById(
-    await getCurrentOrganizationId(),
-    productId,
-    toProductUpdatePayload(withSku(product)),
-  );
+  const organizationId = await getCurrentOrganizationId();
+  const payload = toProductUpdatePayload(withSku(product));
+  const updated = await updateProductById(organizationId, productId, payload);
+
+  // Variações seguem o produto principal na categoria e nos dados fiscais (relatórios e nota fiscal).
+  if (updated.hasVariations) {
+    const { category_id, ncm, cest, unit, origin, icms_st } = payload;
+    await updateVariationsSharedFields(organizationId, productId, { category_id, ncm, cest, unit, origin, icms_st });
+  }
+
+  return updated;
 }
 
 export async function deleteProduct(productId: string): Promise<void> {

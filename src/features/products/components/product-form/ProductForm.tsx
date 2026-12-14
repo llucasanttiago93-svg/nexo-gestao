@@ -32,7 +32,7 @@ export function ProductForm({
   const {
     register,
     handleSubmit,
-    setValue,
+    control,
     formState: { errors },
   } = useProductForm(defaultValues);
 
@@ -85,11 +85,7 @@ export function ProductForm({
             />
           </ProductField>
 
-          <CategorySelect
-            registration={register("categoryId")}
-            error={errors.categoryId?.message}
-            onCreated={(categoryId) => setValue("categoryId", categoryId, { shouldDirty: true })}
-          />
+          <CategorySelect control={control} />
 
           <NumberField name="price" label="Preço de venda" currency register={register} errors={errors} hint="Quanto o cliente paga." />
           <NumberField

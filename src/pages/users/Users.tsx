@@ -38,7 +38,7 @@ export function Users() {
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">Usuários</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Gerencie os usuários e os perfis de acesso da organização.
+            Quem usa o sistema com você e o que cada pessoa pode fazer.
           </p>
         </div>
 

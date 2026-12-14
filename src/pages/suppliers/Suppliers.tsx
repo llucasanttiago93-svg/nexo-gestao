@@ -29,7 +29,7 @@ export function Suppliers() {
             </h1>
 
             <p className="mt-1 text-sm text-gray-500">
-              Gerencie os fornecedores cadastrados no sistema.
+              De quem você compra mercadoria. Usado nas compras e no "O que comprar".
             </p>
           </div>
 

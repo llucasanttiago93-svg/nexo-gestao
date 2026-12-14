@@ -29,7 +29,7 @@ export function Customers() {
             </h1>
 
             <p className="mt-1 text-sm text-gray-500">
-              Gerencie os clientes cadastrados no sistema.
+              Quem compra de você: contato, endereço e CPF/CNPJ para pedidos e notas fiscais.
             </p>
           </div>
 

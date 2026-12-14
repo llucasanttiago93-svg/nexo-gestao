@@ -45,7 +45,7 @@ export function Products() {
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageTitle
           title="Produtos"
-          description="Gerencie seu catálogo e acompanhe o estoque."
+          description="O que você vende: preço, estoque e dados para a nota fiscal."
         />
 
         <div className="flex flex-col gap-2 sm:flex-row">

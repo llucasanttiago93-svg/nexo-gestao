@@ -38,7 +38,7 @@ const Settings = () => {
         </h1>
 
         <p className="mt-1 text-sm text-gray-500">
-          Gerencie as informações e preferências do sistema.
+          Dados da sua empresa, preferências e acesso da equipe.
         </p>
       </div>
 

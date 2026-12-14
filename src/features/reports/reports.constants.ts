@@ -6,6 +6,7 @@ export const REPORT_PAYMENT_METHOD_OPTIONS = [
   { value: "cash", label: "Dinheiro" },
   { value: "bank_transfer", label: "Transferência" },
   { value: "boleto", label: "Boleto" },
+  { value: "multiple", label: "Vários (pagamento dividido)" },
 ] as const;
 
 /** Quantos clientes carregar no filtro (lista simples, sem busca). */

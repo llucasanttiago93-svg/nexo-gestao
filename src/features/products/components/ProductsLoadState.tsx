@@ -29,7 +29,7 @@ export function ProductsLoadError({ error, onRetry }: { error: unknown; onRetry?
       <section>
         <PageTitle
           title="Produtos"
-          description="Gerencie seu catálogo e acompanhe o estoque."
+          description="O que você vende: preço, estoque e dados para a nota fiscal."
         />
       </section>
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import { POS_PAYMENT_METHODS } from "@/features/pos/pos.constants";
 
@@ -16,7 +16,9 @@ interface ShortcutActions {
  * Devolve as referências dos campos que os atalhos focam.
  */
 export function usePosShortcutRefs() {
-  return { searchRef: useRef<HTMLInputElement>(null), discountRef: useRef<HTMLInputElement>(null) };
+  const searchRef = useRef<HTMLInputElement>(null);
+  const discountRef = useRef<HTMLInputElement>(null);
+  return useMemo(() => ({ searchRef, discountRef }), []);
 }
 
 export function usePosShortcuts(actions: ShortcutActions, refs: ReturnType<typeof usePosShortcutRefs>) {

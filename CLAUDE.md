@@ -14,6 +14,8 @@ boa parte delas automaticamente: `npm run lint` precisa terminar sem erros.
 - `npm run build`: checagem de tipos + build de produção
 - `npm run lint`: regras de estilo e arquitetura
 - `npm test`: testes automáticos (Vitest), arquivos `*.test.ts` ao lado do código testado
+- `npm run test:db`: testes das regras do banco numa empresa de teste ([tests/db/README.md](tests/db/README.md)).
+  Rode depois de toda migração nova e ganhe um teste novo para toda regra nova do banco.
 
 Depois de qualquer mudança, rode `npx tsc -b`, `npm run lint` e `npm test`.
 Toda regra de negócio nova (cálculo, validação, status) ganha teste.

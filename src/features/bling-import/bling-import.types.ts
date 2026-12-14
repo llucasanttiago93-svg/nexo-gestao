@@ -72,8 +72,12 @@ export interface ImportBuyer {
   zipCode: string;
 }
 
+/** Situação do pedido no Nexo. */
+export type ImportOrderStatus = "pending" | "processing" | "shipped" | "completed" | "cancelled";
+
 export interface ImportOrder {
   ref: string;
+  status: ImportOrderStatus;
   /** AAAA-MM-DD */
   date: string;
   customerDocument: string;

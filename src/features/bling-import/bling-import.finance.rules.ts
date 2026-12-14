@@ -83,6 +83,19 @@ export function buildPayables(records: BlingRecord[]): ImportBill[] {
   });
 }
 
+/** Pedidos em que todas as contas a receber foram canceladas no Bling: a venda foi cancelada. */
+export function getCancelledOrders(records: BlingRecord[]): Set<string> {
+  const states = new Map<string, Set<string>>();
+  for (const record of records) {
+    const document = parseDocumentNumber(record["numero documento"] ?? "");
+    if (!document) continue;
+    const current = states.get(document.order) ?? new Set<string>();
+    current.add((record["situacao"] ?? "").toLowerCase());
+    states.set(document.order, current);
+  }
+  return new Set([...states].filter(([, values]) => values.size === 1 && values.has("cancelada")).map(([order]) => order));
+}
+
 /** Pedidos com conta em aberto no Bling: o pagamento do pedido fica pendente (ou parcial). */
 export function getOpenOrders(receivables: ImportBill[]): OpenOrderStatus {
   const open: OpenOrderStatus = new Map();

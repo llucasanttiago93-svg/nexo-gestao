@@ -3,6 +3,7 @@ import {
   buildFinanceSetup,
   buildPayables,
   buildReceivables,
+  getCancelledOrders,
   getOpenOrders,
 } from "@/features/bling-import/bling-import.finance.rules";
 import { findInvoiceNumbering } from "@/features/bling-import/bling-import.invoices.rules";
@@ -30,7 +31,7 @@ export function buildImportPlan(files: BlingFiles, invoiceFileNames: string[] = 
   const payables = buildPayables(files["contas_pagar.csv"] ?? []);
   const products = buildProducts(files["produtos.csv"] ?? [], getSoldProductNames(sales));
   const contacts = buildContacts(files["contatos.csv"] ?? []);
-  const orders = buildOrders(sales, getOpenOrders(receivables));
+  const orders = buildOrders(sales, getOpenOrders(receivables), getCancelledOrders(files["contas_receber.csv"] ?? []));
   const purchases = buildPurchases(files["pedidos_compra.csv"] ?? []);
   const paidReceivables = (files["contas_receber.csv"] ?? []).length - receivables.length;
 

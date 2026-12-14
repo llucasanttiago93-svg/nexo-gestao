@@ -7,7 +7,7 @@ import {
 } from "@/features/bling-import/bling-import.csv.rules";
 import { PAYMENT_METHOD_LABELS } from "@/features/orders/orders.constants";
 
-import type { BlingRecord, ImportBuyer, ImportOrder, ImportOrderItem } from "@/features/bling-import/bling-import.types";
+import type { BlingRecord, ImportBuyer, ImportOrder, ImportOrderItem, ImportOrderStatus } from "@/features/bling-import/bling-import.types";
 
 /** Status de pagamento dos pedidos que ainda têm conta em aberto no Bling, pelo número do pedido. */
 export type OpenOrderStatus = Map<string, "pending" | "partially_paid">;
@@ -34,6 +34,17 @@ function buildNotes(number: string, paymentText: string, method: string, observa
   return lines.join("\n");
 }
 
+/** Situação do Bling → Nexo. "Em aberto", "Em digitação" e "Nova" ainda não foram atendidos. */
+export function mapBlingOrderStatus(text: string): ImportOrderStatus | null {
+  const value = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  if (!value) return null;
+  if (value.startsWith("cancel")) return "cancelled";
+  if (value.startsWith("em andamento")) return "processing";
+  if (value.startsWith("entrega") || value.startsWith("enviad")) return "shipped";
+  if (["em aberto", "em digitacao", "nova", "aberto"].includes(value)) return "pending";
+  return "completed";
+}
+
 function toBuyer(record: BlingRecord): ImportBuyer {
   return {
     phone: record["celular comprador"] || record["telefone comprador"] || "",
@@ -48,8 +59,10 @@ function toBuyer(record: BlingRecord): ImportBuyer {
   };
 }
 
-function toOrder(number: string, lines: BlingRecord[], openOrders: OpenOrderStatus): ImportOrder {
+function toOrder(number: string, lines: BlingRecord[], openOrders: OpenOrderStatus, cancelled: Set<string>): ImportOrder {
   const first = lines[0];
+  // O backup do Bling não traz a situação; se um dia vier, ela vale. Sem ela: cancelado pelas contas, senão concluído.
+  const status = mapBlingOrderStatus(first["situacao"] ?? "") ?? (cancelled.has(number) ? "cancelled" : "completed");
   const items = lines.map(toItem);
   const subtotal = items.reduce((sum, item) => sum + item.total, 0);
   const paymentText = first["forma pagamento"] ?? "";
@@ -57,6 +70,7 @@ function toOrder(number: string, lines: BlingRecord[], openOrders: OpenOrderStat
 
   return {
     ref: orderRef(number),
+    status,
     date: parseBlingDate(first["data"]),
     customerDocument: onlyDigits(first["cpf/cnpj comprador"]),
     customerName: first["nome comprador"] ?? "",
@@ -72,7 +86,11 @@ function toOrder(number: string, lines: BlingRecord[], openOrders: OpenOrderStat
 }
 
 /** Uma venda por número de pedido (o Bling repete o pedido em cada linha de item). Sem data válida, fica de fora. */
-export function buildOrders(records: BlingRecord[], openOrders: OpenOrderStatus): { orders: ImportOrder[]; skipped: number } {
+export function buildOrders(
+  records: BlingRecord[],
+  openOrders: OpenOrderStatus,
+  cancelled: Set<string> = new Set(),
+): { orders: ImportOrder[]; skipped: number } {
   const groups = new Map<string, BlingRecord[]>();
   for (const record of records) {
     const number = record["numero pedido"];
@@ -80,7 +98,7 @@ export function buildOrders(records: BlingRecord[], openOrders: OpenOrderStatus)
     groups.set(number, [...(groups.get(number) ?? []), record]);
   }
 
-  const orders = [...groups].map(([number, lines]) => toOrder(number, lines, openOrders));
+  const orders = [...groups].map(([number, lines]) => toOrder(number, lines, openOrders, cancelled));
   const valid = orders.filter((order) => order.date && order.items.length > 0);
   return { orders: valid, skipped: orders.length - valid.length };
 }

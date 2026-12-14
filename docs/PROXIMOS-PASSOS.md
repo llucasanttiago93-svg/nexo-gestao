@@ -25,7 +25,9 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
     importadas sem cliente: é só importar o backup de novo) e acerta a numeração da NF-e pelo nfe.zip.
   - 047: canal de venda no pedido, taxas das formas de pagamento, marca, peso e medidas do produto.
   - 048: kits (estoque calculado pelos itens; vender/cancelar/devolver kit mexe nos itens).
-  A próxima migração nova deve ser a **049**.
+  **049 pendente**: situação das vendas do Bling (cancelada quando todas as contas foram canceladas;
+    o backup não traz a situação) e venda importada não devolve estoque nem estorna caixa ao mudar de situação.
+  A próxima migração nova deve ser a **050**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
@@ -84,8 +86,9 @@ Antes de programar, precisa de:
   - 169 vendas importadas ficaram sem cliente (comprador não estava nos contatos). Plano: migração 046
     em que `bling_import_orders` cria o cliente com nome/telefone/endereço da venda e liga também as
     vendas já importadas sem cliente; depois rodar a importação de novo (o resto é pulado).
-  - A planilha de vendas do Bling não traz a situação: tudo entrou como "Concluído". Os pedidos
-    "Em aberto" no Bling (ex.: 8001, 8003, 8004, 8006) precisam ser mudados à mão para "Pendente".
+  - A planilha de vendas do Bling não traz a situação. Com a 049, importar de novo marca como "Cancelado"
+    os 4 pedidos com todas as contas canceladas. Os "Em aberto" do Bling (8001, 8003, 8004, 8006, 8007)
+    precisam ser mudados à mão para "Pendente".
   - O script de limpeza apagou os dados de teste da empresa "Nexo Gestão", que é de **outro login**
     (criado em 30/09). Perguntar ao Lucas se esse login é dele.
   - Lançar o saldo de hoje de cada caixa/banco (não existe botão ainda).

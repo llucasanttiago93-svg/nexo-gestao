@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildOrders, getSoldProductNames } from "@/features/bling-import/bling-import.orders.rules";
+import { buildOrders, getSoldProductNames, mapBlingOrderStatus } from "@/features/bling-import/bling-import.orders.rules";
 
 const line = {
   "numero pedido": "10", data: "02/03/2023", "nome comprador": "Ana", "cpf/cnpj comprador": "529.982.247-25",
@@ -27,6 +27,22 @@ describe("buildOrders", () => {
     expect(orders[0].paymentStatus).toBe("pending");
     expect(orders[0].paymentMethod).toBe("other");
     expect(orders[0].notes).toContain("Pagamento no Bling: Amostra Tiktok");
+  });
+
+  it("pedido com todas as contas canceladas entra cancelado; o resto, concluído", () => {
+    const { orders } = buildOrders([line], new Map(), new Set(["10"]));
+    expect(orders[0].status).toBe("cancelled");
+    expect(buildOrders([line], new Map()).orders[0].status).toBe("completed");
+  });
+
+  it("usa a situação do Bling quando ela vem na planilha", () => {
+    expect(buildOrders([{ ...line, situacao: "Em aberto" }], new Map()).orders[0].status).toBe("pending");
+    expect(mapBlingOrderStatus("Em digitação")).toBe("pending");
+    expect(mapBlingOrderStatus("Entrega")).toBe("shipped");
+    expect(mapBlingOrderStatus("Em andamento")).toBe("processing");
+    expect(mapBlingOrderStatus("Atendido")).toBe("completed");
+    expect(mapBlingOrderStatus("Venda Agenciada")).toBe("completed");
+    expect(mapBlingOrderStatus("")).toBeNull();
   });
 
   it("pedido sem data fica de fora", () => {

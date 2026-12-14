@@ -60,7 +60,19 @@ export function usePurchaseForm(products: PurchaseProduct[], initialItems: Purch
     });
   }
 
+  /** Preenche a compra inteira de uma vez (entrada pelo XML da nota). */
+  function loadDraft(draft: { supplierId: string; items: PurchaseDraftItem[]; purchaseDate: string; installments: number; firstDueDate: string; notes: string }) {
+    setSupplierId(draft.supplierId);
+    setItems(draft.items);
+    setPurchaseDate(draft.purchaseDate);
+    setInstallments(draft.installments);
+    setFirstDueDate(draft.firstDueDate);
+    setNotes(draft.notes);
+    setValidationError(null);
+  }
+
   return {
+    loadDraft,
     supplierId, setSupplierId,
     term, setTerm, results,
     items, addProduct, updateItem, removeItem,

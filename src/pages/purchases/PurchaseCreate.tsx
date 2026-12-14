@@ -4,6 +4,7 @@ import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { PurchaseItemsList } from "@/features/purchases/components/PurchaseItemsList";
 import { PurchaseProductSearch } from "@/features/purchases/components/PurchaseProductSearch";
+import { PurchaseXmlButton } from "@/features/purchases/components/xml/PurchaseXmlButton";
 import { PurchaseSidePanel } from "@/features/purchases/components/PurchaseSidePanel";
 import { usePurchaseForm } from "@/features/purchases/hooks/usePurchaseForm";
 import { usePurchaseOptions } from "@/features/purchases/hooks/usePurchaseOptions";
@@ -33,6 +34,7 @@ export function PurchaseCreate() {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         <section className={`${CARD} space-y-4`}>
+          <PurchaseXmlButton form={form} products={options.products} suppliers={options.suppliers} />
           <PurchaseProductSearch
             term={form.term}
             results={form.results}

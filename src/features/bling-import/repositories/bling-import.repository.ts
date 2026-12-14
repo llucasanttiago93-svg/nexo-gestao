@@ -2,7 +2,7 @@ import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 import { SystemError } from "@/utils/errors";
 
-import type { ImportFinanceSetup } from "@/features/bling-import/bling-import.types";
+import type { ImportFinanceSetup, ImportInvoiceNumbering } from "@/features/bling-import/bling-import.types";
 
 const MISSING_CODES = new Set(["42883", "PGRST202"]);
 
@@ -35,5 +35,15 @@ export async function callBlingFinanceSetup(setup: ImportFinanceSetup): Promise<
     p_categories: setup.categories,
   });
   check(error, "Não foi possível criar os caixas e bancos do Bling");
+  return Number(data ?? 0);
+}
+
+/** A próxima NF-e do Nexo continua a numeração do Bling (nunca volta para trás). Devolve 1 se mudou. */
+export async function callBlingInvoiceNumbering(numbering: ImportInvoiceNumbering): Promise<number> {
+  const { data, error } = await supabase.rpc("bling_import_invoice_numbering", {
+    p_series: numbering.series,
+    p_last_number: numbering.lastNumber,
+  });
+  check(error, "Não foi possível acertar a numeração da nota fiscal");
   return Number(data ?? 0);
 }

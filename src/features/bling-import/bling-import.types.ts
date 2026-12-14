@@ -54,6 +54,19 @@ export interface ImportOrderItem {
   total: number;
 }
 
+/** Dados do comprador que vêm na própria venda (para criar o cliente quando ele não está nos contatos). */
+export interface ImportBuyer {
+  phone: string;
+  email: string;
+  address: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+  zipCode: string;
+}
+
 export interface ImportOrder {
   ref: string;
   /** AAAA-MM-DD */
@@ -66,6 +79,7 @@ export interface ImportOrder {
   shipping: number;
   total: number;
   notes: string;
+  buyer: ImportBuyer;
   items: ImportOrderItem[];
 }
 
@@ -113,6 +127,13 @@ export interface ImportFinanceSetup {
   categories: { name: string; type: "income" | "expense" }[];
 }
 
+/** Última NF-e da empresa no Bling: a próxima do Nexo continua dela. */
+export interface ImportInvoiceNumbering {
+  series: number;
+  lastNumber: number;
+  count: number;
+}
+
 export interface ImportPlan {
   products: ImportProduct[];
   customers: ImportPerson[];
@@ -122,13 +143,14 @@ export interface ImportPlan {
   receivables: ImportBill[];
   payables: ImportBill[];
   purchases: ImportPurchase[];
+  invoiceNumbering: ImportInvoiceNumbering | null;
   /** O que ficou de fora e por quê, para mostrar no resumo. */
   skipped: string[];
   /** Planilhas esperadas que não vieram no arquivo. */
   missingFiles: BlingFileName[];
 }
 
-export type ImportStepKey = "products" | "customers" | "suppliers" | "finance" | "orders" | "receivables" | "payables" | "purchases";
+export type ImportStepKey = "products" | "customers" | "suppliers" | "finance" | "orders" | "receivables" | "payables" | "purchases" | "invoices";
 
 export interface ImportProgress {
   step: ImportStepKey;

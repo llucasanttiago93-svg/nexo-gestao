@@ -8,6 +8,7 @@ import {
 import {
   callBlingFinanceSetup,
   callBlingImport,
+  callBlingInvoiceNumbering,
   type BlingImportFunction,
 } from "@/features/bling-import/repositories/bling-import.repository";
 
@@ -53,7 +54,7 @@ async function runStep(step: Step, onProgress: (progress: ImportProgress) => voi
  * (útil se a internet cair no meio). Devolve quantos registros novos entraram em cada parte.
  */
 export async function runBlingImport(plan: ImportPlan, onProgress: (progress: ImportProgress) => void): Promise<ImportResult> {
-  const result: ImportResult = { products: 0, customers: 0, suppliers: 0, finance: 0, orders: 0, receivables: 0, payables: 0, purchases: 0 };
+  const result: ImportResult = { products: 0, customers: 0, suppliers: 0, finance: 0, orders: 0, receivables: 0, payables: 0, purchases: 0, invoices: 0 };
   const steps = buildSteps(plan);
 
   for (const step of steps.slice(0, 3)) result[step.key] = await runStep(step, onProgress);
@@ -63,5 +64,11 @@ export async function runBlingImport(plan: ImportPlan, onProgress: (progress: Im
   onProgress({ step: "finance", done: 1, total: 1 });
 
   for (const step of steps.slice(3)) result[step.key] = await runStep(step, onProgress);
+
+  if (plan.invoiceNumbering) {
+    onProgress({ step: "invoices", done: 0, total: 1 });
+    result.invoices = await callBlingInvoiceNumbering(plan.invoiceNumbering);
+    onProgress({ step: "invoices", done: 1, total: 1 });
+  }
   return result;
 }

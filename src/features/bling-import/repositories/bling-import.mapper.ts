@@ -29,6 +29,7 @@ export function toOrderPayload(order: ImportOrder) {
     ref: order.ref, date: order.date, customer_document: order.customerDocument, customer_name: order.customerName,
     payment_method: order.paymentMethod, payment_status: order.paymentStatus, discount: order.discount,
     shipping: order.shipping, total: order.total, notes: order.notes,
+    buyer: { ...order.buyer, zip_code: order.buyer.zipCode },
     items: order.items.map((item) => ({ name: item.name, sku: item.sku, quantity: item.quantity, unit_price: item.unitPrice, total: item.total })),
   };
 }

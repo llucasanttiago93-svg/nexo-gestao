@@ -7,7 +7,7 @@ import {
 } from "@/features/bling-import/bling-import.csv.rules";
 import { PAYMENT_METHOD_LABELS } from "@/features/orders/orders.constants";
 
-import type { BlingRecord, ImportOrder, ImportOrderItem } from "@/features/bling-import/bling-import.types";
+import type { BlingRecord, ImportBuyer, ImportOrder, ImportOrderItem } from "@/features/bling-import/bling-import.types";
 
 /** Status de pagamento dos pedidos que ainda têm conta em aberto no Bling, pelo número do pedido. */
 export type OpenOrderStatus = Map<string, "pending" | "partially_paid">;
@@ -34,6 +34,20 @@ function buildNotes(number: string, paymentText: string, method: string, observa
   return lines.join("\n");
 }
 
+function toBuyer(record: BlingRecord): ImportBuyer {
+  return {
+    phone: record["celular comprador"] || record["telefone comprador"] || "",
+    email: (record["e-mail comprador"] ?? "").split(/[;,\s]/)[0].toLowerCase(),
+    address: record["endereco comprador"] ?? "",
+    number: record["numero comprador"] ?? "",
+    complement: record["complemento comprador"] ?? "",
+    neighborhood: record["bairro comprador"] ?? "",
+    city: record["cidade comprador"] ?? "",
+    state: (record["uf comprador"] ?? "").toUpperCase().slice(0, 2),
+    zipCode: onlyDigits(record["cep comprador"]).slice(0, 8),
+  };
+}
+
 function toOrder(number: string, lines: BlingRecord[], openOrders: OpenOrderStatus): ImportOrder {
   const first = lines[0];
   const items = lines.map(toItem);
@@ -52,6 +66,7 @@ function toOrder(number: string, lines: BlingRecord[], openOrders: OpenOrderStat
     shipping: toCents(Math.max(parseBlingNumber(first["valor frete pedido"]), 0)),
     total: toCents(Math.max(parseBlingNumber(first["total pedido"]), 0)),
     notes: buildNotes(number, paymentText, method, (first["observacoes"] ?? "").trim()),
+    buyer: toBuyer(first),
     items,
   };
 }

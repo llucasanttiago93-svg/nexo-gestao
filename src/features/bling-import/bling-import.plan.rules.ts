@@ -5,6 +5,7 @@ import {
   buildReceivables,
   getOpenOrders,
 } from "@/features/bling-import/bling-import.finance.rules";
+import { findInvoiceNumbering } from "@/features/bling-import/bling-import.invoices.rules";
 import { buildOrders, getSoldProductNames } from "@/features/bling-import/bling-import.orders.rules";
 import { buildProducts } from "@/features/bling-import/bling-import.products.rules";
 import { buildPurchases } from "@/features/bling-import/bling-import.purchases.rules";
@@ -23,7 +24,7 @@ export const BLING_FILES: BlingFileName[] = [
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("pt-BR")} ${count === 1 ? one : many}`;
 
 /** Tudo o que vai entrar no Nexo, a partir das planilhas do backup. Não grava nada. */
-export function buildImportPlan(files: BlingFiles): ImportPlan {
+export function buildImportPlan(files: BlingFiles, invoiceFileNames: string[] = []): ImportPlan {
   const sales = files["pedidos_venda.csv"] ?? [];
   const receivables = buildReceivables(files["contas_receber.csv"] ?? []);
   const payables = buildPayables(files["contas_pagar.csv"] ?? []);
@@ -50,6 +51,7 @@ export function buildImportPlan(files: BlingFiles): ImportPlan {
     receivables,
     payables,
     purchases: purchases.purchases,
+    invoiceNumbering: findInvoiceNumbering(invoiceFileNames),
     skipped,
     missingFiles: BLING_FILES.filter((name) => !files[name]),
   };
@@ -70,7 +72,8 @@ export function summarizePlan(plan: ImportPlan): PlanSummaryLine[] {
   const dates = plan.orders.map((order) => order.date).sort();
   const period = dates.length ? `de ${dates[0].split("-").reverse().join("/")} a ${dates[dates.length - 1].split("-").reverse().join("/")}` : "";
 
-  return [
+  const invoices = plan.invoiceNumbering;
+  const lines = [
     { label: "Produtos", count: plan.products.length, detail: `${activeProducts} ativos, com estoque e preço de hoje` },
     { label: "Clientes", count: plan.customers.length, detail: "com endereço, telefone e CPF/CNPJ" },
     { label: "Fornecedores", count: plan.suppliers.length, detail: "" },
@@ -79,5 +82,14 @@ export function summarizePlan(plan: ImportPlan): PlanSummaryLine[] {
     { label: "Contas a pagar", count: plan.payables.length, detail: `${money(openPayable)} ainda em aberto; as pagas entram no resultado de cada mês` },
     { label: "Compras recebidas", count: plan.purchases.length, detail: "histórico, sem mexer no estoque" },
     { label: "Caixas e bancos", count: plan.finance.accounts.length, detail: plan.finance.accounts.map((account) => account.name).join(", ") },
+  ];
+  if (!invoices) return lines;
+  return [
+    ...lines,
+    {
+      label: "Notas fiscais (NF-e)",
+      count: invoices.count,
+      detail: `última nº ${invoices.lastNumber} (série ${invoices.series}); a próxima nota do Nexo será a nº ${invoices.lastNumber + 1}`,
+    },
   ];
 }

@@ -20,7 +20,12 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
   - 043: tela Estoque (resumo, valor do estoque, entrada avulsa, perda e uso interno).
   - 044: importar do Bling (Configurações › Trazer dados do Bling).
   - 045: correções da importação do Bling (código de barras repetido) e leitura da assinatura.
-  A próxima migração nova deve ser a **046**.
+  **Pendentes (rodar no SQL Editor, na ordem): 046, 047, 048.**
+  - 046: importação do Bling cria o cliente da venda que não estava nos contatos (e liga as vendas já
+    importadas sem cliente: é só importar o backup de novo) e acerta a numeração da NF-e pelo nfe.zip.
+  - 047: canal de venda no pedido, taxas das formas de pagamento, marca, peso e medidas do produto.
+  - 048: kits (estoque calculado pelos itens; vender/cancelar/devolver kit mexe nos itens).
+  A próxima migração nova deve ser a **049**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
@@ -47,6 +52,28 @@ Dúvidas em aberto antes de usar de verdade:
 - As notas de verdade serão da empresa da cunhada (regime maior que MEI): usar o certificado dela.
 - A API de NF-e da DotCompany **não tem o campo de intermediador** (`infIntermed`), exigido em vendas por marketplace.
   Perguntar ao suporte da DotCompany. A Dados Jah (provedor reserva) envia esse campo.
+
+## Feito em 14/12/2026 (noite), falta testar no site
+- Importar o backup do Bling de novo (depois da 046 e 047): liga as 169 vendas sem cliente, preenche
+  marca/peso/medidas e ajusta a próxima NF-e para a nº 1049 (série 1), a seguinte à última do Bling.
+- Nota de marketplace pela Dotcompany fica **bloqueada** com aviso: a documentação pública dela não mostra
+  o campo do intermediador (infIntermed). Perguntar ao suporte (WhatsApp no site) se aceita e qual o nome
+  do campo; se não aceitar, usar a Dados Jah só com **outra série** (para não repetir número).
+- Financeiro › Taxas de pagamento: cadastrar % e valor fixo de cada forma. A DRE desconta como estimativa.
+  Ainda não lança a taxa no caixa nem separa por maquininha/parcelas (Pix Inter x Pix MP etc.).
+- Pedido novo pergunta "Onde foi a venda?" (PDV entra como Loja física). Relatórios: "Vendas por canal".
+  Vendas antigas do Bling ficam "Não informado".
+- Kits: cadastrar em cada produto KIT (tela do produto › Kit) quais itens vão dentro (68 produtos no Bling).
+
+## Marketplaces (próximo passo, depende do Lucas)
+Ordem: Mercado Livre → Shopee → TikTok Shop. Fases por marketplace: 1) pedidos entram sozinhos;
+2) estoque sai sozinho; 3) nota e etiqueta; 4) anúncios (por último).
+Antes de programar, precisa de:
+- Mercado Livre: criar o app em developers.mercadolivre.com.br (gera App ID e Secret Key; URL de retorno
+  = endereço do Nexo + /settings/marketplaces/callback).
+- Shopee Open Platform e TikTok Shop Partner Center: pedir cadastro de parceiro (demora para aprovar).
+- Saber se usam Mercado Envios Full / Shopee Full (estoque no galpão deles muda a fase 2).
+- Ligação produto ↔ anúncio pelo SKU: conferir se o SKU do anúncio é igual ao código no Nexo.
 
 ## Importação do Bling (14/12/2026)
 

@@ -15,6 +15,13 @@ export function toProductPayload(product: ImportProduct) {
   };
 }
 
+export function toProductDetailsPayload(product: ImportProduct) {
+  return {
+    ref: product.ref, brand: product.brand, weight_kg: product.weightKg,
+    width_cm: product.widthCm, height_cm: product.heightCm, length_cm: product.lengthCm,
+  };
+}
+
 export function toPersonPayload(person: ImportPerson) {
   return {
     ref: person.ref, name: person.name, document: person.document, email: person.email, phone: person.phone,

@@ -59,6 +59,8 @@ export function OrderCreateForm({ data, onCancel }: OrderCreateFormProps) {
           <OrderInfoSection
             paymentMethod={form.paymentMethod}
             onPaymentMethodChange={form.setPaymentMethod}
+            salesChannel={form.salesChannel}
+            onSalesChannelChange={form.setSalesChannel}
             notes={form.notes}
             onNotesChange={form.setNotes}
           />

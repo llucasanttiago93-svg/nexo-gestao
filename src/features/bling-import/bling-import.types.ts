@@ -27,6 +27,11 @@ export interface ImportProduct {
   origin: number;
   active: boolean;
   category: string;
+  brand: string;
+  weightKg: number;
+  widthCm: number;
+  heightCm: number;
+  lengthCm: number;
 }
 
 export interface ImportPerson {

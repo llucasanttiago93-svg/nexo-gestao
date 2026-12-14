@@ -22,6 +22,7 @@ import { Suppliers } from "@/pages/suppliers/Suppliers";
 import { Dashboard } from "@/pages/dashboard/Dashboard";
 import { Finance } from "@/pages/finance/Finance";
 import { Debtors } from "@/pages/finance/Debtors";
+import { PaymentFees } from "@/pages/finance/PaymentFees";
 import { BankReconciliation } from "@/pages/finance/BankReconciliation";
 import { InvoiceDetails } from "@/pages/invoices/InvoiceDetails";
 import { Invoices } from "@/pages/invoices/Invoices";
@@ -112,6 +113,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
 
   { path: "/finance", title: "Financeiro", module: "finance", permission: "finance.view", element: <Finance /> },
   { path: "/finance/debtors", title: "Quem está devendo", module: "finance", permission: "finance.view", element: <Debtors /> },
+  { path: "/finance/payment-fees", title: "Taxas das formas de pagamento", module: "finance", permission: "finance.edit", element: <PaymentFees /> },
   { path: "/finance/reconciliation", title: "Conferir extrato", module: "finance", permission: "finance.create", element: <BankReconciliation /> },
   { path: "/reports", title: "Relatórios", module: "reports", permission: "reports.view", element: <Reports /> },
   { path: "/users", title: "Usuários", module: "users", permission: "users.view", element: <Users /> },

@@ -33,3 +33,6 @@ export const PRODUCT_ORIGINS = [
 
 /** Valor do filtro "Sem categoria" na lista de produtos. */
 export const NO_CATEGORY = "none";
+
+/** Marca, peso e medidas em branco (produto criado por planilha ou nota de compra). */
+export const NO_SHIPPING_INFO = { brand: "", weightKg: 0, widthCm: 0, heightCm: 0, lengthCm: 0 } as const;

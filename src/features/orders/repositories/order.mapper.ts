@@ -19,6 +19,7 @@ export const ORDER_SELECT = `
   shipping,
   total,
   notes,
+  sales_channel,
   import_ref,
   created_at,
   customers (
@@ -54,6 +55,7 @@ export interface OrderRow {
   total: Numeric;
   notes: string | null;
   import_ref?: string | null;
+  sales_channel?: string | null;
   created_at: string;
   customers: { name: string } | { name: string }[] | null;
 }
@@ -89,6 +91,7 @@ export function mapOrder(row: OrderRow): Order {
     shipping: Number(row.shipping),
     total: Number(row.total),
     notes: row.notes,
+    salesChannel: row.sales_channel ?? null,
     blingNumber: row.import_ref?.startsWith("pedido:") ? row.import_ref.slice("pedido:".length) : null,
     createdAt: row.created_at,
   };

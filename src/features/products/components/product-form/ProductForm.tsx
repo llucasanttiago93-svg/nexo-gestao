@@ -2,6 +2,7 @@ import { CategorySelect } from "@/features/products/components/product-form/Cate
 import { MarginHint } from "@/features/products/components/product-form/MarginHint";
 import { NumberField } from "@/features/products/components/product-form/NumberField";
 import { ProductFiscalSection } from "@/features/products/components/product-form/ProductFiscalSection";
+import { ProductShippingSection } from "@/features/products/components/product-form/ProductShippingSection";
 import { ProductField } from "@/features/products/components/product-form/ProductField";
 import { productInputClass } from "@/features/products/components/product-form/product-field.styles";
 import { ProductFormActions } from "@/features/products/components/product-form/ProductFormActions";
@@ -128,6 +129,8 @@ export function ProductForm({
           </ProductField>
         </div>
       </section>
+
+      <ProductShippingSection register={register} errors={errors} />
 
       <ProductFiscalSection register={register} errors={errors} />
 

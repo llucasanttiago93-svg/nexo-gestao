@@ -7,6 +7,7 @@ import {
   useDefaultReportPeriodQuery,
   useDreReportQuery,
   usePaymentMethodReportQuery,
+  useSalesChannelReportQuery,
   useProductSalesReportQuery,
   useReportSummaryQuery,
   useRevenueReportQuery,
@@ -67,6 +68,7 @@ export function useReportsPage() {
     canExport: Boolean(products.data && customers.data),
     categories: useCategorySalesReportQuery(effectiveFilters),
     paymentMethods: usePaymentMethodReportQuery(effectiveFilters),
+    salesChannels: useSalesChannelReportQuery(effectiveFilters),
     dre: useDreReportQuery(effectiveFilters),
   };
 }

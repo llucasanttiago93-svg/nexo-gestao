@@ -15,6 +15,7 @@ import {
   History,
   LayoutDashboard,
   Package,
+  Percent,
   ScanBarcode,
   Settings,
   ShoppingCart,
@@ -84,6 +85,7 @@ export const MAIN_NAVIGATION: NavigationSection[] = [
     items: [
       { to: "/finance", label: "Contas e lançamentos", shortLabel: "Financeiro", icon: CircleDollarSign, module: "finance", permission: "finance.view" },
       { to: "/finance/debtors", label: "Quem está devendo", icon: HandCoins, module: "finance", permission: "finance.view" },
+      { to: "/finance/payment-fees", label: "Taxas de pagamento", icon: Percent, module: "finance", permission: "finance.edit" },
       { to: "/finance/reconciliation", label: "Conferir extrato", icon: Landmark, module: "finance", permission: "finance.create" },
       { to: "/reports", label: "Relatórios", icon: BarChart3, module: "reports", permission: "reports.view" },
     ],

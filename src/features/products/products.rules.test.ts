@@ -89,6 +89,7 @@ describe("calculateMargin", () => {
 describe("toDuplicateValues", () => {
   it("limpa código, código de barras e estoque", () => {
     const copy = toDuplicateValues({
+      brand: "", weightKg: 0, widthCm: 0, heightCm: 0, lengthCm: 0,
       id: "p", name: "Camisa", sku: "CAM", categoryId: "c", category: "Roupas", price: 50, costPrice: 20, stock: 9, minStock: 1,
       status: "active", createdAt: "", parentId: null, variationAttributes: null, hasVariations: false,
       barcode: "7891234567895", ncm: "61091000", cest: null, unit: "UN", origin: 0, icmsSt: false,

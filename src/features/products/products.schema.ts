@@ -59,6 +59,13 @@ export const productSchema = z.object({
   origin: z.number().int().min(0).max(8),
 
   icmsSt: z.boolean(),
+
+  /** Para frete e marketplaces. Opcionais (0 = não informado). */
+  brand: z.string().trim().max(60, "A marca pode ter no máximo 60 letras."),
+  weightKg: z.number({ message: "Informe o peso em kg (ou 0)." }).min(0, "O peso não pode ser negativo.").max(1000, "Confira o peso: está em kg?"),
+  widthCm: z.number({ message: "Informe a largura em cm (ou 0)." }).min(0, "A medida não pode ser negativa.").max(500, "Confira a medida: está em cm?"),
+  heightCm: z.number({ message: "Informe a altura em cm (ou 0)." }).min(0, "A medida não pode ser negativa.").max(500, "Confira a medida: está em cm?"),
+  lengthCm: z.number({ message: "Informe o comprimento em cm (ou 0)." }).min(0, "A medida não pode ser negativa.").max(500, "Confira a medida: está em cm?"),
 });
 
 export type ProductFormData = z.infer<typeof productSchema>;

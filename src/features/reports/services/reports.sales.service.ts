@@ -5,6 +5,7 @@ import {
   findReportOrders,
 } from "@/features/reports/repositories/report-orders.repository";
 import { findProductCategories } from "@/features/reports/repositories/report-products.repository";
+import { groupSalesChannels, type SalesChannelReport } from "@/features/reports/reports.channel.rules";
 import { getProductCostMap } from "@/features/reports/services/report-sources.service";
 import { uniqueIds } from "@/features/reports/services/reports.calculations";
 import {
@@ -54,6 +55,10 @@ export async function getCategorySalesReport(filters: ReportFilters): Promise<Ca
   const categoryByProduct = new Map(products.map((product) => [product.id, product]));
 
   return groupCategorySales(items, categoryByProduct);
+}
+
+export async function getSalesChannelReport(filters: ReportFilters): Promise<SalesChannelReport[]> {
+  return groupSalesChannels(await findReportOrders(await getCurrentOrganizationId(), filters));
 }
 
 export async function getPaymentMethodReport(filters: ReportFilters): Promise<PaymentMethodReport[]> {

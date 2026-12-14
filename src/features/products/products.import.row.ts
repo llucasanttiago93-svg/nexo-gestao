@@ -1,4 +1,4 @@
-import { PRODUCT_UNIT_VALUES, type ProductUnit } from "@/features/products/products.constants";
+import { NO_SHIPPING_INFO, PRODUCT_UNIT_VALUES, type ProductUnit } from "@/features/products/products.constants";
 import { parseImportNumber, type ImportColumns, type ImportField } from "@/features/products/products.import.rules";
 import { isValidCest, isValidGtin, isValidNcm, onlyDigits } from "@/features/products/products.rules";
 import { productSchema, type ProductFormData } from "@/features/products/products.schema";
@@ -57,6 +57,7 @@ export function buildImportRow(cells: string[], columns: ImportColumns, line: nu
   const origin = parseImportNumber(get("origin")) ?? 0;
 
   const candidate: ProductFormData = {
+    ...NO_SHIPPING_INFO,
     name: get("name"),
     sku: get("sku"),
     categoryId: "",

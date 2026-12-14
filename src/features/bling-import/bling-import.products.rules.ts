@@ -17,6 +17,12 @@ function cleanOrigin(text: string): number {
   return Number.isInteger(origin) && origin >= 0 && origin <= 8 ? origin : 0;
 }
 
+/** Medida do Bling em cm; quando o produto está em "Metros", converte. */
+function toCentimeters(text: string | undefined, unit: string): number {
+  const value = Math.max(parseBlingNumber(text), 0);
+  return Math.round(value * (unit.toLowerCase().startsWith("metro") ? 100 : 1) * 10) / 10;
+}
+
 function toProduct(record: BlingRecord, active: boolean): ImportProduct {
   const ncm = onlyDigits(record["ncm"]);
   const cest = onlyDigits(record["cest"]);
@@ -35,6 +41,11 @@ function toProduct(record: BlingRecord, active: boolean): ImportProduct {
     origin: cleanOrigin(record["origem"] ?? ""),
     active,
     category: record["categoria do produto"] ?? "",
+    brand: record["marca"] ?? "",
+    weightKg: Math.max(parseBlingNumber(record["peso bruto (kg)"]) || parseBlingNumber(record["peso liquido (kg)"]), 0),
+    widthCm: toCentimeters(record["largura do produto"], record["unidade de medida"] ?? ""),
+    heightCm: toCentimeters(record["altura do produto"], record["unidade de medida"] ?? ""),
+    lengthCm: toCentimeters(record["profundidade do produto"], record["unidade de medida"] ?? ""),
   };
 }
 

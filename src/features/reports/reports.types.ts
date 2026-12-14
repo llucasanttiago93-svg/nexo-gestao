@@ -74,7 +74,10 @@ export interface PaymentMethodReport {
 
 export interface DreReport {
   revenue: number;
+  /** Devoluções + taxas das formas de pagamento. */
   deductions: number;
+  /** Taxas estimadas (cadastradas em Financeiro › Taxas de pagamento). */
+  paymentFees: number;
   netRevenue: number;
   costOfGoods: number;
   grossProfit: number;

@@ -28,6 +28,8 @@ export interface Order {
   shipping: number;
   total: number;
   notes: string | null;
+  /** Onde a venda aconteceu (loja, WhatsApp, Shopee...); null = não informado. */
+  salesChannel: string | null;
   /** Número do pedido no Bling (vendas importadas); null nas feitas no Nexo. */
   blingNumber?: string | null;
   createdAt: string;

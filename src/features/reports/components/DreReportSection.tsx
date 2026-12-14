@@ -84,8 +84,9 @@ export function DreReportSection({ dre, isLoading }: DreReportSectionProps) {
           )}
         </div>
 
-        <div className="grid gap-4 border-t border-slate-200 p-5 sm:grid-cols-3">
-          <DreLine label="Devoluções" value={money("deductions")} />
+        <div className="grid gap-4 border-t border-slate-200 p-5 sm:grid-cols-4">
+          <DreLine label="Devoluções" value={formatCurrency((dre?.deductions ?? 0) - (dre?.paymentFees ?? 0))} />
+          <DreLine label="Taxas de pagamento (estimadas)" value={money("paymentFees")} />
           <DreLine label="Custo dos produtos" value={money("costOfGoods")} />
           <DreLine label="Despesas pagas" value={money("operatingExpenses")} />
         </div>

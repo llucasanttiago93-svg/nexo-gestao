@@ -6,6 +6,7 @@ import {
   getCategorySalesReport,
   getCustomerSalesReport,
   getPaymentMethodReport,
+  getSalesChannelReport,
   getProductSalesReport,
 } from "@/features/reports/services/reports.sales.service";
 import {
@@ -50,6 +51,9 @@ export const useCategorySalesReportQuery = (filters: ReportFilters) =>
 
 export const usePaymentMethodReportQuery = (filters: ReportFilters) =>
   useReportQuery(reportsKeys.paymentMethods(filters), filters, getPaymentMethodReport);
+
+export const useSalesChannelReportQuery = (filters: ReportFilters) =>
+  useReportQuery(reportsKeys.salesChannels(filters), filters, getSalesChannelReport);
 
 export const useDreReportQuery = (filters: ReportFilters) =>
   useReportQuery(reportsKeys.dre(filters), filters, getDreReport);

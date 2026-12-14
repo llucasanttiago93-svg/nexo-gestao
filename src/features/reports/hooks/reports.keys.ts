@@ -9,6 +9,7 @@ export const reportsKeys = {
   customers: (filters: ReportFilters) => [...reportsKeys.all, "customers", filters] as const,
   categories: (filters: ReportFilters) => [...reportsKeys.all, "categories", filters] as const,
   paymentMethods: (filters: ReportFilters) => [...reportsKeys.all, "payment-methods", filters] as const,
+  salesChannels: (filters: ReportFilters) => [...reportsKeys.all, "sales-channels", filters] as const,
   dre: (filters: ReportFilters) => [...reportsKeys.all, "dre", filters] as const,
   defaultPeriod: () => [...reportsKeys.all, "default-period"] as const,
 };

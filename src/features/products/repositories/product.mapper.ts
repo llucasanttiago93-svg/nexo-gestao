@@ -24,6 +24,11 @@ export const PRODUCT_SELECT = `
   unit,
   origin,
   icms_st,
+  brand,
+  weight_kg,
+  width_cm,
+  height_cm,
+  length_cm,
   categories (
     name
   )
@@ -51,6 +56,11 @@ export interface ProductRow {
   unit: string;
   origin: number;
   icms_st: boolean | null;
+  brand: string | null;
+  weight_kg: number | null;
+  width_cm: number | null;
+  height_cm: number | null;
+  length_cm: number | null;
   categories: CategoryRelation;
 }
 
@@ -69,6 +79,11 @@ export interface ProductWritePayload {
   unit: string;
   origin: number;
   icms_st: boolean;
+  brand: string | null;
+  weight_kg: number;
+  width_cm: number;
+  height_cm: number;
+  length_cm: number;
 }
 
 function getCategoryName(categories: CategoryRelation): string {
@@ -105,6 +120,11 @@ export function mapProduct(row: ProductRow): Product {
     unit: row.unit,
     origin: row.origin,
     icmsSt: row.icms_st ?? false,
+    brand: row.brand ?? "",
+    weightKg: Number(row.weight_kg ?? 0),
+    widthCm: Number(row.width_cm ?? 0),
+    heightCm: Number(row.height_cm ?? 0),
+    lengthCm: Number(row.length_cm ?? 0),
   };
 }
 
@@ -132,5 +152,10 @@ export function toProductUpdatePayload(
     unit: product.unit,
     origin: product.origin,
     icms_st: product.icmsSt,
+    brand: product.brand.trim() || null,
+    weight_kg: product.weightKg,
+    width_cm: product.widthCm,
+    height_cm: product.heightCm,
+    length_cm: product.lengthCm,
   };
 }

@@ -8,7 +8,7 @@ import type { OrderDetails } from "@/features/orders/orders.types";
 const order: OrderDetails = {
   id: "o1", organizationId: "org", orderNumber: 42, customerId: "c1", customerName: "Ana <Silva>",
   status: "completed", paymentStatus: "paid", paymentMethod: "pix", subtotal: 100, discount: 10, shipping: 0, total: 90,
-  notes: null, createdAt: "2026-12-14T12:00:00Z",
+  notes: null, salesChannel: "store", createdAt: "2026-12-14T12:00:00Z",
   items: [{ id: "i1", orderId: "o1", productId: "p1", productName: "Camisa", sku: "CAM", quantity: 2, unitPrice: 50, totalPrice: 100, createdAt: "" }],
 };
 

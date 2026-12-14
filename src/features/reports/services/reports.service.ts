@@ -20,7 +20,9 @@ import {
   toNumber,
   uniqueIds,
 } from "@/features/reports/services/reports.calculations";
-import { calculateCostOfGoods } from "@/features/reports/services/reports.sales.calculations";
+import { calculateCostOfGoods, paymentParts } from "@/features/reports/services/reports.sales.calculations";
+import { estimateFees } from "@/features/payment-fees/payment-fees.rules";
+import { getPaymentFees } from "@/features/payment-fees/services/payment-fees.service";
 
 import type {
   CashFlowReportPoint,
@@ -72,7 +74,9 @@ export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
   // O que voltou para o estoque não é custo de mercadoria vendida.
   const returnedCost = [...returned.quantities].reduce((sum, [id, quantity]) => sum + (costByProduct.get(id) ?? 0) * quantity, 0);
   const costOfGoods = Math.max(calculateCostOfGoods(items, costByProduct) - returnedCost, 0);
-  const netRevenue = summary.revenue - summary.returns;
+  const fees = await getPaymentFees().catch(() => []);
+  const paymentFees = estimateFees(orders.flatMap(paymentParts), fees);
+  const netRevenue = summary.revenue - summary.returns - paymentFees;
   const grossProfit = netRevenue - costOfGoods;
   const expenses = summarizeExpenses(
     await findExpensesPaidBetween(organizationId, filters),
@@ -82,7 +86,8 @@ export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
 
   return {
     revenue: summary.revenue,
-    deductions: summary.returns,
+    deductions: summary.returns + paymentFees,
+    paymentFees,
     netRevenue,
     costOfGoods,
     grossProfit,

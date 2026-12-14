@@ -11,7 +11,9 @@ export function toRecords(rows: string[][]): BlingRecord[] {
   return body.map((cells) => {
     const record: BlingRecord = {};
     keys.forEach((key, index) => {
-      record[key] = (cells[index] ?? "").replace(/\t/g, "").trim();
+      const value = (cells[index] ?? "").replace(/\t/g, "").trim();
+      // Coluna repetida (ex.: "Marca" e "marca"): a vazia não apaga a preenchida.
+      if (value || !(key in record)) record[key] = value;
     });
     return record;
   });

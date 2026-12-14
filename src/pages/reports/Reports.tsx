@@ -5,6 +5,7 @@ import { CategorySalesReport } from "@/features/reports/components/CategorySales
 import { CustomerSalesReport } from "@/features/reports/components/CustomerSalesReport";
 import { DreReportSection } from "@/features/reports/components/DreReportSection";
 import { PaymentMethodReport } from "@/features/reports/components/PaymentMethodReport";
+import { SalesChannelReport } from "@/features/reports/components/SalesChannelReport";
 import { ProductSalesReport } from "@/features/reports/components/ProductSalesReport";
 import { ReportFilters } from "@/features/reports/components/ReportFilters";
 import { ReportsHeader } from "@/features/reports/components/ReportsHeader";
@@ -54,6 +55,7 @@ export default function Reports() {
             data={reports.paymentMethods.data ?? []}
             isLoading={reports.paymentMethods.isLoading}
           />
+          <SalesChannelReport data={reports.salesChannels.data ?? []} isLoading={reports.salesChannels.isLoading} />
         </section>
 
         <DreReportSection dre={reports.dre.data} isLoading={reports.dre.isLoading} />

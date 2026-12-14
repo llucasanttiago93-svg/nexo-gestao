@@ -34,3 +34,21 @@ export const ORDER_STATUS_LABELS = {
   completed: "Concluído",
   cancelled: "Cancelado",
 } as const;
+
+/** Onde a venda aconteceu. Ajuda a ver quanto cada canal vende e, depois, ligar os marketplaces. */
+export const SALES_CHANNEL_OPTIONS = [
+  { value: "store", label: "Loja física" },
+  { value: "whatsapp", label: "WhatsApp ou telefone" },
+  { value: "site", label: "Site próprio" },
+  { value: "instagram", label: "Instagram" },
+  { value: "mercado_livre", label: "Mercado Livre" },
+  { value: "shopee", label: "Shopee" },
+  { value: "tiktok", label: "TikTok Shop" },
+  { value: "other", label: "Outro" },
+] as const;
+
+export type SalesChannel = (typeof SALES_CHANNEL_OPTIONS)[number]["value"];
+
+export function getSalesChannelLabel(channel: string | null | undefined): string {
+  return SALES_CHANNEL_OPTIONS.find((option) => option.value === channel)?.label ?? "Não informado";
+}

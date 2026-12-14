@@ -2,6 +2,7 @@ import {
   toBillPayload,
   toOrderPayload,
   toPersonPayload,
+  toProductDetailsPayload,
   toProductPayload,
   toPurchasePayload,
 } from "@/features/bling-import/repositories/bling-import.mapper";
@@ -58,6 +59,8 @@ export async function runBlingImport(plan: ImportPlan, onProgress: (progress: Im
   const steps = buildSteps(plan);
 
   for (const step of steps.slice(0, 3)) result[step.key] = await runStep(step, onProgress);
+  const details = plan.products.map(toProductDetailsPayload);
+  await runStep({ key: "products", fn: "bling_import_product_details", rows: details, batch: 200 }, () => undefined);
 
   onProgress({ step: "finance", done: 0, total: 1 });
   result.finance = await callBlingFinanceSetup(plan.finance);

@@ -1,5 +1,5 @@
 import { CalendarDays, CreditCard, User } from "lucide-react";
-import { getPaymentMethodLabel } from "@/features/orders/orders.constants";
+import { getPaymentMethodLabel, getSalesChannelLabel } from "@/features/orders/orders.constants";
 import { useNavigate } from "react-router-dom";
 
 import { formatShortDate } from "@/features/orders/components/order-details/order-details.format";
@@ -64,6 +64,10 @@ export function OrderSidebar({ order }: { order: Order }) {
           <p className="mt-1 text-sm font-medium text-[var(--color-text-primary)]">
             {formatShortDate(order.createdAt)}
           </p>
+        </div>
+        <div className="mt-4">
+          <p className="text-xs text-[var(--color-text-muted)]">Onde foi a venda</p>
+          <p className="mt-1 text-sm font-medium text-[var(--color-text-primary)]">{getSalesChannelLabel(order.salesChannel)}</p>
         </div>
       </SidebarCard>
     </aside>

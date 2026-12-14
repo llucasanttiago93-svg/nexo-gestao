@@ -27,6 +27,14 @@ export interface Product {
   unit: string;
   /** Origem da mercadoria (0 = nacional ... 8). */
   origin: number;
+  /** Marca ("" = sem marca). */
+  brand: string;
+  /** Peso com embalagem, em kg (0 = não informado). Usado no frete. */
+  weightKg: number;
+  /** Medidas da embalagem, em cm (0 = não informado). */
+  widthCm: number;
+  heightCm: number;
+  lengthCm: number;
   /** Substituição tributária: o ICMS já foi pago antes (pelo fornecedor/fabricante). */
   icmsSt: boolean;
 }

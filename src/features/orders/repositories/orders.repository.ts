@@ -97,7 +97,8 @@ export async function findOrderItems(orderId: string): Promise<OrderItem[]> {
 
 type OrderStatusFields =
   | { status: OrderStatus }
-  | { payment_status: PaymentStatus };
+  | { payment_status: PaymentStatus }
+  | { sales_channel: string | null };
 
 export async function updateOrderFields(
   scope: TenantScope,

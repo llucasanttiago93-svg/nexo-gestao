@@ -22,6 +22,11 @@ const EMPTY_PRODUCT: ProductFormData = {
   unit: "UN",
   origin: 0,
   icmsSt: false,
+  brand: "",
+  weightKg: 0,
+  widthCm: 0,
+  heightCm: 0,
+  lengthCm: 0,
 };
 
 /** Estado do formulário de produto, recarregado quando os valores iniciais mudam. */

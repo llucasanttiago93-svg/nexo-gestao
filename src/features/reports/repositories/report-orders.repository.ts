@@ -6,6 +6,7 @@ export interface ReportOrderRow {
   id: string;
   customer_id: string | null;
   payment_method: string | null;
+  sales_channel?: string | null;
   total: number | string;
   discount: number | string;
   shipping: number | string;
@@ -38,7 +39,7 @@ export async function findReportOrders(
 ): Promise<ReportOrderRow[]> {
   let query = supabase
     .from("orders")
-    .select("id, customer_id, payment_method, total, discount, shipping, created_at, status, payment_status, order_payments(method, amount)")
+    .select("id, customer_id, payment_method, sales_channel, total, discount, shipping, created_at, status, payment_status, order_payments(method, amount)")
     .eq("organization_id", organizationId)
     .gte("created_at", `${filters.startDate}T00:00:00`)
     .lte("created_at", `${filters.endDate}T23:59:59`)

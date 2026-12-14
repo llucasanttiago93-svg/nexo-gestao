@@ -3,13 +3,16 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 
 import { ORDER_LABEL_CLASS } from "@/features/orders/components/order-create/order-create.styles";
-import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_OPTIONS } from "@/features/orders/orders.constants";
+import { PAYMENT_METHOD_LABELS, PAYMENT_METHOD_OPTIONS, SALES_CHANNEL_OPTIONS } from "@/features/orders/orders.constants";
 
 interface OrderInfoSectionProps {
   paymentMethod: string;
   onPaymentMethodChange: (value: string) => void;
   notes: string;
   onNotesChange: (value: string) => void;
+  /** Sem estes dois, o campo "Onde foi a venda" não aparece (ex.: orçamento). */
+  salesChannel?: string;
+  onSalesChannelChange?: (value: string) => void;
   title?: string;
 }
 
@@ -49,11 +52,29 @@ function PaymentMethodPicker({ value, onChange }: { value: string; onChange: (va
   );
 }
 
+function SalesChannelSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <label htmlFor="sales-channel" className={ORDER_LABEL_CLASS}>Onde foi a venda?</label>
+      <select
+        id="sales-channel"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        {SALES_CHANNEL_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </div>
+  );
+}
+
 export function OrderInfoSection({
   paymentMethod,
   onPaymentMethodChange,
   notes,
   onNotesChange,
+  salesChannel,
+  onSalesChannelChange,
   title = "Informações do pedido",
 }: OrderInfoSectionProps) {
   return (
@@ -64,6 +85,10 @@ export function OrderInfoSection({
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <PaymentMethodPicker value={paymentMethod} onChange={onPaymentMethodChange} />
+
+        {salesChannel !== undefined && onSalesChannelChange && (
+          <SalesChannelSelect value={salesChannel} onChange={onSalesChannelChange} />
+        )}
 
         <div>
           <label htmlFor="notes" className={ORDER_LABEL_CLASS}>Observações</label>

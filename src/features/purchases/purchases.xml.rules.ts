@@ -1,4 +1,4 @@
-import { PRODUCT_UNIT_VALUES, type ProductUnit } from "@/features/products/products.constants";
+import { NO_SHIPPING_INFO, PRODUCT_UNIT_VALUES, type ProductUnit } from "@/features/products/products.constants";
 import { isValidCest, isValidGtin, isValidNcm } from "@/features/products/products.rules";
 
 import type { ProductFormData } from "@/features/products/products.schema";
@@ -40,6 +40,7 @@ const valid = (value: string | null, check: (digits: string) => boolean) => (val
 export function toNewProductData(item: XmlItem, markupPercent: number): ProductFormData {
   const unit = item.unit as ProductUnit;
   return {
+    ...NO_SHIPPING_INFO,
     name: item.name,
     sku: item.code.trim().length >= 2 ? item.code.trim() : "",
     categoryId: "",

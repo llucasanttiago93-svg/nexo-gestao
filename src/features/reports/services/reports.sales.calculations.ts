@@ -115,7 +115,7 @@ export function groupCategorySales(
 }
 
 /** Partes da venda por forma: a venda dividida conta em cada forma usada, com o valor de cada parte. */
-function paymentParts(order: ReportOrderRow): { method: string; amount: number }[] {
+export function paymentParts(order: ReportOrderRow): { method: string; amount: number }[] {
   const parts = order.order_payments ?? [];
   if (parts.length > 1) return parts.map((part) => ({ method: part.method, amount: toNumber(part.amount) }));
   return [{ method: order.payment_method?.trim() || "Não informado", amount: toNumber(order.total) }];

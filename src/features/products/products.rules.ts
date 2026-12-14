@@ -68,6 +68,11 @@ export function toProductFormValues(product: Product): ProductFormData {
     unit: toProductUnit(product.unit),
     origin: product.origin,
     icmsSt: product.icmsSt,
+    brand: product.brand,
+    weightKg: product.weightKg,
+    widthCm: product.widthCm,
+    heightCm: product.heightCm,
+    lengthCm: product.lengthCm,
   };
 }
 

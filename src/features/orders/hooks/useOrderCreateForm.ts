@@ -28,6 +28,7 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
   const [shipping, setShipping] = useState(start.shipping);
   const [paymentMethod, setPaymentMethod] = useState(start.paymentMethod ?? "pix");
   const [notes, setNotes] = useState(start.notes);
+  const [salesChannel, setSalesChannel] = useState("store");
 
   const canSubmit = Boolean(customerId) && cart.items.length > 0;
 
@@ -44,6 +45,7 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
         shipping,
         paymentMethod: paymentMethod || null,
         notes,
+        salesChannel,
       });
 
       navigate(`/orders/${orderId}`);
@@ -63,6 +65,8 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
     setPaymentMethod,
     notes,
     setNotes,
+    salesChannel,
+    setSalesChannel,
     discount,
     setDiscount: (value: string) => setDiscount(parseAmount(value)),
     shipping,

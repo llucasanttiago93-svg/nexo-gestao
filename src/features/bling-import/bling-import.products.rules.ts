@@ -41,10 +41,12 @@ function toProduct(record: BlingRecord, active: boolean): ImportProduct {
 /**
  * Produtos ativos e inativos entram. Excluídos no Bling só entram (como inativos)
  * se aparecem em alguma venda, para o histórico apontar para o produto.
- * Código repetido: o primeiro fica com ele; os outros recebem um código novo.
+ * Código ou código de barras repetido: o primeiro fica com ele; nos outros, o código
+ * é gerado de novo e o código de barras fica vazio (o Nexo não aceita repetido).
  */
 export function buildProducts(records: BlingRecord[], soldNames: Set<string>): { products: ImportProduct[]; skipped: number } {
   const usedSkus = new Set<string>();
+  const usedBarcodes = new Set<string>();
   const products: ImportProduct[] = [];
   let skipped = 0;
 
@@ -60,6 +62,8 @@ export function buildProducts(records: BlingRecord[], soldNames: Set<string>): {
     const product = toProduct(record, status === "ativo");
     if (product.sku && usedSkus.has(product.sku)) product.sku = "";
     if (product.sku) usedSkus.add(product.sku);
+    if (product.barcode && usedBarcodes.has(product.barcode)) product.barcode = "";
+    if (product.barcode) usedBarcodes.add(product.barcode);
     products.push(product);
   }
 

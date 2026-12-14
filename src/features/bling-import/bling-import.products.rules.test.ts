@@ -25,10 +25,10 @@ describe("buildProducts", () => {
     ];
     const result = buildProducts(records, new Set(["vendido"]));
     expect(result.skipped).toBe(1);
-    expect(result.products.map((p) => [p.ref, p.active, p.sku])).toEqual([
-      ["produto:1", true, "SKU1"],
-      ["produto:3", false, ""],
-      ["produto:4", false, ""],
+    expect(result.products.map((p) => [p.ref, p.active, p.sku, p.barcode])).toEqual([
+      ["produto:1", true, "SKU1", "7891234567895"],
+      ["produto:3", false, "", ""],
+      ["produto:4", false, "", ""],
     ]);
   });
 });

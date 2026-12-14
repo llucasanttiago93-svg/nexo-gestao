@@ -3,9 +3,13 @@ import { Filter, X } from "lucide-react";
 import { useProductCategoryOptions } from "@/features/categories/hooks/categories.queries";
 import { NO_CATEGORY } from "@/features/products/products.constants";
 
+import type { ProductStockFilter } from "@/features/products/products.types";
+
 interface ProductFiltersProps {
   categoryId: string;
   status: "all" | "active" | "inactive";
+  stock: ProductStockFilter;
+  onStockChange: (stock: ProductStockFilter) => void;
   onCategoryChange: (categoryId: string) => void;
   onStatusChange: (status: "all" | "active" | "inactive") => void;
   onClear: () => void;
@@ -14,13 +18,15 @@ interface ProductFiltersProps {
 export function ProductFilters({
   categoryId,
   status,
+  stock,
+  onStockChange,
   onCategoryChange,
   onStatusChange,
   onClear,
 }: ProductFiltersProps) {
   const { options, isLoading: isLoadingCategories } = useProductCategoryOptions();
 
-  const hasFilters = categoryId !== "" || status !== "all";
+  const hasFilters = categoryId !== "" || status !== "all" || stock !== "all";
 
   return (
     <div className="flex flex-col gap-3 border-t border-[var(--color-border-light)] pt-3 sm:flex-row sm:items-center">
@@ -67,6 +73,17 @@ export function ProductFilters({
         <option value="all">Todos os status</option>
         <option value="active">Ativos</option>
         <option value="inactive">Inativos</option>
+      </select>
+
+      <select
+        aria-label="Estoque"
+        value={stock}
+        onChange={(event) => onStockChange(event.target.value as ProductStockFilter)}
+        className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100 sm:w-60"
+      >
+        <option value="all">Qualquer estoque</option>
+        <option value="low">Estoque baixo (no mínimo ou zerado)</option>
+        <option value="out">Sem estoque</option>
       </select>
 
       {hasFilters && (

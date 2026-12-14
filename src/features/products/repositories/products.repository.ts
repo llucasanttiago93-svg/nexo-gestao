@@ -17,7 +17,7 @@ import type {
 } from "@/features/products/products.types";
 import type { PageWindow } from "@/utils/pagination";
 
-type ProductFilters = Pick<GetProductsParams, "search" | "status" | "includeVariations"> & {
+type ProductFilters = Pick<GetProductsParams, "search" | "status" | "stock" | "includeVariations"> & {
   /** Lista de categorias aceitas; null = só os sem categoria; vazio/ausente = todas. */
   categoryIds?: string[] | null;
 };
@@ -29,6 +29,12 @@ interface ProductOwner {
 
 function toProduct(data: unknown): Product {
   return mapProduct(data as ProductRow);
+}
+
+/** O estoque de um produto com variações fica nas variações: o filtro olha cada variação. */
+function applyStockFilter<Q extends { eq: (column: string, value: unknown) => Q; lte: (column: string, value: unknown) => Q }>(query: Q, low: boolean): Q {
+  const withoutParents = query.eq("has_variations", false);
+  return low ? withoutParents.eq("is_low_stock", true) : withoutParents.lte("stock", 0);
 }
 
 export async function findProductsPage(
@@ -43,9 +49,11 @@ export async function findProductsPage(
 
   const search = filters.search?.trim();
 
+  const byStock = filters.stock && filters.stock !== "all";
+
   if (search) {
     query = query.or(`name.ilike.%${search}%,sku.ilike.%${search}%,barcode.ilike.%${search}%`);
-  } else if (!filters.includeVariations) {
+  } else if (!filters.includeVariations && !byStock) {
     // Sem busca, a lista mostra só os produtos principais; as variações ficam dentro deles.
     query = query.is("parent_id", null);
   }
@@ -59,6 +67,8 @@ export async function findProductsPage(
   if (filters.status && filters.status !== "all") {
     query = query.eq("status", filters.status);
   }
+
+  if (byStock) query = applyStockFilter(query, filters.stock === "low");
 
   const { data, error, count } = await query
     .order("created_at", { ascending: false })

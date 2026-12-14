@@ -96,6 +96,7 @@ export async function findLowestStockProducts(
     .select("id, name, stock, min_stock")
     .eq("organization_id", scope.organizationId)
     .eq("has_variations", false)
+    .eq("status", "active")
     .order("stock", { ascending: true })
     .limit(limit);
 

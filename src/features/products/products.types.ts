@@ -34,11 +34,15 @@ export interface Product {
 export type VariationAttributes = Record<string, string>;
 export type ProductStatusFilter = "active" | "inactive" | "all";
 
+export type ProductStockFilter = "all" | "low" | "out";
+
 export interface GetProductsParams {
   search?: string;
   /** Id da categoria (inclui as subcategorias) ou "none" para os sem categoria. */
   categoryId?: string;
   status?: ProductStatusFilter;
+  /** "out" = zerado; "low" = no estoque mínimo ou abaixo (zerado entra). */
+  stock?: ProductStockFilter;
   /** Lista também as variações (por padrão, só os produtos principais). */
   includeVariations?: boolean;
   page?: number;

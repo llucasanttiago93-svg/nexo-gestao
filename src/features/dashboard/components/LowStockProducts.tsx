@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   Package,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import type { DashboardProduct } from "@/features/dashboard/dashboard.types";
 
@@ -23,6 +24,10 @@ export function LowStockProducts({
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             Produtos que precisam de atenção.
           </p>
+          <div className="mt-1 flex gap-3 text-sm font-medium">
+            <Link to="/products?stock=low" className="text-[var(--color-primary)] hover:underline">Ver todos</Link>
+            <Link to="/purchases/reorder" className="text-[var(--color-primary)] hover:underline">O que comprar</Link>
+          </div>
         </div>
 
         <div className="rounded-lg bg-amber-50 p-2 text-amber-600">

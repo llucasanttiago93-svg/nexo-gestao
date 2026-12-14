@@ -74,6 +74,8 @@ export function Products() {
           <ProductFilters
             categoryId={list.filters.categoryId}
             status={list.filters.status}
+            stock={list.filters.stock}
+            onStockChange={list.setStock}
             onCategoryChange={list.setCategoryId}
             onStatusChange={list.setStatus}
             onClear={list.clearFilters}

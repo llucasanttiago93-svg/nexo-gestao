@@ -7,6 +7,7 @@ import { PageTitle } from "@/components/ui/PageTitle";
 import { DeleteProductModal } from "@/features/products/components/DeleteProductModal";
 import { ProductDangerZone } from "@/features/products/components/ProductDangerZone";
 import { ProductForm } from "@/features/products/components/product-form/ProductForm";
+import { ProductKitSection } from "@/features/products/components/kit/ProductKitSection";
 import { ProductStockSection } from "@/features/inventory/components/ProductStockSection";
 import { ProductVariationsSection } from "@/features/products/components/variations/ProductVariationsSection";
 import { VariationParentNotice } from "@/features/products/components/variations/VariationParentNotice";
@@ -17,7 +18,14 @@ import { toDuplicateValues, toProductFormValues } from "@/features/products/prod
 import { getErrorMessage } from "@/utils/errors";
 
 import type { ProductFormData } from "@/features/products/products.schema";
+import type { Product } from "@/features/products/products.types";
 import { Can } from "@/features/permissions/components/Can";
+
+function getStockLabel(product: Product): string {
+  if (product.hasVariations) return "Estoque (soma das variações)";
+  if (product.isKit) return "Estoque (quantos kits dá para montar)";
+  return "Estoque (mude em Ajustar estoque)";
+}
 
 export function ProductEdit() {
   const navigate = useNavigate();
@@ -99,12 +107,18 @@ export function ProductEdit() {
           onCancel={goBack}
           isSubmitting={updateProductMutation.isPending}
           lockStock
-          stockLabel={product.hasVariations ? "Estoque (soma das variações)" : "Estoque (mude em Ajustar estoque)"}
+          stockLabel={getStockLabel(product)}
         />
 
-        {!product.hasVariations && <ProductStockSection productId={product.id} stock={product.stock} />}
+        {!product.hasVariations && !product.isKit && <ProductStockSection productId={product.id} stock={product.stock} />}
 
-        {!product.parentId && <ProductVariationsSection product={product} />}
+        {!product.parentId && !product.hasVariations && (
+          <Can permission="products.edit">
+            <ProductKitSection productId={product.id} />
+          </Can>
+        )}
+
+        {!product.parentId && !product.isKit && <ProductVariationsSection product={product} />}
 
         <Can permission="products.delete">
           <ProductDangerZone onDelete={() => setDeleteModalOpen(true)} />

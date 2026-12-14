@@ -9,7 +9,8 @@ export type StockMovementType =
   | "return"
   | "manual_in"
   | "loss"
-  | "internal_use";
+  | "internal_use"
+  | "kit";
 
 /** Movimento lançado à mão na tela Estoque: entrada avulsa ou saída que não é venda. */
 export type ManualMovementKind = "manual_in" | "loss" | "internal_use";

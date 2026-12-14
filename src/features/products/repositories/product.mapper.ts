@@ -24,6 +24,7 @@ export const PRODUCT_SELECT = `
   unit,
   origin,
   icms_st,
+  is_kit,
   brand,
   weight_kg,
   width_cm,
@@ -56,6 +57,7 @@ export interface ProductRow {
   unit: string;
   origin: number;
   icms_st: boolean | null;
+  is_kit: boolean | null;
   brand: string | null;
   weight_kg: number | null;
   width_cm: number | null;
@@ -120,6 +122,7 @@ export function mapProduct(row: ProductRow): Product {
     unit: row.unit,
     origin: row.origin,
     icmsSt: row.icms_st ?? false,
+    isKit: row.is_kit ?? false,
     brand: row.brand ?? "",
     weightKg: Number(row.weight_kg ?? 0),
     widthCm: Number(row.width_cm ?? 0),

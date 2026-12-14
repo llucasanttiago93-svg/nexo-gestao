@@ -15,6 +15,7 @@ export const MOVEMENT_LABELS: Record<StockMovementType, string> = {
   manual_in: "Entrada avulsa",
   loss: "Perda ou avaria",
   internal_use: "Uso interno",
+  kit: "Venda ou devolução de kit",
 };
 
 /** Opções do lançamento manual, com uma frase de quando usar cada uma. */

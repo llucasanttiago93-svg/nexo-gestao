@@ -27,6 +27,8 @@ export interface Product {
   unit: string;
   /** Origem da mercadoria (0 = nacional ... 8). */
   origin: number;
+  /** Kit: produto feito de outros; o estoque é calculado pelos itens. */
+  isKit: boolean;
   /** Marca ("" = sem marca). */
   brand: string;
   /** Peso com embalagem, em kg (0 = não informado). Usado no frete. */

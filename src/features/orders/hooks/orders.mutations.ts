@@ -56,7 +56,9 @@ export function useUpdateOrderStatusMutation() {
         ordersQueryKeys.detail(orderId),
         ordersQueryKeys.all,
         DASHBOARD_KEY,
-        FINANCE_SUMMARY_KEY,
+        // Cancelar estorna o financeiro e reativar reabre a cobrança (migração 036).
+        ["finance"],
+        ["pos"],
         // Cancelar ou reativar o pedido devolve/baixa o estoque (migração 027).
         ["products"],
         ["inventory"],

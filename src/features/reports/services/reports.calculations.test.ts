@@ -124,6 +124,18 @@ describe("relatórios", () => {
     ]);
   });
 
+  it("venda dividida entra em cada forma com o valor da parte", () => {
+    const resultado = groupPaymentMethods([
+      pedido("o1", 100, { payment_method: "multiple", order_payments: [{ method: "cash", amount: 30 }, { method: "pix", amount: "70" }] }),
+      pedido("o2", 50, { payment_method: "pix", order_payments: [{ method: "pix", amount: 50 }] }),
+    ]);
+
+    expect(resultado).toEqual([
+      { paymentMethod: "pix", orders: 2, revenue: 120 },
+      { paymentMethod: "cash", orders: 1, revenue: 30 },
+    ]);
+  });
+
   it("remove ids repetidos e vazios", () => {
     expect(uniqueIds(["a", null, "b", "a", ""])).toEqual(["a", "b"]);
   });

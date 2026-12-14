@@ -113,15 +113,23 @@ export function groupCategorySales(
   return sortByRevenueDesc(grouped.values());
 }
 
+/** Partes da venda por forma: a venda dividida conta em cada forma usada, com o valor de cada parte. */
+function paymentParts(order: ReportOrderRow): { method: string; amount: number }[] {
+  const parts = order.order_payments ?? [];
+  if (parts.length > 1) return parts.map((part) => ({ method: part.method, amount: toNumber(part.amount) }));
+  return [{ method: order.payment_method?.trim() || "Não informado", amount: toNumber(order.total) }];
+}
+
 export function groupPaymentMethods(orders: ReportOrderRow[]): PaymentMethodReport[] {
   const grouped = new Map<string, PaymentMethodReport>();
 
   for (const order of orders) {
-    const key = order.payment_method?.trim() || "Não informado";
-    const current = grouped.get(key) ?? { paymentMethod: key, orders: 0, revenue: 0 };
-    current.orders += 1;
-    current.revenue += toNumber(order.total);
-    grouped.set(key, current);
+    for (const part of paymentParts(order)) {
+      const current = grouped.get(part.method) ?? { paymentMethod: part.method, orders: 0, revenue: 0 };
+      current.orders += 1;
+      current.revenue += part.amount;
+      grouped.set(part.method, current);
+    }
   }
 
   return sortByRevenueDesc(grouped.values());

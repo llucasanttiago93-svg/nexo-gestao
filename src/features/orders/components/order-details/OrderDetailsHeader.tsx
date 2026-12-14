@@ -41,7 +41,7 @@ export function OrderDetailsHeader({ order, onBack }: OrderDetailsHeaderProps) {
         </p>
       </div>
 
-      <OrderStatusSelect orderId={order.id} status={order.status} />
+      <OrderStatusSelect orderId={order.id} status={order.status} paymentStatus={order.paymentStatus} />
     </section>
   );
 }

@@ -12,6 +12,8 @@ export interface ReportOrderRow {
   created_at: string;
   status: string;
   payment_status: string;
+  /** Formas da venda dividida (PDV); vazio nos pedidos com uma forma só. */
+  order_payments?: { method: string; amount: number | string }[] | null;
 }
 
 export interface ReportOrderItemRow {
@@ -36,7 +38,7 @@ export async function findReportOrders(
 ): Promise<ReportOrderRow[]> {
   let query = supabase
     .from("orders")
-    .select("id, customer_id, payment_method, total, discount, shipping, created_at, status, payment_status")
+    .select("id, customer_id, payment_method, total, discount, shipping, created_at, status, payment_status, order_payments(method, amount)")
     .eq("organization_id", organizationId)
     .gte("created_at", `${filters.startDate}T00:00:00`)
     .lte("created_at", `${filters.endDate}T23:59:59`)

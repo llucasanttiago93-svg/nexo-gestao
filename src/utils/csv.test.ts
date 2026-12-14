@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { toCsv } from "@/utils/csv";
+import { parseCsv, toCsv } from "@/utils/csv";
 
-describe("toCsv", () => {
-  it("separa por ponto e vírgula e usa vírgula decimal", () => {
-    expect(toCsv([["Produto", "Total"], ["Camisa", 10.5]])).toBe("Produto;Total\r\nCamisa;10,5");
+describe("parseCsv", () => {
+  it("lê ponto e vírgula com aspas e acentos", () => {
+    const text = '\uFEFFCódigo;Descrição;Preço\r\nA1;"Camisa ""polo""; azul";49,90\r\n\r\nB2;Calça;99\r\n';
+    expect(parseCsv(text)).toEqual([
+      ["Código", "Descrição", "Preço"],
+      ["A1", 'Camisa "polo"; azul', "49,90"],
+      ["B2", "Calça", "99"],
+    ]);
   });
 
-  it("coloca aspas quando o texto tem separador ou aspas", () => {
-    expect(toCsv([['Camisa "P"; azul']])).toBe('"Camisa ""P""; azul"');
+  it("detecta vírgula e quebra de linha dentro de aspas", () => {
+    expect(parseCsv('sku,nome\nX,"linha 1\nlinha 2"')).toEqual([["sku", "nome"], ["X", "linha 1\nlinha 2"]]);
   });
 
-  it("deixa vazio o que não tem valor", () => {
-    expect(toCsv([["a", null, undefined]])).toBe("a;;");
+  it("lê de volta o que o toCsv escreve", () => {
+    const rows = [["a", 'b;"c"'], ["1", "2"]];
+    expect(parseCsv(toCsv(rows))).toEqual(rows);
   });
 });

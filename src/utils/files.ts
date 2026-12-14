@@ -34,3 +34,16 @@ export function saveBlob(blob: Blob, fileName: string): void {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * Lê um arquivo de texto. Planilhas salvas pelo Excel ou exportadas do Bling às vezes
+ * vêm em Latin-1 (Windows); se não for UTF-8 válido, lê nesse formato para os acentos saírem certos.
+ */
+export async function readTextFile(file: Blob): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder("windows-1252").decode(buffer);
+  }
+}

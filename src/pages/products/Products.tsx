@@ -1,6 +1,7 @@
-import { ClipboardCheck, Plus, Tags } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
+import { ProductSheetActions } from "@/features/products/components/ProductSheetActions";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { Pagination } from "@/components/ui/Pagination";
 
@@ -49,24 +50,7 @@ export function Products() {
         />
 
         <div className="flex flex-col gap-2 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => navigate("/products/categories")}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 py-3 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50 sm:w-auto sm:py-2.5"
-        >
-          <Tags size={18} />
-          Categorias
-        </button>
-        <Can permission="inventory.edit">
-          <button
-            type="button"
-            onClick={() => navigate("/products/stock-count")}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] bg-white px-4 py-3 text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50 sm:w-auto sm:py-2.5"
-          >
-            <ClipboardCheck size={18} />
-            Contar estoque
-          </button>
-        </Can>
+        <ProductSheetActions />
         <Can permission="products.create">
           <button
             type="button"

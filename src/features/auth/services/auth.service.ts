@@ -1,5 +1,4 @@
 import {
-  insertProfile,
   signInWithPassword,
   signOutSession,
   signUpWithPassword,
@@ -21,15 +20,8 @@ export async function signUp(
   password: string,
   fullName: string,
 ): Promise<void> {
-  const { user, session } = await signUpWithPassword(
-    email,
-    password,
-    fullName,
-  );
-
-  if (user && session) {
-    await insertProfile(user.id, fullName);
-  }
+  // O perfil (com o nome) é criado pelo banco, no gatilho on_auth_user_created_profile.
+  await signUpWithPassword(email, password, fullName);
 }
 
 export async function signOut(): Promise<void> {

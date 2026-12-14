@@ -16,13 +16,14 @@ export const productSchema = z.object({
     .string()
     .min(2, "O nome deve ter pelo menos 2 caracteres."),
 
+  /** Opcional: em branco, o sistema cria um código (generateSku). */
   sku: z
     .string()
-    .min(2, "Informe o código do produto (pelo menos 2 caracteres)."),
+    .trim()
+    .refine((value) => value === "" || value.length >= 2, "O código precisa ter pelo menos 2 caracteres (ou deixe em branco)."),
 
-  categoryId: z
-    .string()
-    .min(1, "Selecione uma categoria."),
+  /** Opcional: vazio = sem categoria. */
+  categoryId: z.string(),
 
   price: z
     .number()

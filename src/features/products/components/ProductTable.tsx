@@ -51,7 +51,7 @@ export function ProductTable({
               </td>
 
               <td className="px-6 py-4 text-sm text-[var(--color-text-secondary)]">
-                {product.category}
+                {product.category || "Sem categoria"}
               </td>
 
               <td className="px-6 py-4 text-sm font-medium text-[var(--color-text-primary)]">

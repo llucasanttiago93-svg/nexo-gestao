@@ -17,7 +17,10 @@ import type {
 } from "@/features/products/products.types";
 import type { PageWindow } from "@/utils/pagination";
 
-type ProductFilters = Pick<GetProductsParams, "search" | "categoryId" | "status" | "includeVariations">;
+type ProductFilters = Pick<GetProductsParams, "search" | "status" | "includeVariations"> & {
+  /** Lista de categorias aceitas; null = só os sem categoria; vazio/ausente = todas. */
+  categoryIds?: string[] | null;
+};
 
 interface ProductOwner {
   userId: string;
@@ -47,8 +50,10 @@ export async function findProductsPage(
     query = query.is("parent_id", null);
   }
 
-  if (filters.categoryId) {
-    query = query.eq("category_id", filters.categoryId);
+  if (filters.categoryIds === null) {
+    query = query.is("category_id", null);
+  } else if (filters.categoryIds?.length) {
+    query = query.in("category_id", filters.categoryIds);
   }
 
   if (filters.status && filters.status !== "all") {

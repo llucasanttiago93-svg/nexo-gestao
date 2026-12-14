@@ -30,6 +30,7 @@ import { Orders } from "@/pages/orders/Orders";
 import { ProductCreate } from "@/pages/products/ProductCreate";
 import { ProductEdit } from "@/pages/products/ProductEdit";
 import { Pos } from "@/pages/pos/Pos";
+import { ProductCategories } from "@/pages/products/ProductCategories";
 import { Products } from "@/pages/products/Products";
 import Reports from "@/pages/reports/Reports";
 import Settings from "@/pages/settings/Settings";
@@ -68,6 +69,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
 
   { path: "/products", title: "Produtos", module: "products", permission: "products.view", element: <Products /> },
   { path: "/products/new", title: "Novo produto", module: "products", permission: "products.create", element: <ProductCreate /> },
+  { path: "/products/categories", title: "Categorias de produtos", module: "products", permission: "products.view", element: <ProductCategories /> },
   { path: "/products/stock-count", title: "Contagem de estoque", module: "products", permission: "inventory.edit", element: <StockCount /> },
   { path: "/products/:id/edit", title: "Editar produto", module: "products", permission: "products.edit", element: <ProductEdit /> },
 

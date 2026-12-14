@@ -1,5 +1,8 @@
 import { getCurrentUserId } from "@/features/auth/services/current-user.service";
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
+import { getCategoryTreeIds } from "@/features/categories/services/categories.service";
+import { NO_CATEGORY } from "@/features/products/products.constants";
+import { generateSku } from "@/features/products/products.rules";
 import { toProductPayload, toProductUpdatePayload } from "@/features/products/repositories/product.mapper";
 import {
   deleteProductById,
@@ -20,13 +23,21 @@ import type {
   ProductsResult,
 } from "@/features/products/products.types";
 
+/** Filtro de categoria: a escolhida e as subcategorias dela; "Sem categoria" vira null. */
+async function resolveCategoryFilter(categoryId?: string): Promise<string[] | null | undefined> {
+  if (!categoryId) return undefined;
+  if (categoryId === NO_CATEGORY) return null;
+  return getCategoryTreeIds(categoryId);
+}
+
 export async function getProducts(
   params: GetProductsParams = {},
 ): Promise<ProductsResult> {
   const organizationId = await getCurrentOrganizationId();
   const window = resolvePageWindow(params.page, params.pageSize);
 
-  const { products, total } = await findProductsPage(organizationId, window, params);
+  const categoryIds = await resolveCategoryFilter(params.categoryId);
+  const { products, total } = await findProductsPage(organizationId, window, { ...params, categoryIds });
 
   return { products, ...buildPagination(total, window) };
 }
@@ -35,13 +46,18 @@ export async function getProduct(productId: string): Promise<Product> {
   return findProductById(await getCurrentOrganizationId(), productId);
 }
 
+/** SKU em branco: o sistema cria um a partir do nome. */
+function withSku(product: ProductFormData): ProductFormData {
+  return product.sku.trim() ? product : { ...product, sku: generateSku(product.name) };
+}
+
 export async function createProduct(
   product: ProductFormData,
 ): Promise<Product> {
   const userId = await getCurrentUserId();
   const organizationId = await getCurrentOrganizationId();
 
-  return insertProduct({ userId, organizationId }, toProductPayload(product));
+  return insertProduct({ userId, organizationId }, toProductPayload(withSku(product)));
 }
 
 /**
@@ -56,7 +72,7 @@ export async function updateProduct(
   return updateProductById(
     await getCurrentOrganizationId(),
     productId,
-    toProductUpdatePayload(product),
+    toProductUpdatePayload(withSku(product)),
   );
 }
 

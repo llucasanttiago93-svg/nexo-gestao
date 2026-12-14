@@ -1,6 +1,7 @@
 import { Filter, X } from "lucide-react";
 
-import { useProductCategoriesQuery } from "@/features/categories/hooks/categories.queries";
+import { useProductCategoryOptions } from "@/features/categories/hooks/categories.queries";
+import { NO_CATEGORY } from "@/features/products/products.constants";
 
 interface ProductFiltersProps {
   categoryId: string;
@@ -17,10 +18,7 @@ export function ProductFilters({
   onStatusChange,
   onClear,
 }: ProductFiltersProps) {
-  const {
-    data: categories = [],
-    isLoading: isLoadingCategories,
-  } = useProductCategoriesQuery();
+  const { options, isLoading: isLoadingCategories } = useProductCategoryOptions();
 
   const hasFilters = categoryId !== "" || status !== "all";
 
@@ -37,7 +35,7 @@ export function ProductFilters({
           onCategoryChange(event.target.value)
         }
         disabled={isLoadingCategories}
-        className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-[var(--color-text-muted)] sm:w-44"
+        className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-[var(--color-text-muted)] sm:w-56"
       >
         <option value="">
           {isLoadingCategories
@@ -45,14 +43,13 @@ export function ProductFilters({
             : "Todas as categorias"}
         </option>
 
-        {categories.map((category) => (
-          <option
-            key={category.id}
-            value={category.id}
-          >
-            {category.name}
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
           </option>
         ))}
+
+        <option value={NO_CATEGORY}>Sem categoria</option>
       </select>
 
       <select

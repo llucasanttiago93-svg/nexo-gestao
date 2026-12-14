@@ -4,7 +4,6 @@ import type {
   User,
 } from "@supabase/supabase-js";
 
-import { throwIfError } from "@/lib/database-error";
 import { supabase } from "@/lib/supabase";
 
 export async function findAuthenticatedUser(): Promise<User | null> {
@@ -91,20 +90,6 @@ export async function signUpWithPassword(
   }
 
   return data;
-}
-
-export async function insertProfile(
-  userId: string,
-  fullName: string,
-): Promise<void> {
-  const { error } = await supabase
-    .from("profiles")
-    .insert({
-      id: userId,
-      full_name: fullName,
-    });
-
-  throwIfError(error, "Não foi possível salvar o seu nome no cadastro");
 }
 
 export async function signOutSession(): Promise<void> {

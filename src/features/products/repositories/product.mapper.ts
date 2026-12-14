@@ -35,7 +35,7 @@ export interface ProductRow {
   id: string;
   name: string;
   sku: string;
-  category_id: string;
+  category_id: string | null;
   price: number;
   cost_price: number;
   stock: number;
@@ -57,7 +57,7 @@ export interface ProductRow {
 export interface ProductWritePayload {
   name: string;
   sku: string;
-  category_id: string;
+  category_id: string | null;
   price: number;
   cost_price: number;
   stock: number;
@@ -121,7 +121,7 @@ export function toProductUpdatePayload(
   return {
     name: product.name.trim(),
     sku: product.sku.trim(),
-    category_id: product.categoryId,
+    category_id: product.categoryId || null,
     price: product.price,
     cost_price: product.costPrice,
     min_stock: product.minStock,

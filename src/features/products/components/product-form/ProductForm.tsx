@@ -32,6 +32,7 @@ export function ProductForm({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useProductForm(defaultValues);
 
@@ -59,14 +60,14 @@ export function ProductForm({
           </ProductField>
 
           <ProductField
-            label="Código interno (SKU)"
-            hint="Código que você usa para achar o produto. Não pode repetir."
+            label="Código interno (SKU) (opcional)"
+            hint="Código que você usa para achar o produto. Não pode repetir. Em branco, o sistema cria um."
             error={errors.sku?.message}
           >
             <input
               {...register("sku")}
               type="text"
-              placeholder="Ex.: SHP-001"
+              placeholder="Ex.: SHP-001 (ou deixe em branco)"
               className={productInputClass(Boolean(errors.sku))}
             />
           </ProductField>
@@ -87,6 +88,7 @@ export function ProductForm({
           <CategorySelect
             registration={register("categoryId")}
             error={errors.categoryId?.message}
+            onCreated={(categoryId) => setValue("categoryId", categoryId, { shouldDirty: true })}
           />
 
           <NumberField name="price" label="Preço de venda" currency register={register} errors={errors} hint="Quanto o cliente paga." />

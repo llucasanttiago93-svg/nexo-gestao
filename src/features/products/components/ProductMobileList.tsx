@@ -56,7 +56,7 @@ export function ProductMobileList({
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <ProductInfo
                   label="Categoria"
-                  value={product.category}
+                  value={product.category || "Sem categoria"}
                 />
 
                 <ProductInfo

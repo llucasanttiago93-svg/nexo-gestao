@@ -56,7 +56,7 @@ export function toProductFormValues(product: Product): ProductFormData {
   return {
     name: product.name,
     sku: product.sku,
-    categoryId: product.categoryId,
+    categoryId: product.categoryId ?? "",
     price: product.price,
     costPrice: product.costPrice,
     stock: product.stock,
@@ -69,4 +69,22 @@ export function toProductFormValues(product: Product): ProductFormData {
     origin: product.origin,
     icmsSt: product.icmsSt,
   };
+}
+
+const SKU_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/**
+ * Código interno criado pelo sistema quando a pessoa deixa o SKU em branco (como no Bling, ele é opcional).
+ * Ex.: "Shampoo Hidratante" → "SHA-7K2Q". `random` recebe números entre 0 e 1 (para testar).
+ */
+export function generateSku(name: string, random: () => number = Math.random): string {
+  const prefix =
+    name
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .toUpperCase()
+      .slice(0, 3) || "PRD";
+  const suffix = Array.from({ length: 4 }, () => SKU_ALPHABET[Math.floor(random() * SKU_ALPHABET.length)]).join("");
+  return `${prefix}-${suffix}`;
 }

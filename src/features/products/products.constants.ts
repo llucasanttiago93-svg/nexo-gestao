@@ -30,3 +30,6 @@ export const PRODUCT_ORIGINS = [
   { value: 7, label: "7: Estrangeira comprada no Brasil, sem similar nacional" },
   { value: 8, label: "8: Nacional com mais de 70% de conteúdo importado" },
 ] as const;
+
+/** Valor do filtro "Sem categoria" na lista de produtos. */
+export const NO_CATEGORY = "none";

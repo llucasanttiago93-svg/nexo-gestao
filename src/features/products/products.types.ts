@@ -2,7 +2,8 @@ export interface Product {
   id: string;
   name: string;
   sku: string;
-  categoryId: string;
+  categoryId: string | null;
+  /** Nome da categoria ("" = sem categoria). */
   category: string;
   price: number;
   costPrice: number;
@@ -35,6 +36,7 @@ export type ProductStatusFilter = "active" | "inactive" | "all";
 
 export interface GetProductsParams {
   search?: string;
+  /** Id da categoria (inclui as subcategorias) ou "none" para os sem categoria. */
   categoryId?: string;
   status?: ProductStatusFilter;
   /** Lista também as variações (por padrão, só os produtos principais). */

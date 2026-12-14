@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatNcm,
+  generateSku,
   isValidCest,
   isValidGtin,
   isValidNcm,
@@ -56,5 +57,16 @@ describe("limpeza dos campos", () => {
     expect(toOptionalDigits("  ")).toBeNull();
     expect(toOptionalDigits(undefined)).toBeNull();
     expect(toOptionalDigits("6109.10.00")).toBe("61091000");
+  });
+});
+
+describe("generateSku", () => {
+  it("usa as 3 primeiras letras do nome, sem acento, e 4 caracteres", () => {
+    expect(generateSku("Água Micelar", () => 0)).toBe("AGU-AAAA");
+    expect(generateSku("Shampoo Hidratante")).toMatch(/^SHA-[A-Z2-9]{4}$/);
+  });
+
+  it("nome sem letras vira PRD", () => {
+    expect(generateSku("***", () => 0.99)).toBe("PRD-9999");
   });
 });

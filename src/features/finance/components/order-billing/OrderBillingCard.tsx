@@ -6,6 +6,21 @@ import { ReceivableDetails } from "@/features/finance/components/receivables/Rec
 import { useOrderBilling } from "@/features/finance/hooks/useOrderBilling";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
+/** Nada recebido ainda: dá para refazer as parcelas (todo pedido nasce com 1 parcela). */
+function BillingForms({ billing, paid, cancelled }: { billing: ReturnType<typeof useOrderBilling>; paid: number; cancelled: boolean }) {
+  const [open, setOpen] = useState(false);
+  if (!billing.receivable) {
+    return cancelled ? <p className="text-sm text-slate-500">Pedido cancelado: não há o que cobrar.</p> : <OrderBillingForm billing={billing} />;
+  }
+  if (paid > 0 || cancelled) return null;
+  if (open) return <OrderBillingForm billing={billing} />;
+  return (
+    <button type="button" onClick={() => setOpen(true)} className="text-sm font-medium text-blue-600 hover:underline">
+      Parcelar de outro jeito
+    </button>
+  );
+}
+
 interface OrderBillingCardProps {
   order: { id: string; customerId: string | null; total: number; paymentMethod: string | null; status: string };
 }
@@ -14,7 +29,6 @@ interface OrderBillingCardProps {
 export function OrderBillingCard({ order }: OrderBillingCardProps) {
   const billing = useOrderBilling(order);
   const { formatCurrency } = useSettings();
-  const [resplit, setResplit] = useState(false);
 
   if (billing.loadError) {
     return <ErrorPanel title="Não foi possível carregar a cobrança do pedido" error={billing.loadError} onRetry={billing.retry} />;
@@ -25,8 +39,6 @@ export function OrderBillingCard({ order }: OrderBillingCardProps) {
   const open = billing.installments.filter((item) => item.paidAmount < item.amount && item.status !== "cancelled" && item.status !== "refunded");
   const openAmount = open.reduce((sum, item) => sum + item.amount - item.paidAmount, 0);
   const usable = billing.usableCredit(openAmount);
-  // Nada recebido ainda: dá para refazer as parcelas (o pedido nasce com 1 parcela).
-  const canResplit = Boolean(billing.receivable) && paid === 0 && order.status !== "cancelled";
 
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -52,17 +64,7 @@ export function OrderBillingCard({ order }: OrderBillingCardProps) {
         </button>
       )}
       {billing.creditError && <p role="alert" className="text-sm text-red-700">{billing.creditError}</p>}
-      {canResplit && !resplit && (
-        <button type="button" onClick={() => setResplit(true)} className="text-sm font-medium text-blue-600 hover:underline">
-          Parcelar de outro jeito
-        </button>
-      )}
-      {canResplit && resplit && <OrderBillingForm billing={billing} />}
-      {billing.receivable ? null : order.status === "cancelled" ? (
-        <p className="text-sm text-slate-500">Pedido cancelado: não há o que cobrar.</p>
-      ) : (
-        <OrderBillingForm billing={billing} />
-      )}
+      <BillingForms billing={billing} paid={paid} cancelled={order.status === "cancelled"} />
 
       {billing.detailsOpen && billing.receivable && (
         <ReceivableDetails

@@ -8,14 +8,15 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
 - Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): **todas as migrações até a 034 já foram rodadas**
   (a 034 dá acesso às tabelas para as Edge Functions). **todas até a 035 já rodaram** (a 035: categorias de produto, leitura de planos).
-  **Faltam rodar, nesta ordem: 036, 037, 038, 039 e 040** (SQL Editor do Supabase, uma de cada vez).
+  **Faltam rodar, nesta ordem: 036, 037, 038, 039, 040 e 041** (SQL Editor do Supabase, uma de cada vez).
   - 036: caixa do PDV, pagamento dividido, fiado no PDV, estorno ao cancelar venda paga.
   - 037: devoluções de pedido (troca/devolução com estorno e volta ao estoque).
   - 038: reajustar preços de vários produtos de uma vez.
   - 039: limite de fiado no cadastro do cliente. **Sem ela, salvar cliente dá erro.**
   - 040: marca de "estoque baixo" para filtrar a lista de produtos.
+  - 041: lançar a cobrança do pedido no financeiro (à vista ou parcelada).
   Todas precisam rodar **antes** de publicar o site novo.
-  A próxima migração nova deve ser a **041**.
+  A próxima migração nova deve ser a **042**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
@@ -45,7 +46,11 @@ Dúvidas em aberto antes de usar de verdade:
 
 ## O que entrou recentemente (para testar no site)
 
-**14/12/2026, segunda leva (precisa das migrações 036 a 040):**
+**14/12/2026, segunda leva (precisa das migrações 036 a 041):**
+- **Busca rápida (Ctrl+K)** no topo de todas as telas: acha produto, cliente, pedido (número ou nome) e telas do menu.
+- **Cobrança do pedido** (tela do pedido, card "Cobrança"): lança no financeiro à vista ou em até 12x
+  (a cada 30, 15 ou 7 dias), mostra as parcelas antes e recebe cada uma ali mesmo. O "pago" do pedido acompanha.
+  Antes, pedido feito em "Novo pedido" não ia para o financeiro.
 - **Fiado no PDV** (Alt+5): precisa de cliente, escolhe a data de pagamento e respeita o **limite de fiado**
   do cliente (campo novo no cadastro). O PDV mostra quanto ele já deve e quanto ainda pode comprar fiado.
 - **Cadastro rápido de cliente** no PDV ("+ Novo cliente").

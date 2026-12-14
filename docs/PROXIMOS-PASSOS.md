@@ -1,4 +1,4 @@
-# Onde paramos (atualizado em 11/12/2026)
+# Onde paramos (atualizado em 14/12/2026)
 
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
@@ -8,7 +8,9 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
 - Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): **todas as migrações até a 034 já foram rodadas**
   (a 034 dá acesso às tabelas para as Edge Functions). **todas até a 035 já rodaram** (a 035: categorias de produto, leitura de planos).
-  A próxima migração nova deve ser a **036**.
+  **Falta rodar a 036** (caixa do PDV, pagamento dividido, estorno ao cancelar venda paga).
+  Ela precisa rodar **antes** de publicar o site novo: o PDV novo chama `finish_pos_sale`, que só existe com ela.
+  A próxima migração nova deve ser a **037**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
@@ -37,6 +39,19 @@ Dúvidas em aberto antes de usar de verdade:
   Perguntar ao suporte da DotCompany. A Dados Jah (provedor reserva) envia esse campo.
 
 ## O que entrou recentemente (para testar no site)
+
+**14/12/2026 (precisa da migração 036):**
+- **PDV (frente de caixa)**: abrir caixa com troco inicial, retirada (sangria), reforço de troco e fechar
+  conferindo o dinheiro da gaveta. Pagamento dividido em várias formas, troco, desconto em R$ ou %.
+  Atalhos: F2 busca, F4 desconto, Alt+1 a 4 forma de pagamento, F9 finaliza, Esc limpa a busca.
+  "3*código" lança 3 unidades. Recibo para impressora térmica de 80 mm.
+- **Caixas fechados** (menu Vendas): cada caixa com vendas por forma, retiradas e se o dinheiro bateu.
+- **Cancelar venda paga** agora estorna o financeiro (saída na conta, conta a receber "Estornado").
+  Reativar reabre a cobrança. A tela pede confirmação explicando isso.
+- **Menu** reorganizado: Vendas, Cadastros, Estoque e compras, Financeiro. Categorias e Contagem de estoque no menu.
+- **Nota fiscal** de venda dividida sai com uma forma de pagamento por linha.
+- **Relatório por forma de pagamento** separa as partes da venda dividida.
+
 
 - Nota fiscal completa: emissão, cancelamento, carta de correção, cupom (NFC-e) no PDV, PDF/XML, fechamento do mês.
 - Orçamentos (criar, aprovar, mandar no WhatsApp, imprimir, transformar em pedido).

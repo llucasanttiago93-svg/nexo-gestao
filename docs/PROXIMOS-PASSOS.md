@@ -20,7 +20,7 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
   - 043: tela Estoque (resumo, valor do estoque, entrada avulsa, perda e uso interno).
   - 044: importar do Bling (Configurações › Trazer dados do Bling).
   - 045: correções da importação do Bling (código de barras repetido) e leitura da assinatura.
-  **Pendentes (rodar no SQL Editor, na ordem): 046, 047, 048.**
+  **046, 047 e 048 já rodaram (14/12/2026).**
   - 046: importação do Bling cria o cliente da venda que não estava nos contatos (e liga as vendas já
     importadas sem cliente: é só importar o backup de novo) e acerta a numeração da NF-e pelo nfe.zip.
   - 047: canal de venda no pedido, taxas das formas de pagamento, marca, peso e medidas do produto.

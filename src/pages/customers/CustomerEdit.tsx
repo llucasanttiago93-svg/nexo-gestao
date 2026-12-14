@@ -13,6 +13,7 @@ import {
 } from "@/features/customers/components/CustomerEditState";
 import { useUpdateCustomerMutation } from "@/features/customers/hooks/customers.mutations";
 import { useCustomerQuery } from "@/features/customers/hooks/customers.queries";
+import { CustomerCreditCard } from "@/features/finance/components/credit/CustomerCreditCard";
 import { CustomerHistoryCard } from "@/features/orders/components/customer-history/CustomerHistoryCard";
 import { usePermissions } from "@/features/permissions/hooks/usePermissions";
 
@@ -59,10 +60,12 @@ export function CustomerEdit() {
         icon={UserRoundPen}
         iconClassName="bg-orange-50 text-orange-600"
         title="Editar cliente"
-        description={`Atualize as informações de ${customer.name}.`}
+        description={`Dados de ${customer.name}, o que ele comprou, o que deve e o crédito.`}
       />
 
-      {can("orders.view") && <CustomerHistoryCard customerId={customer.id} showBalance={can("finance.view")} />}
+      {can("orders.view") && <CustomerHistoryCard customerId={customer.id} showBalance={false} />}
+
+      {can("finance.view") && <CustomerCreditCard customerId={customer.id} customerName={customer.name} />}
 
       {updateCustomerMutation.isError && (
         <ErrorAlert

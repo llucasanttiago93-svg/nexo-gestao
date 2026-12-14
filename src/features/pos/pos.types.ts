@@ -1,5 +1,5 @@
 /** on_account = fiado: o cliente paga depois (fica em aberto na conta a receber dele). */
-export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other" | "on_account";
+export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other" | "on_account" | "customer_credit";
 
 /** Produto disponível para venda no caixa. */
 export interface PosProduct {

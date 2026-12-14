@@ -1,8 +1,11 @@
-import { MessageCircle } from "lucide-react";
+import { HandCoins, MessageCircle } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
+import { ReceiveCustomerPaymentModal } from "@/features/finance/components/credit/ReceiveCustomerPaymentModal";
+import { Can } from "@/features/permissions/components/Can";
 import { buildReminderMessage, type Debtor } from "@/features/finance/finance.debtors.rules";
 import { useDebtorsQuery } from "@/features/finance/hooks/customer-balance.queries";
 import { useCompanyProfileQuery } from "@/features/settings/hooks/settings.queries";
@@ -12,11 +15,14 @@ import { buildWhatsAppUrl } from "@/utils/whatsapp";
 function DebtorItem({ debtor, companyName }: { debtor: Debtor; companyName: string }) {
   const { formatCurrency, formatDate } = useSettings();
   const reminder = buildReminderMessage(debtor, companyName, { currency: formatCurrency, date: formatDate });
+  const [receiving, setReceiving] = useState(false);
 
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
       <span className="min-w-0 flex-1">
-        <span className="block font-medium text-slate-900">{debtor.name}</span>
+        {debtor.customerId
+          ? <Link to={`/customers/${debtor.customerId}/edit`} className="block font-medium text-slate-900 hover:text-blue-700">{debtor.name}</Link>
+          : <span className="block font-medium text-slate-900">{debtor.name}</span>}
         <span className="text-xs text-slate-500">
           {debtor.count} {debtor.count === 1 ? "parcela" : "parcelas"} ·{" "}
           {debtor.overdue > 0 ? `atrasado desde ${formatDate(debtor.oldestDueDate)}` : `vence em ${formatDate(debtor.oldestDueDate)}`}
@@ -31,6 +37,17 @@ function DebtorItem({ debtor, companyName }: { debtor: Debtor; companyName: stri
           className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-3 font-medium text-green-800 hover:bg-green-100">
           <MessageCircle className="h-4 w-4" /> Lembrar
         </a>
+      )}
+      {debtor.customerId && (
+        <Can permission="finance.pay">
+          <button type="button" onClick={() => setReceiving(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 font-medium text-white hover:bg-slate-800">
+            <HandCoins className="h-4 w-4" /> Receber
+          </button>
+        </Can>
+      )}
+      {receiving && debtor.customerId && (
+        <ReceiveCustomerPaymentModal customerId={debtor.customerId} customerName={debtor.name} open={debtor.open} onClose={() => setReceiving(false)} />
       )}
     </li>
   );
@@ -66,7 +83,8 @@ export function DebtorsList() {
         {debtors.map((debtor) => <DebtorItem key={debtor.customerId ?? "none"} debtor={debtor} companyName={companyName} />)}
       </ul>
       <p className="text-sm text-slate-500">
-        Quando o cliente pagar, dê baixa em{" "}
+        Quando o cliente pagar, clique em <strong>Receber</strong>: o valor quita da parcela mais antiga para a mais nova,
+        e se ele pagar a mais, a sobra fica de crédito para as próximas compras. Para uma parcela específica, use{" "}
         <Link to="/finance?tab=receivable" className="font-medium text-blue-700 underline">Financeiro › A receber</Link>.
       </p>
     </div>

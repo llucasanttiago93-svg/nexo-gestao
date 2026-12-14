@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getAvailableCredit, getCreditLimitError } from "@/features/pos/pos.credit.rules";
+import { getAvailableCredit, getCreditLimitError, getSavedCreditError } from "@/features/pos/pos.credit.rules";
 
 const money = (value: number) => `R$ ${value.toFixed(2)}`;
 
@@ -25,5 +25,17 @@ describe("limite de fiado", () => {
 
   it("limite esgotado tem mensagem própria", () => {
     expect(getCreditLimitError({ limit: 500, open: 500 }, 10, money)).toMatch(/todo o limite/);
+  });
+});
+
+describe("saldo do cliente no PDV", () => {
+  it("deixa usar até o saldo", () => {
+    expect(getSavedCreditError(20, 20, money)).toBeNull();
+    expect(getSavedCreditError(0, 0, money)).toBeNull();
+  });
+
+  it("barra quando passa do saldo e explica como dividir", () => {
+    expect(getSavedCreditError(20, 30, money)).toMatch(/Divida/);
+    expect(getSavedCreditError(0, 5, money)).toMatch(/não tem saldo/);
   });
 });

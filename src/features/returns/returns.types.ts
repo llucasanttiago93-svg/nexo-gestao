@@ -1,5 +1,5 @@
 /** none = troca (não devolve dinheiro); os outros = como o dinheiro voltou ao cliente. */
-export type RefundMethod = "none" | "cash" | "pix" | "card" | "other";
+export type RefundMethod = "none" | "credit" | "cash" | "pix" | "card" | "other";
 
 export interface OrderReturnItem {
   orderItemId: string;

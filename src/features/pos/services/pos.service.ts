@@ -1,5 +1,5 @@
 import { callFinishPosSale } from "@/features/pos/repositories/pos.repository";
-import { getCreditLimitError } from "@/features/pos/pos.credit.rules";
+import { getCreditLimitError, getSavedCreditError } from "@/features/pos/pos.credit.rules";
 import { getCheckoutError, settlePayments } from "@/features/pos/pos.rules";
 import { getCustomerCredit } from "@/features/pos/services/pos-credit.service";
 import { formatMoneyBRL } from "@/utils/decimal";
@@ -35,10 +35,15 @@ export async function finishPosSale(input: FinishPosSaleInput): Promise<PosSaleR
   return callFinishPosSale({ ...input, payments });
 }
 
-/** Venda fiado não pode passar do limite do cliente (quando ele tem limite). */
+const sumOf = (payments: PosPayment[], method: PosPayment["method"]) =>
+  payments.filter((payment) => payment.method === method).reduce((sum, payment) => sum + payment.amount, 0);
+
+/** Fiado dentro do limite do cliente e saldo do cliente que ele realmente tem. */
 async function assertWithinCreditLimit(customerId: string | null | undefined, payments: PosPayment[]): Promise<void> {
-  const onAccount = payments.filter((payment) => payment.method === "on_account").reduce((sum, payment) => sum + payment.amount, 0);
-  if (!customerId || onAccount <= 0) return;
-  const problem = getCreditLimitError(await getCustomerCredit(customerId), onAccount, formatMoneyBRL);
+  const onAccount = sumOf(payments, "on_account");
+  const usingSaved = sumOf(payments, "customer_credit");
+  if (!customerId || (onAccount <= 0 && usingSaved <= 0)) return;
+  const credit = await getCustomerCredit(customerId);
+  const problem = getCreditLimitError(credit, onAccount, formatMoneyBRL) ?? getSavedCreditError(credit.saved, usingSaved, formatMoneyBRL);
   if (problem) throw new Error(problem);
 }

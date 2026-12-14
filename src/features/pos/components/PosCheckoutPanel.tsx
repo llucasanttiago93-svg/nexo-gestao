@@ -1,6 +1,7 @@
 import { Trash2 } from "lucide-react";
 import type { RefObject } from "react";
 
+import { PosCustomerCredit } from "@/features/pos/components/PosCustomerCredit";
 import { PosOnAccountFields } from "@/features/pos/components/PosOnAccountFields";
 import { PosQuickCustomerModal } from "@/features/pos/components/PosQuickCustomerModal";
 import { PosPaymentMethods } from "@/features/pos/components/PosPaymentMethods";
@@ -47,6 +48,7 @@ function CustomerField({ checkout, customers }: Pick<PosCheckoutPanelProps, "che
           <option key={customer.id} value={customer.id}>{customer.name}</option>
         ))}
       </select>
+      <PosCustomerCredit customerId={checkout.customerId} />
       <PosQuickCustomerModal quick={quick} />
     </div>
   );

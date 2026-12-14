@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { buildInstallmentPreview, type OrderBillingInput } from "@/features/finance/finance.billing.rules";
+import { getUsableCredit } from "@/features/finance/finance.credit.rules";
 import { useFinanceAccountsQuery } from "@/features/finance/hooks/accounts.queries";
+import { useApplyCustomerCreditMutation, useCustomerCreditQuery } from "@/features/finance/hooks/customer-credit.queries";
 import { financeQueryKeys } from "@/features/finance/hooks/finance.keys";
 import { usePayReceivableInstallmentMutation } from "@/features/finance/hooks/titles.mutations";
 import { useReceivableInstallmentsQuery } from "@/features/finance/hooks/titles.queries";
@@ -12,6 +14,7 @@ import { getErrorMessage } from "@/utils/errors";
 
 interface BillingOrder {
   id: string;
+  customerId: string | null;
   total: number;
   paymentMethod: string | null;
 }
@@ -23,6 +26,8 @@ export function useOrderBilling(order: BillingOrder) {
   const installments = useReceivableInstallmentsQuery(receivable.data?.id);
   const accounts = useFinanceAccountsQuery();
   const pay = usePayReceivableInstallmentMutation();
+  const credit = useCustomerCreditQuery(order.customerId ?? undefined);
+  const applyCredit = useApplyCustomerCreditMutation();
   const [form, setForm] = useState({ installments: 1, firstDueDate: getLocalToday(), intervalDays: 30, paymentMethod: order.paymentMethod ?? "" });
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -50,6 +55,12 @@ export function useOrderBilling(order: BillingOrder) {
     openDetails: () => setDetailsOpen(true),
     closeDetails: () => setDetailsOpen(false),
     isPaying: pay.isPending,
+    /** Saldo a favor do cliente que dá para abater desta cobrança. */
+    usableCredit: (openAmount: number) => getUsableCredit(credit.data?.balance ?? 0, openAmount),
+    applyCredit: () => order.customerId && receivable.data
+      && applyCredit.mutate({ customerId: order.customerId, receivableId: receivable.data.id }, { onSuccess: refreshOrder }),
+    isUsingCredit: applyCredit.isPending,
+    creditError: applyCredit.error ? getErrorMessage(applyCredit.error, "Não foi possível usar o saldo.") : null,
     payInstallment: (installmentId: string, financialAccountId: string, amount: number) =>
       pay.mutate({ installmentId, financialAccountId, amount }, { onSuccess: refreshOrder }),
   };

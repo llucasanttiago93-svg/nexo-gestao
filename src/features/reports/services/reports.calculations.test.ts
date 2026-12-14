@@ -147,8 +147,9 @@ describe("summarizeReturns", () => {
     const result = summarizeReturns([
       { amount: "50", refund_method: "cash", order_return_items: [{ product_id: "p1", quantity: 1 }] },
       { amount: 30, refund_method: "none", order_return_items: [{ product_id: "p1", quantity: 2 }, { product_id: null, quantity: 1 }] },
+      { amount: 20, refund_method: "credit", order_return_items: [] },
     ]);
-    expect(result.returns).toBe(80);
+    expect(result.returns).toBe(100);
     expect(result.refunded).toBe(50);
     expect(result.quantities.get("p1")).toBe(3);
   });

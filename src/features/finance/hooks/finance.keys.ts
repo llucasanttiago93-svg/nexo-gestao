@@ -31,6 +31,7 @@ export const financeQueryKeys = {
   cashMovementList: (params: CashMovementListParams) =>
     [...financeQueryKeys.cashMovements(), "list", params] as const,
 
+  customerCredit: (customerId: string) => [...financeQueryKeys.all, "customer-credit", customerId] as const,
   customerBalance: (customerId: string) =>
     [...financeQueryKeys.receivables(), "customer-balance", customerId] as const,
 

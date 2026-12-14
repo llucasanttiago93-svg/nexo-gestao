@@ -44,7 +44,7 @@ function DifferenceNotice({ counted, expected }: { counted: number; expected: nu
 const EMPTY_TOTALS: Omit<PosSessionSummary, "expectedCash"> = {
   salesCount: 0,
   salesTotal: 0,
-  byMethod: { cash: 0, pix: 0, debit_card: 0, credit_card: 0, other: 0, on_account: 0 },
+  byMethod: { cash: 0, pix: 0, debit_card: 0, credit_card: 0, other: 0, on_account: 0, customer_credit: 0 },
   supplies: 0,
   withdrawals: 0,
 };

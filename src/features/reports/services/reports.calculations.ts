@@ -131,7 +131,8 @@ export function summarizeReturns(rows: { amount: number | string; refund_method:
   }
   return {
     returns: sumBy(rows, (row) => toNumber(row.amount)),
-    refunded: sumBy(rows.filter((row) => row.refund_method !== "none"), (row) => toNumber(row.amount)),
+    // Troca e crédito do cliente não tiram dinheiro do caixa.
+    refunded: sumBy(rows.filter((row) => row.refund_method !== "none" && row.refund_method !== "credit"), (row) => toNumber(row.amount)),
     quantities,
   };
 }

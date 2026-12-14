@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS public.order_returns (
     created_at timestamptz NOT NULL DEFAULT now(),
     reason text,
     -- none = troca (sem devolver dinheiro); os outros = dinheiro devolvido por esse meio.
-    refund_method text NOT NULL CHECK (refund_method IN ('none', 'cash', 'pix', 'card', 'other')),
+    refund_method text NOT NULL CHECK (refund_method IN ('none', 'cash', 'pix', 'card', 'other', 'credit')),
     -- Valor das mercadorias devolvidas (já com o desconto proporcional do pedido).
     amount numeric(12,2) NOT NULL CHECK (amount >= 0)
 );
@@ -94,7 +94,7 @@ BEGIN
     IF NOT public.has_permission('orders', 'edit') THEN
         RAISE EXCEPTION 'Você não tem permissão para registrar devoluções.';
     END IF;
-    IF coalesce(p_refund_method, '') NOT IN ('none', 'cash', 'pix', 'card', 'other') THEN
+    IF coalesce(p_refund_method, '') NOT IN ('none', 'cash', 'pix', 'card', 'other', 'credit') THEN
         RAISE EXCEPTION 'Escolha se devolve o dinheiro ou se é troca.';
     END IF;
     IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) = 0 THEN
@@ -160,7 +160,15 @@ BEGIN
     v_amount := round(v_gross * v_factor, 2);
     UPDATE public.order_returns SET amount = v_amount WHERE id = v_return_id;
 
-    IF p_refund_method <> 'none' AND v_amount > 0 THEN
+    -- Vira crédito do cliente: o dinheiro fica na loja e abate as próximas compras
+    -- (a tabela de crédito vem na migração 042).
+    IF p_refund_method = 'credit' AND v_amount > 0 THEN
+        INSERT INTO public.customer_credit_movements (organization_id, customer_id, amount, kind, description, order_id)
+        VALUES (v_organization_id, v_order.customer_id, v_amount, 'return',
+                'Devolução do pedido #' || v_order.order_number, p_order_id);
+    END IF;
+
+    IF p_refund_method NOT IN ('none', 'credit') AND v_amount > 0 THEN
         v_account_id := public.get_or_create_default_finance_account();
 
         INSERT INTO public.cash_movements (

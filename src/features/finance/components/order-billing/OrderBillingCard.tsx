@@ -5,7 +5,7 @@ import { useOrderBilling } from "@/features/finance/hooks/useOrderBilling";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
 interface OrderBillingCardProps {
-  order: { id: string; total: number; paymentMethod: string | null; status: string };
+  order: { id: string; customerId: string | null; total: number; paymentMethod: string | null; status: string };
 }
 
 /** Cobrança do pedido no financeiro: lançar as parcelas e receber cada uma. */
@@ -20,6 +20,8 @@ export function OrderBillingCard({ order }: OrderBillingCardProps) {
 
   const paid = billing.installments.reduce((sum, item) => sum + item.paidAmount, 0);
   const open = billing.installments.filter((item) => item.paidAmount < item.amount && item.status !== "cancelled" && item.status !== "refunded");
+  const openAmount = open.reduce((sum, item) => sum + item.amount - item.paidAmount, 0);
+  const usable = billing.usableCredit(openAmount);
 
   return (
     <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -37,7 +39,15 @@ export function OrderBillingCard({ order }: OrderBillingCardProps) {
           className="h-10 w-full rounded-lg border border-slate-200 text-sm font-medium hover:bg-slate-50">
           {open.length > 0 ? "Ver parcelas e receber" : "Ver parcelas"}
         </button>
-      ) : order.status === "cancelled" ? (
+      ) : null}
+      {billing.receivable && usable > 0 && (
+        <button type="button" onClick={billing.applyCredit} disabled={billing.isUsingCredit}
+          className="h-10 w-full rounded-lg border border-emerald-200 bg-emerald-50 text-sm font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-60">
+          {billing.isUsingCredit ? "Abatendo..." : `Usar ${formatCurrency(usable)} do saldo do cliente`}
+        </button>
+      )}
+      {billing.creditError && <p role="alert" className="text-sm text-red-700">{billing.creditError}</p>}
+      {billing.receivable ? null : order.status === "cancelled" ? (
         <p className="text-sm text-slate-500">Pedido cancelado: não há o que cobrar.</p>
       ) : (
         <OrderBillingForm billing={billing} />

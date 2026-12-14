@@ -6,6 +6,7 @@ export const POS_PAYMENT_METHODS: { value: PosPaymentMethod; label: string; key:
   { value: "debit_card", label: "Débito", key: "Alt+3" },
   { value: "credit_card", label: "Crédito", key: "Alt+4" },
   { value: "on_account", label: "Fiado", key: "Alt+5" },
+  { value: "customer_credit", label: "Saldo do cliente", key: "Alt+6" },
 ];
 
 export const POS_METHOD_LABELS: Record<PosPaymentMethod, string> = {
@@ -15,6 +16,7 @@ export const POS_METHOD_LABELS: Record<PosPaymentMethod, string> = {
   credit_card: "Crédito",
   other: "Outra",
   on_account: "Fiado (pagar depois)",
+  customer_credit: "Saldo do cliente",
 };
 
 /** Prazo padrão do fiado, em dias. */
@@ -24,7 +26,7 @@ export const ON_ACCOUNT_DEFAULT_DAYS = 30;
 export const POS_SHORTCUTS: { key: string; label: string }[] = [
   { key: "F2", label: "Buscar produto" },
   { key: "F4", label: "Desconto" },
-  { key: "Alt+1 a 5", label: "Forma de pagamento" },
+  { key: "Alt+1 a 6", label: "Forma de pagamento" },
   { key: "F9", label: "Finalizar venda" },
   { key: "Esc", label: "Limpar busca" },
 ];

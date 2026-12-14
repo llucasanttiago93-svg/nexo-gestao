@@ -12,7 +12,7 @@ interface ShortcutActions {
 }
 
 /**
- * Atalhos do caixa: F2 busca, F4 desconto, Alt+1..4 forma de pagamento, F9 finaliza, Esc limpa a busca.
+ * Atalhos do caixa: F2 busca, F4 desconto, Alt+1..6 forma de pagamento, F9 finaliza, Esc limpa a busca.
  * Devolve as referências dos campos que os atalhos focam.
  */
 export function usePosShortcutRefs() {

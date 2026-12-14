@@ -6,9 +6,9 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 ## Situação atual
 
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
-- Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): migrações até a 033 rodadas.
-  A **034** (acesso das Edge Functions às tabelas) corrige o erro ao "Conectar" o provedor de nota.
-  A próxima migração nova deve ser a **035**.
+- Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): **todas as migrações até a 034 já foram rodadas**
+  (a 034 dá acesso às tabelas para as Edge Functions). A próxima migração nova deve ser a **035**.
+- DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
 - Edge Functions publicadas: `fiscal-documents` (nota fiscal) e `invite-organization-user` (convites).

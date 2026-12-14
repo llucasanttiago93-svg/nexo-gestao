@@ -11,6 +11,10 @@ export interface ReportFilters extends ReportPeriod {
 
 export interface ReportSummary {
   revenue: number;
+  /** Mercadorias devolvidas no período (troca ou dinheiro). */
+  returns: number;
+  /** Dinheiro devolvido a clientes no período. */
+  refunded: number;
   received: number;
   receivable: number;
   expenses: number;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildCashFlowSeries,
+  summarizeReturns,
   buildPaymentTotals,
   groupRevenueByDay,
   summarizePayables,
@@ -138,5 +139,17 @@ describe("relatórios", () => {
 
   it("remove ids repetidos e vazios", () => {
     expect(uniqueIds(["a", null, "b", "a", ""])).toEqual(["a", "b"]);
+  });
+});
+
+describe("summarizeReturns", () => {
+  it("soma devoluções, separa o dinheiro devolvido e junta quantidades", () => {
+    const result = summarizeReturns([
+      { amount: "50", refund_method: "cash", order_return_items: [{ product_id: "p1", quantity: 1 }] },
+      { amount: 30, refund_method: "none", order_return_items: [{ product_id: "p1", quantity: 2 }, { product_id: null, quantity: 1 }] },
+    ]);
+    expect(result.returns).toBe(80);
+    expect(result.refunded).toBe(50);
+    expect(result.quantities.get("p1")).toBe(3);
   });
 });

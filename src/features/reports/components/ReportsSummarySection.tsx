@@ -30,7 +30,8 @@ export function ReportsSummarySection({ summary, totalOrders }: ReportsSummarySe
         <ReportsSectionTitle title="Visão geral" description="Principais indicadores do período." />
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <ReportMetricCard title="Faturamento" value={value("revenue")} icon={CircleDollarSign} description="Total vendido no período" />
+          <ReportMetricCard title="Faturamento" value={value("revenue")} icon={CircleDollarSign}
+            description={summary?.returns ? `Total vendido (devoluções: ${value("returns")})` : "Total vendido no período"} />
           <ReportMetricCard title="Recebido" value={value("received")} icon={TrendingUp} description="Vendas já recebidas" variant="positive" />
           <ReportMetricCard title="A receber" value={value("receivable")} icon={Wallet} description="Valores pendentes" />
           <ReportMetricCard title="Despesas" value={value("expenses")} icon={TrendingDown} description="Despesas registradas" variant="negative" />
@@ -45,7 +46,7 @@ export function ReportsSummarySection({ summary, totalOrders }: ReportsSummarySe
             title="Resultado"
             value={value("result")}
             icon={isPositive ? TrendingUp : TrendingDown}
-            description="Recebimentos menos pagamentos"
+            description="Recebido menos pagamentos e devoluções em dinheiro"
             variant={isPositive ? "positive" : "negative"}
           />
           <ReportMetricCard title="Pedidos analisados" value={String(totalOrders)} icon={BarChart3} description="Pedidos no período" />

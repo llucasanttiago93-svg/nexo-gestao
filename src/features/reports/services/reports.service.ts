@@ -7,12 +7,14 @@ import {
   findOrderItemsByOrders,
   findReportOrders,
 } from "@/features/reports/repositories/report-orders.repository";
+import { findReturnsBetween } from "@/features/reports/repositories/report-returns.repository";
 import { getOrderPaymentTotals, getProductCostMap } from "@/features/reports/services/report-sources.service";
 import {
   buildCashFlowSeries,
   groupRevenueByDay,
   sumBy,
   summarizePayables,
+  summarizeReturns,
   toNumber,
   uniqueIds,
 } from "@/features/reports/services/reports.calculations";
@@ -31,13 +33,17 @@ export async function getReportSummary(filters: ReportFilters): Promise<ReportSu
   const paymentTotals = await getOrderPaymentTotals(orders.map((order) => order.id));
   const payables = summarizePayables(await findPayablesCreatedBetween(await getCurrentOrganizationId(), filters));
   const received = sumBy(orders, (order) => paymentTotals.get(order.id)?.received ?? 0);
+  const { returns, refunded } = summarizeReturns(await findReturnsBetween(await getCurrentOrganizationId(), filters));
 
   return {
     revenue: sumBy(orders, (order) => toNumber(order.total)),
+    returns,
+    refunded,
     received,
     receivable: sumBy(orders, (order) => paymentTotals.get(order.id)?.receivable ?? 0),
     ...payables,
-    result: received - payables.paidExpenses,
+    // Dinheiro devolvido a cliente também saiu do caixa.
+    result: received - payables.paidExpenses - refunded,
   };
 }
 
@@ -52,21 +58,26 @@ export async function getCashFlowReport(filters: ReportFilters): Promise<CashFlo
   return buildCashFlowSeries(await findCompletedMovementsBetween(await getCurrentOrganizationId(), filters));
 }
 
-/** DRE simplificada: receita, custo dos produtos vendidos e despesas pagas. */
+/** DRE simplificada: receita, devoluções, custo dos produtos vendidos e despesas pagas. */
 export async function getDreReport(filters: ReportFilters): Promise<DreReport> {
+  const organizationId = await getCurrentOrganizationId();
   const summary = await getReportSummary(filters);
-  const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
+  const orders = await findReportOrders(organizationId, filters);
   const items = await findOrderItemsByOrders(orders.map((order) => order.id));
-  const costByProduct = await getProductCostMap(uniqueIds(items.map((item) => item.product_id)));
+  const returned = summarizeReturns(await findReturnsBetween(organizationId, filters));
+  const costByProduct = await getProductCostMap(uniqueIds([...items.map((item) => item.product_id), ...returned.quantities.keys()]));
 
-  const costOfGoods = calculateCostOfGoods(items, costByProduct);
-  const grossProfit = summary.revenue - costOfGoods;
+  // O que voltou para o estoque não é custo de mercadoria vendida.
+  const returnedCost = [...returned.quantities].reduce((sum, [id, quantity]) => sum + (costByProduct.get(id) ?? 0) * quantity, 0);
+  const costOfGoods = Math.max(calculateCostOfGoods(items, costByProduct) - returnedCost, 0);
+  const netRevenue = summary.revenue - summary.returns;
+  const grossProfit = netRevenue - costOfGoods;
   const operatingExpenses = summary.paidExpenses;
 
   return {
     revenue: summary.revenue,
-    deductions: 0,
-    netRevenue: summary.revenue,
+    deductions: summary.returns,
+    netRevenue,
     costOfGoods,
     grossProfit,
     operatingExpenses,

@@ -122,3 +122,16 @@ export function buildCashFlowSeries(movements: ReportMovementRow[]): CashFlowRep
       return { ...item, balance };
     });
 }
+
+/** Devoluções do período: valor total, quanto voltou em dinheiro e as quantidades por produto. */
+export function summarizeReturns(rows: { amount: number | string; refund_method: string; order_return_items: { product_id: string | null; quantity: number }[] }[]) {
+  const quantities = new Map<string, number>();
+  for (const item of rows.flatMap((row) => row.order_return_items)) {
+    if (item.product_id) quantities.set(item.product_id, (quantities.get(item.product_id) ?? 0) + item.quantity);
+  }
+  return {
+    returns: sumBy(rows, (row) => toNumber(row.amount)),
+    refunded: sumBy(rows.filter((row) => row.refund_method !== "none"), (row) => toNumber(row.amount)),
+    quantities,
+  };
+}

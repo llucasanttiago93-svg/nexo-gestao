@@ -2,7 +2,9 @@ import { Trash2 } from "lucide-react";
 import type { RefObject } from "react";
 
 import { PosOnAccountFields } from "@/features/pos/components/PosOnAccountFields";
+import { PosQuickCustomerModal } from "@/features/pos/components/PosQuickCustomerModal";
 import { PosPaymentMethods } from "@/features/pos/components/PosPaymentMethods";
+import { usePosQuickCustomer } from "@/features/pos/hooks/usePosQuickCustomer";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
 import type { OrderCreateCustomer } from "@/features/orders/orders.types";
@@ -27,6 +29,25 @@ function TotalRow({ label, value, tone = "normal" }: { label: string; value: str
     <div className={`flex items-baseline justify-between ${styles[tone]}`}>
       <span>{label}</span>
       <span>{value}</span>
+    </div>
+  );
+}
+
+function CustomerField({ checkout, customers }: Pick<PosCheckoutPanelProps, "checkout" | "customers">) {
+  const quick = usePosQuickCustomer(checkout.setCustomerId);
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <label htmlFor="pos-customer" className={LABEL}>Cliente</label>
+        <button type="button" onClick={quick.show} className="mb-1 text-xs font-medium text-blue-700 hover:underline">+ Novo cliente</button>
+      </div>
+      <select id="pos-customer" value={checkout.customerId} onChange={(e) => checkout.setCustomerId(e.target.value)} className={FIELD}>
+        <option value="">Consumidor final</option>
+        {customers.map((customer) => (
+          <option key={customer.id} value={customer.id}>{customer.name}</option>
+        ))}
+      </select>
+      <PosQuickCustomerModal quick={quick} />
     </div>
   );
 }
@@ -57,15 +78,7 @@ export function PosCheckoutPanel({ checkout, subtotal, hasItems, canSell, custom
 
   return (
     <div className="space-y-4">
-      <label className="block">
-        <span className={LABEL}>Cliente</span>
-        <select value={checkout.customerId} onChange={(e) => checkout.setCustomerId(e.target.value)} className={FIELD}>
-          <option value="">Consumidor final</option>
-          {customers.map((customer) => (
-            <option key={customer.id} value={customer.id}>{customer.name}</option>
-          ))}
-        </select>
-      </label>
+      <CustomerField checkout={checkout} customers={customers} />
 
       <DiscountField checkout={checkout} discountRef={discountRef} />
 

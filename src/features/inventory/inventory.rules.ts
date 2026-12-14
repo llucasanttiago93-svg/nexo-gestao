@@ -1,4 +1,9 @@
-import type { StockAdjustmentInput, StockMovementType } from "@/features/inventory/inventory.types";
+import type {
+  ManualMovementInput,
+  ManualMovementKind,
+  StockAdjustmentInput,
+  StockMovementType,
+} from "@/features/inventory/inventory.types";
 
 export const MOVEMENT_LABELS: Record<StockMovementType, string> = {
   initial: "Estoque inicial",
@@ -7,7 +12,33 @@ export const MOVEMENT_LABELS: Record<StockMovementType, string> = {
   purchase: "Compra",
   adjustment: "Ajuste manual",
   return: "Devolução",
+  manual_in: "Entrada avulsa",
+  loss: "Perda ou avaria",
+  internal_use: "Uso interno",
 };
+
+/** Opções do lançamento manual, com uma frase de quando usar cada uma. */
+export const MANUAL_MOVEMENT_OPTIONS: { value: ManualMovementKind; label: string; hint: string }[] = [
+  { value: "manual_in", label: "Entrada avulsa", hint: "Chegou mercadoria sem ser por compra (brinde do fornecedor, troca, produção própria)." },
+  { value: "loss", label: "Perda ou avaria", hint: "Quebrou, venceu, estragou ou sumiu." },
+  { value: "internal_use", label: "Uso interno", hint: "Saiu para uso da própria loja, sem ser vendido." },
+];
+
+/** Quanto o estoque muda: entrada soma, perda e uso interno tiram. */
+export function getManualMovementDelta(kind: ManualMovementKind, quantity: number): number {
+  return kind === "manual_in" ? quantity : -quantity;
+}
+
+/** Motivo para não lançar, ou `null` se está tudo certo. */
+export function getManualMovementError(input: Omit<ManualMovementInput, "notes">): string | null {
+  if (!input.productId) return "Escolha o produto.";
+  if (!Number.isInteger(input.quantity) || input.quantity <= 0) return "Informe a quantidade como um número inteiro maior que zero.";
+  if (input.currentStock + getManualMovementDelta(input.kind, input.quantity) < 0) {
+    return `A saída é maior que o estoque (tem ${input.currentStock}).`;
+  }
+
+  return null;
+}
 
 /** Link para o documento que gerou o movimento (pedido ou compra). */
 export function getMovementLink(type: StockMovementType, referenceId: string | null): string | null {

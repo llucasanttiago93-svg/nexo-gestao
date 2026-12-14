@@ -14,9 +14,9 @@ export function StockCount() {
 
   return (
     <div className="space-y-5">
-      <Link to="/products" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
+      <Link to="/inventory" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Produtos
+        Estoque
       </Link>
       <PageTitle
         title="Contagem de estoque"

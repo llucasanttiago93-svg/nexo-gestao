@@ -9,6 +9,7 @@ import { useOrderDetailsQuery } from "@/features/orders/hooks/orders.queries";
 import { canChargeOrder } from "@/features/orders/orders.rules";
 import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
 import { OrderInvoiceCard } from "@/features/fiscal/components/order-invoice/OrderInvoiceCard";
+import { OrderReturnsSection } from "@/features/returns/components/OrderReturnsSection";
 import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
 
 export function OrderDetails() {
@@ -61,6 +62,8 @@ export function OrderDetails() {
           )}
 
           <OrderFinancialSummary order={order} />
+
+          <OrderReturnsSection order={order} />
         </div>
 
         <div className="space-y-5">

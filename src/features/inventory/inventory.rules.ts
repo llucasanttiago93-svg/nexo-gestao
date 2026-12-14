@@ -6,12 +6,13 @@ export const MOVEMENT_LABELS: Record<StockMovementType, string> = {
   sale_cancel: "Pedido cancelado",
   purchase: "Compra",
   adjustment: "Ajuste manual",
+  return: "Devolução",
 };
 
 /** Link para o documento que gerou o movimento (pedido ou compra). */
 export function getMovementLink(type: StockMovementType, referenceId: string | null): string | null {
   if (!referenceId) return null;
-  if (type === "sale" || type === "sale_cancel") return `/orders/${referenceId}`;
+  if (type === "sale" || type === "sale_cancel" || type === "return") return `/orders/${referenceId}`;
   if (type === "purchase") return `/purchases/${referenceId}`;
 
   return null;

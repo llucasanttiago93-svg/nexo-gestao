@@ -1,4 +1,4 @@
-export type StockMovementType = "initial" | "sale" | "sale_cancel" | "purchase" | "adjustment";
+export type StockMovementType = "initial" | "sale" | "sale_cancel" | "purchase" | "adjustment" | "return";
 
 /** Uma entrada ou saída de estoque de um produto. */
 export interface StockMovement {

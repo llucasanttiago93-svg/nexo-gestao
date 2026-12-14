@@ -8,15 +8,18 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
 - Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): **todas as migrações até a 034 já foram rodadas**
   (a 034 dá acesso às tabelas para as Edge Functions). **todas até a 035 já rodaram** (a 035: categorias de produto, leitura de planos).
-  **Faltam rodar, nesta ordem: 036, 037, 038, 039, 040 e 041** (SQL Editor do Supabase, uma de cada vez).
+  **Faltam rodar, nesta ordem: 036, 037, 038, 039, 040, 041, 042 e 043** (SQL Editor do Supabase, uma de cada vez).
   - 036: caixa do PDV, pagamento dividido, fiado no PDV, estorno ao cancelar venda paga.
   - 037: devoluções de pedido (troca/devolução com estorno e volta ao estoque).
   - 038: reajustar preços de vários produtos de uma vez.
   - 039: limite de fiado no cadastro do cliente. **Sem ela, salvar cliente dá erro.**
   - 040: marca de "estoque baixo" para filtrar a lista de produtos.
   - 041: lançar a cobrança do pedido no financeiro (à vista ou parcelada).
+  - 042: crédito do cliente (saldo a favor), receber o fiado de uma vez, pagar com o saldo no PDV.
+    A 037 usa a tabela da 042 (devolução que vira crédito): por isso rode **todas**, na ordem.
+  - 043: tela Estoque (resumo, valor do estoque, entrada avulsa, perda e uso interno).
   Todas precisam rodar **antes** de publicar o site novo.
-  A próxima migração nova deve ser a **042**.
+  A próxima migração nova deve ser a **044**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
@@ -45,6 +48,20 @@ Dúvidas em aberto antes de usar de verdade:
   Perguntar ao suporte da DotCompany. A Dados Jah (provedor reserva) envia esse campo.
 
 ## O que entrou recentemente (para testar no site)
+
+**14/12/2026, terceira leva (precisa das migrações 036 a 043):**
+- **Crédito do cliente (saldo a favor)**: cliente que deve R$ 50 e paga R$ 70 fica com R$ 20 de crédito.
+  Na tela do cliente, card "Crédito e fiado": receber (abate o fiado da conta mais antiga para a mais nova;
+  o que sobra vira crédito), usar o saldo numa conta aberta e dar crédito à mão. Em "Quem está devendo",
+  botão "Receber" em cada cliente. No PDV, forma "Saldo do cliente" (Alt+6). Devolução pode virar crédito.
+  Cancelar uma venda paga com saldo devolve o saldo ao cliente.
+- **Contas a receber e a pagar**: "Vencido" pela data (antes só quando alguém marcava), filtro de
+  vencidas de verdade, filtro por data de vencimento (antes era ignorado) e busca pelo nome do cliente.
+- **Importar clientes e produtos**: depois de carregar a planilha, marque ou desmarque as linhas que entram
+  (com busca e "marcar/desmarcar os mostrados").
+- **Tela Estoque** (menu Estoque e compras): unidades, valor pelo custo e pela venda, zerados e no mínimo;
+  histórico de entradas e saídas de todos os produtos (filtro por produto, tipo e período);
+  botão "Lançar entrada ou saída" (entrada avulsa, perda ou avaria, uso interno) que nunca deixa o estoque negativo.
 
 **14/12/2026, segunda leva (precisa das migrações 036 a 041):**
 - **Busca rápida (Ctrl+K)** no topo de todas as telas: acha produto, cliente, pedido (número ou nome) e telas do menu.

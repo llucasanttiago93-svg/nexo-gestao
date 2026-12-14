@@ -18,7 +18,8 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
   - 042: crédito do cliente (saldo a favor), receber o fiado de uma vez, pagar com o saldo no PDV.
     A 037 usa a tabela da 042 (devolução que vira crédito): por isso rode **todas**, na ordem.
   - 043: tela Estoque (resumo, valor do estoque, entrada avulsa, perda e uso interno).
-  A próxima migração nova deve ser a **044**.
+  - 044: importar do Bling (Configurações › Trazer dados do Bling). **Falta rodar.**
+  A próxima migração nova deve ser a **045**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.

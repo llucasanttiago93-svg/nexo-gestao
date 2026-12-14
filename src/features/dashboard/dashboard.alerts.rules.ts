@@ -66,7 +66,8 @@ export function buildDashboardAlerts({ payables, receivables, staleSessions, for
   }
   if (receivables?.overdueCount) {
     alerts.push({ id: "receive-overdue", tone: "warning", title: "Clientes com pagamento atrasado",
-      text: `${plural(receivables.overdueCount, "cobrança venceu", "cobranças venceram")} sem pagamento: ${formatCurrency(receivables.overdueTotal)}. Vale lembrar o cliente.`, ...receiveLink });
+      text: `${plural(receivables.overdueCount, "cobrança venceu", "cobranças venceram")} sem pagamento: ${formatCurrency(receivables.overdueTotal)}. Vale lembrar o cliente.`,
+      link: "/finance/debtors", linkLabel: "Ver quem está devendo" });
   }
   if (receivables?.todayCount) {
     alerts.push({ id: "receive-today", tone: "info", title: "Para receber hoje",

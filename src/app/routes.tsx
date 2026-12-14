@@ -20,6 +20,7 @@ import { SupplierEdit } from "@/pages/suppliers/SupplierEdit";
 import { Suppliers } from "@/pages/suppliers/Suppliers";
 import { Dashboard } from "@/pages/dashboard/Dashboard";
 import { Finance } from "@/pages/finance/Finance";
+import { Debtors } from "@/pages/finance/Debtors";
 import { BankReconciliation } from "@/pages/finance/BankReconciliation";
 import { InvoiceDetails } from "@/pages/invoices/InvoiceDetails";
 import { Invoices } from "@/pages/invoices/Invoices";
@@ -107,6 +108,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/suppliers/:id/edit", title: "Editar fornecedor", module: "purchases", permission: "purchases.edit", element: <SupplierEdit /> },
 
   { path: "/finance", title: "Financeiro", module: "finance", permission: "finance.view", element: <Finance /> },
+  { path: "/finance/debtors", title: "Quem está devendo", module: "finance", permission: "finance.view", element: <Debtors /> },
   { path: "/finance/reconciliation", title: "Conferir extrato", module: "finance", permission: "finance.create", element: <BankReconciliation /> },
   { path: "/reports", title: "Relatórios", module: "reports", permission: "reports.view", element: <Reports /> },
   { path: "/users", title: "Usuários", module: "users", permission: "users.view", element: <Users /> },

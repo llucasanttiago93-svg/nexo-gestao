@@ -8,7 +8,7 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
 - Banco (Supabase, projeto `ymhxyscxpfwhhvbonfgo`): **todas as migrações até a 034 já foram rodadas**
   (a 034 dá acesso às tabelas para as Edge Functions). **todas até a 035 já rodaram** (a 035: categorias de produto, leitura de planos).
-  **Faltam rodar, nesta ordem: 036, 037, 038, 039, 040, 041, 042 e 043** (SQL Editor do Supabase, uma de cada vez).
+  **Todas até a 043 já rodaram (14/12/2026).** O que cada uma fez:
   - 036: caixa do PDV, pagamento dividido, fiado no PDV, estorno ao cancelar venda paga.
   - 037: devoluções de pedido (troca/devolução com estorno e volta ao estoque).
   - 038: reajustar preços de vários produtos de uma vez.
@@ -18,7 +18,6 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
   - 042: crédito do cliente (saldo a favor), receber o fiado de uma vez, pagar com o saldo no PDV.
     A 037 usa a tabela da 042 (devolução que vira crédito): por isso rode **todas**, na ordem.
   - 043: tela Estoque (resumo, valor do estoque, entrada avulsa, perda e uso interno).
-  Todas precisam rodar **antes** de publicar o site novo.
   A próxima migração nova deve ser a **044**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de

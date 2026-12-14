@@ -11,7 +11,7 @@ import {
   summarizeOrders,
   toDashboardOrder,
 } from "@/features/dashboard/services/dashboard.calculations";
-import { getMonthRange } from "@/utils/date-range";
+import { getDayRange, getMonthRange, getSamePeriodLastMonth, type DateRange } from "@/utils/date-range";
 
 import type {
   DashboardChartItem,
@@ -23,13 +23,8 @@ const CHART_MONTHS = 6;
 const RECENT_ORDERS_LIMIT = 5;
 const LOW_STOCK_SCAN_LIMIT = 10;
 
-async function getMonthSummary(scope: TenantScope, offset: number) {
-  const orders = await findOrderTotalsInRange(
-    scope,
-    getMonthRange(offset),
-    "Não foi possível carregar os pedidos",
-  );
-
+async function getRangeSummary(scope: TenantScope, range: DateRange) {
+  const orders = await findOrderTotalsInRange(scope, range, "Não foi possível carregar os pedidos");
   return summarizeOrders(orders);
 }
 
@@ -63,15 +58,19 @@ async function getChartData(scope: TenantScope): Promise<DashboardChartItem[]> {
 export async function getDashboardData(): Promise<DashboardData> {
   const scope = await getTenantScope();
 
-  const [current, previous, customers, previousCustomers, chart, recent, stock] =
+  // O mês atual ainda não acabou: compara com o mesmo pedaço do mês passado.
+  const lastMonth = getSamePeriodLastMonth();
+  const [current, previous, customers, previousCustomers, chart, recent, stock, today, yesterday] =
     await Promise.all([
-      getMonthSummary(scope, 0),
-      getMonthSummary(scope, -1),
+      getRangeSummary(scope, getMonthRange(0)),
+      getRangeSummary(scope, lastMonth),
       countCustomers(scope, getMonthRange(0)),
-      countCustomers(scope, getMonthRange(-1)),
+      countCustomers(scope, lastMonth),
       getChartData(scope),
       findRecentOrders(scope, RECENT_ORDERS_LIMIT),
       findLowestStockProducts(scope, LOW_STOCK_SCAN_LIMIT),
+      getRangeSummary(scope, getDayRange(0)),
+      getRangeSummary(scope, getDayRange(-1)),
     ]);
 
   return {
@@ -84,6 +83,8 @@ export async function getDashboardData(): Promise<DashboardData> {
       previousOrders: previous.orders,
       previousCustomers,
       previousAverageTicket: previous.averageTicket,
+      today: { revenue: today.revenue, orders: today.orders },
+      yesterday: { revenue: yesterday.revenue, orders: yesterday.orders },
     },
     chart,
     recentOrders: recent.map(toDashboardOrder),

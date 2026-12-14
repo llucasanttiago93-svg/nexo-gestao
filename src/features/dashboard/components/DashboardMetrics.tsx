@@ -33,7 +33,7 @@ export function DashboardMetrics({ metrics }: { metrics: Metrics }) {
       value: formatCurrency(metrics.revenue),
       current: metrics.revenue,
       previous: metrics.previousRevenue,
-      description: "vs. mês anterior",
+      description: "vs. mesmo período do mês passado",
       icon: <CircleDollarSign size={20} />,
     },
     {
@@ -41,7 +41,7 @@ export function DashboardMetrics({ metrics }: { metrics: Metrics }) {
       value: metrics.orders.toLocaleString("pt-BR"),
       current: metrics.orders,
       previous: metrics.previousOrders,
-      description: "vs. mês anterior",
+      description: "vs. mesmo período do mês passado",
       icon: <ShoppingCart size={20} />,
     },
     {
@@ -49,7 +49,7 @@ export function DashboardMetrics({ metrics }: { metrics: Metrics }) {
       value: metrics.customers.toLocaleString("pt-BR"),
       current: metrics.customers,
       previous: metrics.previousCustomers,
-      description: "novos no mês",
+      description: "novos no mês, vs. mesmo período do mês passado",
       icon: <Users size={20} />,
     },
     {
@@ -57,7 +57,7 @@ export function DashboardMetrics({ metrics }: { metrics: Metrics }) {
       value: formatCurrency(metrics.averageTicket),
       current: metrics.averageTicket,
       previous: metrics.previousAverageTicket,
-      description: "vs. mês anterior",
+      description: "vs. mesmo período do mês passado",
       icon: <TrendingUp size={20} />,
     },
   ];

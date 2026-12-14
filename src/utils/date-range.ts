@@ -43,3 +43,22 @@ export function getPeriodRange(period: PeriodKey, now = new Date()): DateRange |
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   return { start: start.toISOString(), end: end.toISOString() };
 }
+
+/** Um dia inteiro: 0 = hoje, -1 = ontem (fuso do aparelho). */
+export function getDayRange(offset: number, now = new Date()): DateRange {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset + 1);
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
+/**
+ * Do dia 1 do mês passado até o mesmo dia de hoje (inclusive), para comparar
+ * o mês em andamento com o mesmo pedaço do mês anterior. Em 31/03 vai até o fim de fevereiro.
+ */
+export function getSamePeriodLastMonth(now = new Date()): DateRange {
+  const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth(), 1);
+  const sameDay = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate() + 1);
+  const end = sameDay < monthEnd ? sameDay : monthEnd;
+  return { start: start.toISOString(), end: end.toISOString() };
+}

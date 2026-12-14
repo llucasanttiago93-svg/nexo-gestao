@@ -4,6 +4,7 @@ import {
   DashboardTitle,
 } from "@/features/dashboard/components/DashboardLoadState";
 import { DashboardAlerts } from "@/features/dashboard/components/DashboardAlerts";
+import { DashboardToday } from "@/features/dashboard/components/DashboardToday";
 import { DashboardMetrics } from "@/features/dashboard/components/DashboardMetrics";
 import { LowStockProducts } from "@/features/dashboard/components/LowStockProducts";
 import { RecentOrders } from "@/features/dashboard/components/RecentOrders";
@@ -26,6 +27,8 @@ export function Dashboard() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <DashboardTitle />
+
+      <DashboardToday metrics={data.metrics} />
 
       <DashboardAlerts />
 

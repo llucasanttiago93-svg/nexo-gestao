@@ -7,6 +7,9 @@ export interface DashboardMetrics {
   previousOrders: number;
   previousCustomers: number;
   previousAverageTicket: number;
+  /** Vendas de hoje e de ontem (sem canceladas). */
+  today: { revenue: number; orders: number };
+  yesterday: { revenue: number; orders: number };
 }
 
 export interface DashboardChartItem {

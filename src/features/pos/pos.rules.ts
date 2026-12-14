@@ -136,3 +136,9 @@ export function resolvePaymentRows(total: number, rows: PaymentRow[]): PosPaymen
     amount: row.amount === null ? (index === firstBlank ? Math.max(round(total - typed), 0) : 0) : row.amount,
   }));
 }
+
+/** Diferença do fechamento (contado - esperado); null enquanto o caixa está aberto. */
+export function getSessionDifference(session: { expectedCash: number | null; countedCash: number | null }): number | null {
+  if (session.expectedCash === null || session.countedCash === null) return null;
+  return Math.round((session.countedCash - session.expectedCash) * 100) / 100;
+}

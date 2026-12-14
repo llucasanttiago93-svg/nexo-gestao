@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getSessionDifference,
   calculateChange,
   getCheckoutError,
   parseScanTerm,
@@ -168,5 +169,15 @@ describe("linhas de pagamento", () => {
       { method: "pix", amount: 50 },
       { method: "cash", amount: 0 },
     ]);
+  });
+});
+
+describe("getSessionDifference", () => {
+  it("é nula com o caixa aberto", () => {
+    expect(getSessionDifference({ expectedCash: null, countedCash: null })).toBeNull();
+  });
+  it("positiva quando sobra, negativa quando falta", () => {
+    expect(getSessionDifference({ expectedCash: 100, countedCash: 102.5 })).toBe(2.5);
+    expect(getSessionDifference({ expectedCash: 100.1, countedCash: 100 })).toBe(-0.1);
   });
 });

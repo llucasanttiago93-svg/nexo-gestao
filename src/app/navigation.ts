@@ -1,5 +1,10 @@
 import {
   AlertTriangle,
+  Archive,
+  Landmark,
+  Lightbulb,
+  ListChecks,
+  Tags,
   BarChart3,
   CircleDollarSign,
   CreditCard,
@@ -24,6 +29,8 @@ import type { ModuleSlug } from "@/features/subscription/subscription.types";
 export interface NavigationItem {
   to: string;
   label: string;
+  /** Nome curto para a barra do celular (quando o nome completo não cabe). */
+  shortLabel?: string;
   icon: LucideIcon;
   /** Módulo do plano que libera o item; sem módulo, sempre aparece. */
   module?: ModuleSlug;
@@ -37,30 +44,54 @@ export interface NavigationSection {
   items: NavigationItem[];
 }
 
-/** Menu principal, usado na barra lateral (computador) e no menu do celular. */
+/** Menu principal, usado na barra lateral (computador) e no menu do celular. Agrupado como no dia a dia da loja. */
 export const MAIN_NAVIGATION: NavigationSection[] = [
   { items: [{ to: "/dashboard", label: "Visão geral", icon: LayoutDashboard, module: "dashboard" }] },
   {
     title: "Vendas",
     items: [
-      { to: "/pos", label: "PDV", icon: ScanBarcode, module: "pos", permission: "orders.create" },
-      { to: "/orders", label: "Pedidos", icon: ShoppingCart, module: "orders", permission: "orders.view" },
+      { to: "/pos", label: "PDV (frente de caixa)", shortLabel: "PDV", icon: ScanBarcode, module: "pos", permission: "orders.create" },
+      { to: "/pos/sessions", label: "Caixas fechados", icon: Archive, module: "pos", permission: "orders.view" },
+      { to: "/orders", label: "Pedidos de venda", shortLabel: "Pedidos", icon: ShoppingCart, module: "orders", permission: "orders.view" },
       { to: "/quotes", label: "Orçamentos", icon: ClipboardList, module: "orders", permission: "orders.view" },
       { to: "/invoices", label: "Notas fiscais", icon: FileText, module: "invoices", permission: "invoices.view" },
-      { to: "/customers", label: "Clientes", icon: Users, module: "customers", permission: "customers.view" },
     ],
   },
-  { title: "Catálogo", items: [{ to: "/products", label: "Produtos", icon: Package, module: "products", permission: "products.view" }] },
   {
-    title: "Compras",
+    title: "Cadastros",
     items: [
-      { to: "/purchases", label: "Compras", icon: PackagePlus, module: "purchases", permission: "purchases.view" },
+      { to: "/customers", label: "Clientes", icon: Users, module: "customers", permission: "customers.view" },
+      { to: "/products", label: "Produtos", icon: Package, module: "products", permission: "products.view" },
+      { to: "/products/categories", label: "Categorias", icon: Tags, module: "products", permission: "products.view" },
       { to: "/suppliers", label: "Fornecedores", icon: Truck, module: "purchases", permission: "purchases.view" },
     ],
   },
-  { title: "Financeiro", items: [{ to: "/finance", label: "Financeiro", icon: CircleDollarSign, module: "finance", permission: "finance.view" }] },
-  { title: "Análises", items: [{ to: "/reports", label: "Relatórios", icon: BarChart3, module: "reports", permission: "reports.view" }] },
+  {
+    title: "Estoque e compras",
+    items: [
+      { to: "/products/stock-count", label: "Contagem de estoque", icon: ListChecks, module: "products", permission: "inventory.edit" },
+      { to: "/purchases", label: "Compras", icon: PackagePlus, module: "purchases", permission: "purchases.view" },
+      { to: "/purchases/reorder", label: "O que comprar", icon: Lightbulb, module: "purchases", permission: "purchases.view" },
+    ],
+  },
+  {
+    title: "Financeiro",
+    items: [
+      { to: "/finance", label: "Contas e lançamentos", shortLabel: "Financeiro", icon: CircleDollarSign, module: "finance", permission: "finance.view" },
+      { to: "/finance/reconciliation", label: "Conferir extrato", icon: Landmark, module: "finance", permission: "finance.create" },
+      { to: "/reports", label: "Relatórios", icon: BarChart3, module: "reports", permission: "reports.view" },
+    ],
+  },
 ];
+
+/**
+ * Qual item do menu fica destacado: o de caminho mais específico que bate com a página.
+ * Ex.: em /products/categories destaca "Categorias", não "Produtos"; em /products/123/edit destaca "Produtos".
+ */
+export function findActivePath(pathname: string, paths: string[]): string | null {
+  const matches = paths.filter((path) => pathname === path || pathname.startsWith(`${path}/`));
+  return matches.sort((a, b) => b.length - a.length)[0] ?? null;
+}
 
 /** Itens fixos no rodapé do menu. */
 export const FOOTER_NAVIGATION: NavigationItem[] = [

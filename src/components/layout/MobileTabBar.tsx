@@ -30,7 +30,7 @@ export function MobileTabBar({ onMoreClick }: MobileTabBarProps) {
             }
           >
             <Icon size={20} />
-            <span className="max-w-full truncate px-1">{item.label}</span>
+            <span className="max-w-full truncate px-1">{item.shortLabel ?? item.label}</span>
           </NavLink>
         );
       })}

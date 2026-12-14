@@ -30,6 +30,7 @@ import { Orders } from "@/pages/orders/Orders";
 import { ProductCreate } from "@/pages/products/ProductCreate";
 import { ProductEdit } from "@/pages/products/ProductEdit";
 import { Pos } from "@/pages/pos/Pos";
+import { PosSessions } from "@/pages/pos/PosSessions";
 import { ProductCategories } from "@/pages/products/ProductCategories";
 import { Products } from "@/pages/products/Products";
 import Reports from "@/pages/reports/Reports";
@@ -74,6 +75,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/products/:id/edit", title: "Editar produto", module: "products", permission: "products.edit", element: <ProductEdit /> },
 
   { path: "/pos", title: "PDV", module: "pos", permission: "orders.create", element: <Pos /> },
+  { path: "/pos/sessions", title: "Caixas fechados", module: "pos", permission: "orders.view", element: <PosSessions /> },
   { path: "/orders", title: "Pedidos", module: "orders", permission: "orders.view", element: <Orders /> },
   { path: "/orders/new", title: "Novo pedido", module: "orders", permission: "orders.create", element: <OrderCreate /> },
   { path: "/orders/:id", title: "Detalhes do pedido", module: "orders", permission: "orders.view", element: <OrderDetails /> },

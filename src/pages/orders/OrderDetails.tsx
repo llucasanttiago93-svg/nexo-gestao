@@ -2,6 +2,7 @@ import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { OrderDetailsHeader } from "@/features/orders/components/order-details/OrderDetailsHeader";
+import { OrderDocumentActions } from "@/features/orders/components/order-details/OrderDocumentActions";
 import { OrderFinancialSummary } from "@/features/orders/components/order-details/OrderFinancialSummary";
 import { OrderItemsSection } from "@/features/orders/components/order-details/OrderItemsSection";
 import { OrderSidebar } from "@/features/orders/components/order-details/OrderSidebar";
@@ -67,6 +68,7 @@ export function OrderDetails() {
         </div>
 
         <div className="space-y-5">
+          <OrderDocumentActions order={order} />
           <OrderSidebar order={order} />
           {canChargeOrder(order) && (
             <PixChargeButton

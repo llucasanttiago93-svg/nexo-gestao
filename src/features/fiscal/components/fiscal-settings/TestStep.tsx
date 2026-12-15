@@ -18,7 +18,7 @@ function TestInstructions() {
       <p className="mt-2 text-xs">A nota de teste não vale como nota de verdade. Na Dotcompany, cada nota de teste autorizada custa R$ 0,04.</p>
       <Link
         to="/orders"
-        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
+        className="mt-3 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
       >
         <ShoppingBag className="h-4 w-4" aria-hidden="true" />
         Abrir pedidos

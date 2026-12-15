@@ -56,7 +56,7 @@ export function StockAdjustForm({ adjustment }: { adjustment: ReturnType<typeof 
           type="button"
           onClick={adjustment.submit}
           disabled={adjustment.isSubmitting}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {adjustment.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Salvar ajuste

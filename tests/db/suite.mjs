@@ -367,6 +367,30 @@ group = "Importação do Bling";
   });
 }
 
+{
+  await step("Nota antiga do Bling entra só para consulta, com XML, e não se repete", async () => {
+    const key = `3526122712170300012455001${String(Date.now()).slice(-9)}1123456789`.slice(0, 44);
+    const row = { ref: `nfe:${key}`, key, model: "nfe", series: 900, number: Number(String(Date.now()).slice(-6)), issued_at: `${today}T10:00:00-03:00`,
+      total: 50, recipient_name: "Cliente Nota", recipient_document: "", protocol: "1", status: "authorized",
+      payload: { det: [{ prod: { cProd: "X", xProd: "Item", qCom: 1, vUnCom: 50, vProd: 50 } }] }, xml: "<nfeProc/>" };
+    eq("primeira vez", await call("bling_import_fiscal_documents", { p_rows: [row] }), 1);
+    eq("segunda vez", await call("bling_import_fiscal_documents", { p_rows: [row] }), 0);
+    const { data } = await sb.from("fiscal_documents").select("status, provider, xml_content").eq("import_ref", row.ref).single();
+    if (data.provider !== "bling" || data.status !== "authorized" || data.xml_content !== "<nfeProc/>") throw new Error(JSON.stringify(data));
+    return "entrou como autorizada (Bling), com XML; repetir não duplica";
+  });
+  await step("Nota de fornecedor vira compra, cria o produto que falta (inativo) e não mexe no estoque", async () => {
+    const ref = `nfe:FORN${tag}`;
+    const name = `Pote ${tag}`;
+    eq("compras novas", await call("bling_import_supplier_invoices", { p_rows: [{ ref, number: "77", date: today, supplier_document: "", supplier_name: `Fornecedor NF ${tag}`, total: 30,
+      items: [{ code: "P1", name, barcode: null, ncm: null, unit: "un", quantity: 3, unit_cost: 10 }] }] }), 1);
+    const { data: product } = await sb.from("products").select("status, stock, cost_price").eq("name", name).single();
+    if (product.status !== "inactive" || product.stock !== 0) throw new Error(JSON.stringify(product));
+    eq("de novo", await call("bling_import_supplier_invoices", { p_rows: [{ ref, number: "77", date: today, supplier_document: "", supplier_name: `Fornecedor NF ${tag}`, total: 30, items: [] }] }), 0);
+    return "compra criada; produto novo inativo com estoque 0";
+  });
+}
+
 // ------------------------------------------------------------------
 group = "Painel";
 await step("Estoque baixo: com mínimo aparece; zerado sem venda recente não", async () => {

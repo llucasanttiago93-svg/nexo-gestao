@@ -17,7 +17,7 @@ const Button = ({
 }: ButtonProps) => {
   const variants = {
     primary:
-      "bg-gray-900 text-white hover:bg-gray-800 focus:ring-gray-300",
+      "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-200",
     secondary:
       "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-gray-200",
     danger:

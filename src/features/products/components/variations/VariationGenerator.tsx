@@ -75,7 +75,7 @@ export function VariationGenerator({ parent, existing }: VariationGeneratorProps
         type="button"
         onClick={generator.submit}
         disabled={count === 0 || generator.isSubmitting}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800 disabled:opacity-50 sm:w-auto"
+        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50 sm:w-auto"
       >
         {generator.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {count === 1 ? "Criar 1 variação" : `Criar ${count} variações`}

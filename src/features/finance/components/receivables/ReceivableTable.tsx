@@ -29,8 +29,8 @@ function ReceivableRow({ receivable, onSelect }: ReceivableRowProps) {
   return (
     <tr className="cursor-pointer transition hover:bg-gray-50" onClick={() => onSelect?.(receivable)}>
       <td className="px-5 py-4">
-        <p className="max-w-[280px] truncate text-sm font-medium text-gray-900">{receivable.description}</p>
-        {receivable.orderId && <p className="mt-1 text-xs text-gray-500">Pedido vinculado</p>}
+        <p className="max-w-[280px] truncate text-sm font-semibold text-gray-900">{receivable.customerName || "Cliente não informado"}</p>
+        <p className="mt-0.5 max-w-[280px] truncate text-xs text-gray-500">{receivable.description}</p>
       </td>
 
       <td className="whitespace-nowrap px-5 py-4">
@@ -83,7 +83,7 @@ export function ReceivableTable({ receivables, isLoading = false, onSelect }: Re
           <table className="w-full min-w-[850px] text-left">
             <thead className="border-b border-gray-200 bg-gray-50">
               <tr>
-                <th className={HEADER_CELL}>Descrição</th>
+                <th className={HEADER_CELL}>Cliente</th>
                 <th className={HEADER_CELL}>Vencimento</th>
                 <th className={`${HEADER_CELL} text-right`}>Valor</th>
                 <th className={HEADER_CELL}>Status</th>

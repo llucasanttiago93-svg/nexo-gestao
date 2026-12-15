@@ -77,7 +77,7 @@ export function ReceivableInstallmentItem({
                 type="button"
                 disabled={isPaying || accounts.length === 0}
                 onClick={() => payment.open(installment)}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <ArrowDownToLine className="h-4 w-4" />
                 Receber

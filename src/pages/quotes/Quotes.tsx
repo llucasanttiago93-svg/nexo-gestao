@@ -28,7 +28,7 @@ export function Quotes() {
         <Can permission="orders.create">
           <Link
             to="/quotes/new"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 text-sm font-medium text-white transition hover:bg-gray-800"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700"
           >
             <Plus className="h-4 w-4" />
             Novo orçamento
@@ -45,7 +45,7 @@ export function Quotes() {
               setStatus(option.value);
               setPage(1);
             }}
-            className={`h-9 rounded-full border px-4 text-sm ${status === option.value ? "border-gray-900 bg-gray-900 text-white" : "border-slate-200 bg-white text-slate-700"}`}
+            className={`h-9 rounded-full border px-4 text-sm ${status === option.value ? "border-blue-600 bg-blue-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}
           >
             {option.label}
           </button>

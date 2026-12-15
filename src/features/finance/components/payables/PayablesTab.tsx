@@ -32,7 +32,7 @@ export function PayablesTab({ tab, accounts, categories }: PayablesTabProps) {
               <button
                 type="button"
                 onClick={tab.openForm}
-                className="inline-flex items-center justify-center rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-gray-800"
+                className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
               >
                 + Nova conta
               </button>

@@ -25,9 +25,9 @@ export function ReceivableCardList({ receivables, onSelect }: ReceivableCardList
         >
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-gray-900">{receivable.description}</p>
+              <p className="truncate text-sm font-semibold text-gray-900">{receivable.customerName || "Cliente não informado"}</p>
+              <p className="truncate text-xs text-gray-500">{receivable.description}</p>
 
-              {receivable.orderId && <p className="mt-1 text-xs text-gray-500">Pedido vinculado</p>}
             </div>
 
             <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />

@@ -75,6 +75,8 @@ export interface AccountReceivable {
   userId: string;
   organizationId: string;
   customerId: string | null;
+  /** Nome do cliente (vem junto na lista). */
+  customerName?: string | null;
   orderId: string | null;
   description: string;
   categoryId: string | null;

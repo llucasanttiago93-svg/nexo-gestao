@@ -15,10 +15,38 @@ function MovementType({ movement }: { movement: StockMovementWithProduct }) {
   return link ? <Link to={link} className="text-blue-600 hover:underline">{label}</Link> : <span>{label}</span>;
 }
 
-/** Uma linha por entrada ou saída, da mais recente para a mais antiga. */
+/** Celular: um cartão por entrada ou saída. */
+function StockHistoryCards({ movements }: { movements: StockMovementWithProduct[] }) {
+  return (
+    <ul className="divide-y divide-slate-100 md:hidden">
+      {movements.map((movement) => (
+        <li key={movement.id} className="flex items-start justify-between gap-3 py-3">
+          <div className="min-w-0">
+            <Link to={`/products/${movement.productPageId}/edit`} className="block truncate text-sm font-medium text-slate-900">
+              {movement.productName}
+            </Link>
+            <p className="mt-0.5 text-xs text-slate-600"><MovementType movement={movement} /></p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              {formatDateTime(movement.createdAt)}{movement.userName ? ` · ${movement.userName}` : ""}
+            </p>
+            {movement.notes && <p className="mt-0.5 text-xs text-slate-500">{movement.notes}</p>}
+          </div>
+          <div className="shrink-0 text-right">
+            <p className={`text-sm font-semibold ${movement.quantity > 0 ? "text-green-600" : "text-red-600"}`}>{formatMovementQuantity(movement.quantity)}</p>
+            <p className="text-xs text-slate-500">ficou {movement.stockAfter ?? "—"}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Uma linha por entrada ou saída, da mais recente para a mais antiga (cartões no celular). */
 export function StockHistoryTable({ movements }: { movements: StockMovementWithProduct[] }) {
   return (
-    <div className="overflow-x-auto">
+    <>
+    <StockHistoryCards movements={movements} />
+    <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
@@ -55,5 +83,6 @@ export function StockHistoryTable({ movements }: { movements: StockMovementWithP
         </tbody>
       </table>
     </div>
+    </>
   );
 }

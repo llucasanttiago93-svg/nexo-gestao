@@ -1,3 +1,4 @@
+import { PeriodPicker } from "@/components/ui/PeriodPicker";
 import { useCustomersQuery } from "@/features/customers/hooks/customers.queries";
 import {
   REPORT_CUSTOMER_OPTIONS_LIMIT,
@@ -32,13 +33,14 @@ export function ReportFilters({ filters, onChange }: ReportFiltersProps) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Field label="Data inicial">
-          <input type="date" value={filters.startDate} onChange={(e) => update("startDate", e.target.value)} className={FIELD_CLASS} />
-        </Field>
-
-        <Field label="Data final">
-          <input type="date" value={filters.endDate} onChange={(e) => update("endDate", e.target.value)} className={FIELD_CLASS} />
-        </Field>
+        <div className="sm:col-span-2">
+          <span className="mb-1.5 block text-sm font-medium text-slate-700">Período</span>
+          <PeriodPicker
+            label="Vendas de"
+            value={filters.startDate && filters.endDate ? { from: filters.startDate, to: filters.endDate } : null}
+            onChange={(period) => onChange({ ...filters, startDate: period?.from ?? "", endDate: period?.to ?? "" })}
+          />
+        </div>
 
         <Field label="Cliente">
           <select value={filters.customerId ?? ""} onChange={(e) => update("customerId", e.target.value)} className={FIELD_CLASS}>

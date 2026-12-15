@@ -24,7 +24,7 @@ export function FinanceTabs({ active, onChange }: FinanceTabsProps) {
               {tab.label}
 
               {isActive && (
-                <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-gray-900" />
+                <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-blue-600" />
               )}
             </button>
           );

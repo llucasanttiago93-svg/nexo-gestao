@@ -23,6 +23,7 @@ interface TitleRowBase {
 
 export interface ReceivableRow extends TitleRowBase {
   customer_id: string | null;
+  customers?: { name: string } | { name: string }[] | null;
   order_id: string | null;
   status: AccountReceivable["status"];
   accounts_receivable_installments?: InstallmentBalance[] | null;
@@ -92,6 +93,7 @@ export function mapAccountReceivable(row: ReceivableRow): AccountReceivable {
   return {
     ...mapTitleBase(row, row.accounts_receivable_installments),
     customerId: row.customer_id,
+    customerName: (Array.isArray(row.customers) ? row.customers[0]?.name : row.customers?.name) ?? null,
     orderId: row.order_id,
     status: row.status,
   };

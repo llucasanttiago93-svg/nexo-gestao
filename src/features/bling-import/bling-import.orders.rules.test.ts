@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildOrders, getSoldProductNames, mapBlingOrderStatus } from "@/features/bling-import/bling-import.orders.rules";
+import { buildOrders, getSoldProductNames, mapBlingOrderStatus, markRecentAsOpen } from "@/features/bling-import/bling-import.orders.rules";
 
 const line = {
   "numero pedido": "10", data: "02/03/2023", "nome comprador": "Ana", "cpf/cnpj comprador": "529.982.247-25",
@@ -43,6 +43,16 @@ describe("buildOrders", () => {
     expect(mapBlingOrderStatus("Atendido")).toBe("completed");
     expect(mapBlingOrderStatus("Venda Agenciada")).toBe("completed");
     expect(mapBlingOrderStatus("")).toBeNull();
+  });
+
+  it("vendas concluídas a partir da data escolhida entram em aberto", () => {
+    const { orders } = buildOrders(
+      [line, { ...line, "numero pedido": "11", data: "05/03/2023" }, { ...line, "numero pedido": "12", data: "06/03/2023" }],
+      new Map(),
+      new Set(["12"]),
+    );
+    expect(markRecentAsOpen(orders, "2023-03-05").map((order) => order.status)).toEqual(["completed", "pending", "cancelled"]);
+    expect(markRecentAsOpen(orders, "")).toBe(orders);
   });
 
   it("pedido sem data fica de fora", () => {

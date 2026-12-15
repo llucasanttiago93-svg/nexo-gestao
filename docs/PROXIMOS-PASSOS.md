@@ -45,8 +45,10 @@ Tudo até aqui está no GitHub (`main`) e as migrações até a **052** já roda
 **1. Conferir no site o que foi publicado ontem (o Lucas faz, manda print do que estiver estranho):**
 - Importar o backup do Bling de novo: devem entrar 1.041 notas antigas (Notas fiscais) e 16 compras das
   notas dos fornecedores. Produtos novos dessas notas entram **inativos**: revisar em Produtos › filtro Inativos.
-- Pedidos: abre em "Data do pedido: Hoje" (atalhos do Bling no painel do filtro), só os em aberto,
+- Pedidos: abre nos "Em aberto" dos últimos 30 dias, com abas (Em aberto, Enviados, Concluídos...),
   linha inteira clicável, atalhos Enviado / Concluir / WhatsApp.
+- O backup do Bling não traz a situação da venda: na importação, escolher "vendas a partir do dia X entram
+  como Em aberto" (vem com hoje). Importar de novo corrige as vendas que já entraram como concluídas.
 - Clientes e fornecedores: linha clicável + WhatsApp; Produtos abre nos ativos; Notas e Compras com busca e
   filtro de data; Orçamentos saiu do sistema (orçamento = pedido em aberto).
 - Botões e links: a regra de estilo global foi corrigida; conferir se algum botão ficou pequeno ou com cor errada.

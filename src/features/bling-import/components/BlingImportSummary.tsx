@@ -1,6 +1,7 @@
 import { Loader2 } from "lucide-react";
 
 import { summarizePlan } from "@/features/bling-import/bling-import.plan.rules";
+import { BlingImportOpenFrom } from "@/features/bling-import/components/BlingImportOpenFrom";
 
 import type { BlingImport } from "@/features/bling-import/hooks/useBlingImport";
 import type { ImportPlan } from "@/features/bling-import/bling-import.types";
@@ -52,6 +53,8 @@ export function BlingImportSummary({ flow, plan }: { flow: BlingImport; plan: Im
       </dl>
 
       <Notes plan={plan} />
+
+      <BlingImportOpenFrom flow={flow} />
 
       <button
         type="button"

@@ -103,6 +103,17 @@ export function buildOrders(
   return { orders: valid, skipped: orders.length - valid.length };
 }
 
+/**
+ * O backup não diz quais vendas ainda estão em aberto: as concluídas a partir de `openFrom` (AAAA-MM-DD)
+ * entram como "Em aberto". Sem data, nada muda.
+ */
+export function markRecentAsOpen(orders: ImportOrder[], openFrom: string): ImportOrder[] {
+  if (!openFrom) return orders;
+  return orders.map((order) =>
+    order.status === "completed" && order.date >= openFrom ? { ...order, status: "pending" } : order,
+  );
+}
+
 /** Nomes dos produtos vendidos (minúsculos), para saber quais excluídos ainda importam. */
 export function getSoldProductNames(records: BlingRecord[]): Set<string> {
   return new Set(records.map((record) => (record["produto"] ?? "").toLowerCase()).filter(Boolean));

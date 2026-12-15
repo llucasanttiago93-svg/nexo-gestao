@@ -27,7 +27,9 @@ export function CorreiosLabelModal({ orderId, onClose }: CorreiosLabelModalProps
             <BoxPicker boxes={form.pack.boxes} value={form.pack.boxId} onChange={form.pack.chooseBox} />
             <PackageFields idPrefix="label" size={form.pack.size} onChange={form.pack.changeSize} />
             <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-              Sugerida pelos produtos do pedido. O peso já soma a caixa vazia: confira com o pacote pronto.
+              {form.pack.boxId
+                ? "Sugerida pelos produtos do pedido. O peso já soma a caixa vazia: confira com o pacote pronto."
+                : "Peso e medidas dos produtos do pedido, sem a embalagem: some o peso dela e confira com o pacote pronto."}
             </p>
           </div>
 

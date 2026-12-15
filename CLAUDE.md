@@ -39,6 +39,11 @@ Toda regra de negócio nova (cálculo, validação, status) ganha teste.
      um `LearnMore` ("Saiba mais", [src/components/ui/LearnMore.tsx](src/components/ui/LearnMore.tsx)) com até
      duas frases curtas que complementam (nunca um texto longo). `PageTitle` aceita `learnMore`;
    - número ou bloco que depende de período diz o período no título ("deste mês", "agora", "nos próximos 7 dias");
+5. **Responsivo de verdade, em todos os tamanhos** (celular de 320px até monitor grande): nada sobrando sozinho
+   numa linha, filtros alinhados em linhas organizadas (busca numa linha, filtros na de baixo), campos com a
+   mesma altura, botões de uma coluna com lugar fixo (o que não aparece deixa o espaço vazio, para alinhar),
+   em telas menores botões viram só ícone (com `title`), tabelas largas rolam de lado e no celular viram cartões.
+   Estilos de elementos (`button`, `a`...) só dentro de `@layer base` em globals.css, para não anular as classes.
 
 ## Estrutura de pastas
 

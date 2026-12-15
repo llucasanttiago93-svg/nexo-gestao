@@ -39,7 +39,6 @@ export function OrderTable({ orders, onView }: OrderTableProps) {
               >
                 <td className="px-5 py-4 text-sm font-semibold text-[var(--color-text-primary)]">
                   #{order.orderNumber}
-                  {order.blingNumber && <span className="block text-xs font-normal text-slate-500">Bling nº {order.blingNumber}</span>}
                 </td>
                 <td className="px-5 py-4 text-sm text-[var(--color-text-secondary)]">{order.customerName}</td>
                 <td className="px-5 py-4 text-sm text-[var(--color-text-secondary)]">{formatDate(order.createdAt)}</td>

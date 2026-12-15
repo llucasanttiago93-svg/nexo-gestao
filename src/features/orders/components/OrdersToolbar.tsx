@@ -10,8 +10,8 @@ type OrdersList = ReturnType<typeof useOrdersList>;
 export function OrdersToolbar({ list }: { list: OrdersList }) {
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-[var(--shadow-sm)]">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative w-full lg:max-w-md">
+      <div className="flex flex-col gap-3">
+        <div className="relative w-full">
           <Search
             size={18}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]"

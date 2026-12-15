@@ -14,7 +14,7 @@ interface OrderFiltersProps {
 }
 
 const SELECT =
-  "h-10 rounded-lg border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+  "h-10 w-full rounded-lg sm:w-auto border border-[var(--color-border)] bg-white px-3 text-sm text-[var(--color-text-primary)] outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 const STATUS_OPTIONS: { value: OrderStatus | "all"; label: string }[] = [
   { value: "all", label: "Todas as situações" },
@@ -32,7 +32,7 @@ const PAYMENT_OPTIONS: { value: PaymentStatus | "all"; label: string }[] = [
 /** Filtros da lista de pedidos: período, situação e pagamento. */
 export function OrderFilters(props: OrderFiltersProps) {
   return (
-    <div className="flex flex-col flex-wrap gap-3 sm:flex-row">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
       <OrderPeriodFilter value={props.period} onChange={props.onPeriodChange} />
       <select aria-label="Situação do pedido" value={props.status} className={SELECT}
         onChange={(event) => props.onStatusChange(event.target.value as OrderStatus | "all")}>

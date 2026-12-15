@@ -4,6 +4,7 @@ import {
   buildCashFlowSeries,
   summarizeReturns,
   buildPaymentTotals,
+  fillPaidOrders,
   groupRevenueByDay,
   summarizePayables,
   uniqueIds,
@@ -56,15 +57,28 @@ describe("pagamentos por pedido", () => {
   });
 });
 
+describe("fillPaidOrders", () => {
+  const order = (id: string, payment_status: string, total = 100) =>
+    ({ id, payment_status, total, customer_id: null, payment_method: null, discount: 0, shipping: 0, created_at: "2026-12-15", status: "completed" });
+
+  it("pedido pago sem conta a receber conta como recebido; com conta, vale a conta", () => {
+    const totals = new Map([["o2", { received: 30, receivable: 70 }]]);
+    const filled = fillPaidOrders(totals, [order("o1", "paid"), order("o2", "paid"), order("o3", "pending")]);
+    expect(filled.get("o1")).toEqual({ received: 100, receivable: 0 });
+    expect(filled.get("o2")).toEqual({ received: 30, receivable: 70 });
+    expect(filled.has("o3")).toBe(false);
+  });
+});
+
 describe("relatórios", () => {
   it("separa despesas pagas e a pagar (sem contar canceladas)", () => {
     expect(
       summarizePayables([
-        { total_amount: 100, status: "paid" },
-        { total_amount: "40", status: "open" },
-        { total_amount: 60, status: "cancelled" },
+        { amount: 100, paid_amount: 100, status: "paid" },
+        { amount: "40", paid_amount: "10", status: "partially_paid" },
+        { amount: 60, paid_amount: 0, status: "cancelled" },
       ]),
-    ).toEqual({ expenses: 200, paidExpenses: 100, payable: 40 });
+    ).toEqual({ expenses: 140, paidExpenses: 110, payable: 30 });
   });
 
   it("agrupa o faturamento por dia, em ordem", () => {

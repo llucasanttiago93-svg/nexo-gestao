@@ -17,7 +17,8 @@ export interface ReportInstallmentRow {
 }
 
 export interface ReportPayableRow {
-  total_amount: number | string;
+  amount: number | string;
+  paid_amount: number | string;
   status: string;
 }
 
@@ -50,17 +51,20 @@ export async function findInstallmentsByReceivables(receivableIds: string[]): Pr
   return (data ?? []) as ReportInstallmentRow[];
 }
 
-/** Contas a pagar criadas no período. */
-export async function findPayablesCreatedBetween(
+/**
+ * Parcelas de contas a pagar que vencem no período. Pelo vencimento, e não pela data de cadastro:
+ * contas trazidas de outro sistema (Bling) foram cadastradas todas no mesmo dia.
+ */
+export async function findPayablesDueBetween(
   organizationId: string,
   period: ReportPeriod,
 ): Promise<ReportPayableRow[]> {
   const { data, error } = await supabase
-    .from("accounts_payable")
-    .select("total_amount, status")
+    .from("accounts_payable_installments")
+    .select("amount, paid_amount, status")
     .eq("organization_id", organizationId)
-    .gte("created_at", `${period.startDate}T00:00:00`)
-    .lte("created_at", `${period.endDate}T23:59:59`);
+    .gte("due_date", period.startDate)
+    .lte("due_date", period.endDate);
 
   if (error) throw error;
 

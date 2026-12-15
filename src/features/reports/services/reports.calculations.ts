@@ -70,17 +70,33 @@ export function buildPaymentTotals(
   return totals;
 }
 
-export function summarizePayables(payables: ReportPayableRow[]) {
-  const amountOf = (item: ReportPayableRow) => toNumber(item.total_amount);
+/** Parcelas que vencem no período: total, o que já foi pago e o que falta (canceladas ficam de fora). */
+export function summarizePayables(installments: ReportPayableRow[]) {
+  const valid = installments.filter((item) => item.status !== "cancelled");
+  const paid = (item: ReportPayableRow) => toNumber(item.paid_amount);
 
   return {
-    expenses: sumBy(payables, amountOf),
-    paidExpenses: sumBy(payables.filter((item) => item.status === "paid"), amountOf),
-    payable: sumBy(
-      payables.filter((item) => item.status !== "paid" && item.status !== "cancelled"),
-      amountOf,
-    ),
+    expenses: sumBy(valid, (item) => toNumber(item.amount)),
+    paidExpenses: sumBy(valid, paid),
+    payable: sumBy(valid, (item) => Math.max(toNumber(item.amount) - paid(item), 0)),
   };
+}
+
+/**
+ * Pedido pago sem conta a receber (vendas antigas trazidas do Bling, por exemplo) conta como
+ * recebido por inteiro; os que têm conta a receber seguem o que ela diz.
+ */
+export function fillPaidOrders(
+  totals: Map<string, OrderPaymentTotals>,
+  orders: ReportOrderRow[],
+): Map<string, OrderPaymentTotals> {
+  const filled = new Map(totals);
+  for (const order of orders) {
+    if (order.payment_status === "paid" && !filled.has(order.id)) {
+      filled.set(order.id, { received: toNumber(order.total), receivable: 0 });
+    }
+  }
+  return filled;
 }
 
 export function groupRevenueByDay(

@@ -4,7 +4,8 @@ import { getRoleLabel } from "@/features/users/users.constants";
 
 /** "Ana Souza" → "AS"; um nome só → as duas primeiras letras. */
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  // Só letras e números: "Ana (Loja)" não vira "A(".
+  const parts = name.split("@")[0].replace(/[^\p{L}\p{N}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
 
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();

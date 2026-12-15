@@ -35,18 +35,21 @@ export function OrderSidebar({ order }: { order: Order }) {
               {paymentBadge.label}
             </span>
 
-            <p className="mt-2 text-xs leading-5 text-[var(--color-text-muted)]">
-              O recebimento deve ser registrado em Financeiro → Contas a receber
-              para atualizar o caixa e os lançamentos financeiros.
-            </p>
+            {order.paymentStatus !== "paid" && (
+              <>
+                <p className="mt-2 text-xs leading-5 text-[var(--color-text-muted)]">
+                  Quando o cliente pagar, registre o recebimento no Financeiro.
+                </p>
 
-            <button
-              type="button"
-              onClick={() => navigate("/finance")}
-              className="mt-3 inline-flex h-9 items-center rounded-lg border border-[var(--color-border)] px-3 text-xs font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50"
-            >
-              Ir para Financeiro
-            </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/finance")}
+                  className="mt-3 inline-flex h-9 items-center rounded-lg border border-[var(--color-border)] px-3 text-xs font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50"
+                >
+                  Ir para Financeiro
+                </button>
+              </>
+            )}
           </div>
 
           <div>

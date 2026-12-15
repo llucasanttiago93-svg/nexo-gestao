@@ -29,7 +29,7 @@ export function ReportMetricCard({
             {title}
           </p>
 
-          <p className="mt-2 truncate text-2xl font-bold tracking-tight text-slate-900">
+          <p className="mt-2 break-words text-xl font-bold 2xl:text-2xl tracking-tight text-slate-900">
             {value}
           </p>
 

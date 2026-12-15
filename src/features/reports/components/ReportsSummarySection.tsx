@@ -34,14 +34,14 @@ export function ReportsSummarySection({ summary, totalOrders }: ReportsSummarySe
             description={summary?.returns ? `Total vendido (devoluções: ${value("returns")})` : "Total vendido no período"} />
           <ReportMetricCard title="Recebido" value={value("received")} icon={TrendingUp} description="Vendas já recebidas" variant="positive" />
           <ReportMetricCard title="A receber" value={value("receivable")} icon={Wallet} description="Valores pendentes" />
-          <ReportMetricCard title="Despesas" value={value("expenses")} icon={TrendingDown} description="Despesas registradas" variant="negative" />
+          <ReportMetricCard title="Despesas" value={value("expenses")} icon={TrendingDown} description="Contas que vencem no período" variant="negative" />
         </div>
       </section>
 
       <section className="mb-6">
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <ReportMetricCard title="Despesas pagas" value={value("paidExpenses")} icon={CreditCard} description="Saídas efetivadas" variant="negative" />
-          <ReportMetricCard title="A pagar" value={value("payable")} icon={Wallet} description="Compromissos pendentes" />
+          <ReportMetricCard title="Despesas pagas" value={value("paidExpenses")} icon={CreditCard} description="Dessas contas, o que já foi pago" variant="negative" />
+          <ReportMetricCard title="A pagar" value={value("payable")} icon={Wallet} description="Dessas contas, o que falta pagar" />
           <ReportMetricCard
             title="Resultado"
             value={value("result")}

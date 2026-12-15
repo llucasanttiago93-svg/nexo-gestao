@@ -3,7 +3,7 @@ import { summarizeExpenses } from "@/features/reports/services/reports.expenses.
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
 import {
   findCompletedMovementsBetween,
-  findPayablesCreatedBetween,
+  findPayablesDueBetween,
 } from "@/features/reports/repositories/report-finance.repository";
 import {
   findOrderItemsByOrders,
@@ -13,6 +13,7 @@ import { findReturnsBetween } from "@/features/reports/repositories/report-retur
 import { getOrderPaymentTotals, getProductCostMap } from "@/features/reports/services/report-sources.service";
 import {
   buildCashFlowSeries,
+  fillPaidOrders,
   groupRevenueByDay,
   sumBy,
   summarizePayables,
@@ -34,8 +35,8 @@ import type {
 
 export async function getReportSummary(filters: ReportFilters): Promise<ReportSummary> {
   const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
-  const paymentTotals = await getOrderPaymentTotals(orders.map((order) => order.id));
-  const payables = summarizePayables(await findPayablesCreatedBetween(await getCurrentOrganizationId(), filters));
+  const paymentTotals = fillPaidOrders(await getOrderPaymentTotals(orders.map((order) => order.id)), orders);
+  const payables = summarizePayables(await findPayablesDueBetween(await getCurrentOrganizationId(), filters));
   const received = sumBy(orders, (order) => paymentTotals.get(order.id)?.received ?? 0);
   const { returns, refunded } = summarizeReturns(await findReturnsBetween(await getCurrentOrganizationId(), filters));
 
@@ -53,7 +54,7 @@ export async function getReportSummary(filters: ReportFilters): Promise<ReportSu
 
 export async function getRevenueReport(filters: ReportFilters): Promise<RevenueReportPoint[]> {
   const orders = await findReportOrders(await getCurrentOrganizationId(), filters);
-  const paymentTotals = await getOrderPaymentTotals(orders.map((order) => order.id));
+  const paymentTotals = fillPaidOrders(await getOrderPaymentTotals(orders.map((order) => order.id)), orders);
 
   return groupRevenueByDay(orders, paymentTotals);
 }

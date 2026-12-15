@@ -52,7 +52,7 @@ export function RevenueChart({
         </h2>
 
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Evolução do faturamento nos últimos meses.
+          Últimos 6 meses; o mês atual conta só até hoje.
         </p>
       </div>
 
@@ -89,6 +89,7 @@ export function RevenueChart({
             <Line
               type="monotone"
               dataKey="revenue"
+              name="Faturamento"
               stroke="#2563eb"
               strokeWidth={3}
               dot={{ r: 4 }}

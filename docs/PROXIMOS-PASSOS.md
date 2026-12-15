@@ -3,6 +3,47 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
+## Continuar daqui (anotado em 14/12/2026, noite)
+
+Tudo até aqui está no GitHub (`main`) e as migrações até a **052** já rodaram. Próxima migração: **053**.
+
+**Começar o dia (computador do serviço):**
+1. `git pull` (ou `git clone` se for a primeira vez), `npm install`.
+2. Criar o `.env` (URL e chave pública do Supabase) e, para os testes do banco, o `.env.test.local`
+   (login da conta de teste; ver [tests/db/README.md](../tests/db/README.md)). Os dois ficam fora do Git.
+3. Login no `gh` (para enviar ao GitHub) e `npx supabase login` (só se for publicar Edge Function).
+
+**1. Conferir no site o que foi publicado ontem (o Lucas faz, manda print do que estiver estranho):**
+- Importar o backup do Bling de novo: devem entrar 1.041 notas antigas (Notas fiscais) e 16 compras das
+  notas dos fornecedores. Produtos novos dessas notas entram **inativos**: revisar em Produtos › filtro Inativos.
+- Pedidos: abre em "Data do pedido: Hoje" (atalhos do Bling no painel do filtro), só os em aberto,
+  linha inteira clicável, atalhos Enviado / Concluir / WhatsApp.
+- Clientes e fornecedores: linha clicável + WhatsApp; Produtos abre nos ativos; Notas e Compras com busca e
+  filtro de data; Orçamentos saiu do sistema (orçamento = pedido em aberto).
+- Botões e links: a regra de estilo global foi corrigida; conferir se algum botão ficou pequeno ou com cor errada.
+
+**2. Próxima rodada da revisão geral (Claude faz, sem economizar):**
+- Telas de cadastro e detalhe: produto, novo pedido, detalhes do pedido, cliente.
+- PDV (frente de caixa) e Financeiro por dentro (abas, formulários, detalhes das contas).
+- Sempre: Bling como referência (filtros, colunas, ações), título + uma frase + "Saiba mais" discreto só se
+  precisar, responsivo de 320px até monitor grande (ver as regras no CLAUDE.md).
+- Usar o seletor de período (`PeriodPicker`) nas listas que ainda não têm (contas a receber/pagar, estoque).
+
+**3. Funções que faltam:**
+- Botão "Lançar saldo de hoje" em cada caixa/banco (o painel mostra saldo zero das contas do Bling).
+- Taxas por maquininha/parcelas (Pix Inter x Pix MP, crédito 2x...) e lançar a taxa no caixa (hoje é só estimativa na DRE).
+- Montar os kits: 68 produtos KIT do Bling precisam dizer quais itens vão dentro (tela do produto › Kit).
+
+**4. Depende do Lucas:**
+- Nota fiscal de teste: chave sandbox da DotCompany, certificado A1 e inscrição estadual (passo a passo abaixo).
+- Perguntar ao suporte da DotCompany se aceitam o intermediador (`infIntermed`) na NF-e de marketplace.
+- Marketplaces: app do Mercado Livre (App ID e Secret), cadastro de parceiro na Shopee e no TikTok Shop,
+  se usam Full, e se o SKU dos anúncios é igual ao código no Nexo (seção "Marketplaces" abaixo).
+
+**5. Testes do banco (`npm run test:db`):** rodar só no fim de uma leva de mudanças. Na última rodada
+passaram 30 de 31 (a que faltava era a cobrança em 3x, corrigida pela 051). Os testes da 052 foram
+escritos e ainda não rodaram.
+
 ## Situação atual
 
 - Código: branch `refactor/arquitetura`, já enviada também para a `main`. A Cloudflare publica o site a partir da `main`.
@@ -88,14 +129,10 @@ Antes de programar, precisa de:
 
 - Dados do Bling importados na empresa **Liveno** (login atual do Lucas): 264 produtos, 1.953 clientes,
   19 fornecedores, 7.774 vendas, 31 fiados (R$ 6.036,36), 373 contas a pagar, 26 compras.
-- Busca de pedido agora acha pelo número do Bling, e a lista mostra "Bling nº X".
+- Busca de pedido acha pelo número do Bling (a lista mostra só o número do Nexo).
+- Resolvido: vendas sem cliente (046), situação das vendas canceladas (049), os 5 pedidos em aberto foram
+  mudados à mão para "Em aberto", notas antigas e compras dos fornecedores (052).
 - **Pendente:**
-  - 169 vendas importadas ficaram sem cliente (comprador não estava nos contatos). Plano: migração 046
-    em que `bling_import_orders` cria o cliente com nome/telefone/endereço da venda e liga também as
-    vendas já importadas sem cliente; depois rodar a importação de novo (o resto é pulado).
-  - A planilha de vendas do Bling não traz a situação. Com a 049, importar de novo marca como "Cancelado"
-    os 4 pedidos com todas as contas canceladas. Os "Em aberto" do Bling (8001, 8003, 8004, 8006, 8007)
-    precisam ser mudados à mão para "Pendente".
   - O script de limpeza apagou os dados de teste da empresa "Nexo Gestão", que é de **outro login**
     (criado em 30/09). Perguntar ao Lucas se esse login é dele.
   - Lançar o saldo de hoje de cada caixa/banco (não existe botão ainda).

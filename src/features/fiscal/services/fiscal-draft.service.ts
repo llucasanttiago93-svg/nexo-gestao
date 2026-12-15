@@ -6,6 +6,7 @@ import { toIntermediary } from "@/features/fiscal/fiscal.marketplace.rules";
 import { getDraftProblems, getDraftWarnings } from "@/features/fiscal/fiscal.validation.rules";
 import { findOrderForInvoice } from "@/features/fiscal/repositories/fiscal-sources.repository";
 import { getIssuer } from "@/features/fiscal/services/fiscal-issuer.service";
+import { completeRecipientCity } from "@/features/fiscal/services/fiscal-recipient.service";
 
 import type { FiscalDraftInput, OrderInvoicePreview } from "@/features/fiscal/fiscal.draft.types";
 import type { IssueFromOrderInput } from "@/features/fiscal/fiscal.inputs";
@@ -21,7 +22,7 @@ export async function previewOrderInvoice(options: IssueFromOrderInput): Promise
   const input: FiscalDraftInput = {
     model: options.model,
     issuer,
-    recipient: order.recipient,
+    recipient: await completeRecipientCity(order.recipient),
     items: order.items,
     discount: order.discount,
     shipping: options.model === "nfce" ? 0 : order.shipping,

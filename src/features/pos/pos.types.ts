@@ -25,6 +25,8 @@ export interface PosSaleInput {
   /** Vazio = "Consumidor final". */
   customerId: string | null;
   discount: number;
+  /** Frete da venda com entrega (0 = levou na hora). */
+  shipping: number;
   notes: string | null;
   /** Vencimento do fiado (AAAA-MM-DD); null sem fiado. */
   dueDate: string | null;

@@ -241,6 +241,24 @@ group = "PDV e caixa";
     await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
     return "recusado: " + msg.slice(0, 60);
   });
+  await step("Venda com frete: o frete entra no total e o pedido fica para enviar", async () => {
+    const s = await openSession();
+    const { data: p } = await sb.from("products").select("price").eq("id", A.id).single();
+    const total = Number(p.price) + 12.5;
+    const r = await call("finish_pos_sale", { p_session_id: s, p_items: [{ productId: A.id, quantity: 1 }], p_payments: [{ method: "pix", amount: total }], p_customer_id: null, p_discount: 0, p_notes: null, p_due_date: null, p_shipping: 12.5 });
+    const { data: o } = await sb.from("orders").select("total, shipping, status").eq("id", r.order_id).single();
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    eq("frete", Number(o.shipping), 12.5);
+    eq("total", Number(o.total), total);
+    eq("situação", o.status, "processing");
+    return `total ${total} com frete 12,50, Processando`;
+  });
+  await step("Frete negativo é recusado", async () => {
+    const s = await openSession();
+    const msg = await fails("frete", "finish_pos_sale", { p_session_id: s, p_items: [{ productId: A.id, quantity: 1 }], p_payments: [{ method: "pix", amount: 1 }], p_customer_id: null, p_discount: 0, p_notes: null, p_due_date: null, p_shipping: -5 });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    return "recusado: " + msg.slice(0, 60);
+  });
 }
 
 // ------------------------------------------------------------------

@@ -57,7 +57,11 @@ export function OrderCreateForm({ data, onCancel }: OrderCreateFormProps) {
         </div>
 
         <aside>
-          <OrderSummaryPanel form={form} onCancel={onCancel} />
+          <OrderSummaryPanel
+            form={form}
+            customerZip={data.customers.find((customer) => customer.id === form.customerId)?.zipCode ?? ""}
+            onCancel={onCancel}
+          />
         </aside>
       </div>
     </form>

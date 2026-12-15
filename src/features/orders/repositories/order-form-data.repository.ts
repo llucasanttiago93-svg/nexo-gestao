@@ -15,7 +15,7 @@ export async function findOrderCustomers(
   const { data, error } = await fetchAllPages((from, to) =>
     supabase
       .from("customers")
-      .select("id, name, email, phone, document")
+      .select("id, name, email, phone, document, zip_code")
       .eq("organization_id", scope.organizationId)
       .order("name", { ascending: true })
       .order("id", { ascending: true })
@@ -24,7 +24,7 @@ export async function findOrderCustomers(
 
   throwIfError(error, "Não foi possível carregar os clientes");
 
-  return data;
+  return data.map(({ zip_code: zipCode, ...customer }) => ({ ...customer, zipCode }));
 }
 
 /** Produtos ativos que podem ser vendidos. */

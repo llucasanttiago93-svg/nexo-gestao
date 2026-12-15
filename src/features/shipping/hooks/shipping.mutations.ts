@@ -4,8 +4,10 @@ import { shippingKeys } from "@/features/shipping/hooks/shipping.keys";
 import { cancelShipment, refreshTracking, saveManualShipment } from "@/features/shipping/services/shipments.service";
 import { saveShippingBoxes } from "@/features/shipping/services/shipping-boxes.service";
 import { createCorreiosLabel, quoteOrderShipping } from "@/features/shipping/services/shipping-labels.service";
+import { quoteCartShipping } from "@/features/shipping/services/shipping-quote.service";
 import { connectCorreios, updateShippingPreferences } from "@/features/shipping/services/shipping-settings.service";
 
+import type { CartLine } from "@/features/shipping/shipping.quote.rules";
 import type { PackageSize, Shipment } from "@/features/shipping/shipping.types";
 
 /** Depois de mexer no envio, o cartão do pedido busca de novo. */
@@ -52,4 +54,9 @@ export function useSaveShippingBoxesMutation() {
 export function useSaveShippingPreferencesMutation() {
   const queryClient = useQueryClient();
   return useMutation({ mutationFn: updateShippingPreferences, onSuccess: () => queryClient.invalidateQueries({ queryKey: shippingKeys.all }) });
+}
+
+/** Frete do carrinho (Novo pedido e PDV), antes de existir o pedido. */
+export function useCartQuoteMutation() {
+  return useMutation({ mutationFn: ({ zipCode, lines }: { zipCode: string; lines: CartLine[] }) => quoteCartShipping(zipCode, lines) });
 }

@@ -70,6 +70,7 @@ export function PosRegister({ sessionId }: { sessionId: string }) {
           <PosCheckoutPanel
             checkout={checkout}
             subtotal={cart.subtotal}
+            items={cart.items}
             hasItems={cart.items.length > 0}
             canSell={canSell}
             customers={customers}

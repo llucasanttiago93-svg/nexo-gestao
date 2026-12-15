@@ -5,16 +5,18 @@ import { CustomerPicker } from "@/features/orders/components/customer-picker/Cus
 import { PosCustomerCredit } from "@/features/pos/components/PosCustomerCredit";
 import { PosOnAccountFields } from "@/features/pos/components/PosOnAccountFields";
 import { PosQuickCustomerModal } from "@/features/pos/components/PosQuickCustomerModal";
+import { PosShippingField } from "@/features/pos/components/PosShippingField";
 import { PosPaymentMethods } from "@/features/pos/components/PosPaymentMethods";
 import { usePosQuickCustomer } from "@/features/pos/hooks/usePosQuickCustomer";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
-import type { OrderCreateCustomer } from "@/features/orders/orders.types";
+import type { OrderCreateCustomer, OrderCreateItem } from "@/features/orders/orders.types";
 import type { usePosCheckout } from "@/features/pos/hooks/usePosCheckout";
 
 interface PosCheckoutPanelProps {
   checkout: ReturnType<typeof usePosCheckout>;
   subtotal: number;
+  items: OrderCreateItem[];
   hasItems: boolean;
   canSell: boolean;
   customers: OrderCreateCustomer[];
@@ -77,14 +79,17 @@ function DiscountField({ checkout, discountRef }: Pick<PosCheckoutPanelProps, "c
 }
 
 /** Cliente, desconto, pagamento, totais e os botões de finalizar e cancelar. */
-export function PosCheckoutPanel({ checkout, subtotal, hasItems, canSell, customers, discountRef, onFinish }: PosCheckoutPanelProps) {
+export function PosCheckoutPanel({ checkout, subtotal, items, hasItems, canSell, customers, discountRef, onFinish }: PosCheckoutPanelProps) {
   const { formatCurrency } = useSettings();
+  const customerZip = customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
 
   return (
     <div className="space-y-4">
       <CustomerField checkout={checkout} customers={customers} />
 
       <DiscountField checkout={checkout} discountRef={discountRef} />
+
+      <PosShippingField checkout={checkout} items={items} customerZip={customerZip} />
 
       <div>
         <span className={LABEL}>Pagamento</span>
@@ -96,6 +101,7 @@ export function PosCheckoutPanel({ checkout, subtotal, hasItems, canSell, custom
       <div className="space-y-1.5 border-t border-slate-100 pt-4">
         <TotalRow label="Subtotal" value={formatCurrency(subtotal)} />
         {checkout.discount > 0 && <TotalRow label="Desconto" value={`- ${formatCurrency(checkout.discount)}`} />}
+        {checkout.shipping > 0 && <TotalRow label="Frete" value={formatCurrency(checkout.shipping)} />}
         <TotalRow label="Total" value={formatCurrency(checkout.total)} tone="strong" />
         {hasItems && checkout.remaining > 0 && <TotalRow label="Falta receber" value={formatCurrency(checkout.remaining)} tone="warn" />}
         {checkout.change > 0 && <TotalRow label="Troco" value={formatCurrency(checkout.change)} tone="good" />}

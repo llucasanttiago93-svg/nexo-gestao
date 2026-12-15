@@ -105,6 +105,11 @@ describe("conferência antes de finalizar", () => {
     expect(getCheckoutError({ ...base, entries: [{ method: "pix", amount: 40 }] })).toContain("falta receber 60,00");
   });
 
+  it("frete entra no total e não pode ser negativo", () => {
+    expect(getCheckoutError({ ...base, shipping: 15, total: 115, entries: [{ method: "pix", amount: 115 }] })).toBeNull();
+    expect(getCheckoutError({ ...base, shipping: -1 })).toBe("O frete não pode ser negativo.");
+  });
+
   it("fiado exige cliente", () => {
     const fiado = { ...base, entries: [{ method: "on_account" as const, amount: 100 }] };
     expect(getCheckoutError(fiado)).toContain("escolha o cliente");

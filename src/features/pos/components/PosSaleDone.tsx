@@ -34,6 +34,7 @@ export function PosSaleDone({ sale, onNewSale }: PosSaleDoneProps) {
         items: sale.items,
         subtotal: sale.subtotal,
         discount: sale.discount,
+        shipping: sale.shipping,
         total: sale.total,
         payments: sale.payments,
         change: sale.change,

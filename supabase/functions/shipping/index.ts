@@ -4,6 +4,7 @@
 // Ações (POST { action, ... }):
 //   connect-correios → { user, accessCode, card, environment }          (settings.edit)
 //   quote            → { orderId, package }                              (orders.view)
+//   quote-zip        → { zipCode, package }  antes de criar o pedido      (orders.create)
 //   create-label     → { orderId, serviceCode, package, price? }         (orders.edit)
 //   label-file       → { shipmentId }  PDF da etiqueta em base64         (orders.view)
 //   cancel-label     → { shipmentId }                                    (orders.edit)
@@ -16,6 +17,7 @@ import { withSupabase } from "@supabase/server";
 import { getOrganizationId, requirePermission, type ShippingPermission } from "./access.ts";
 import { ShippingError } from "./errors.ts";
 import { cancelOrderLabel, createOrderLabel, getLabelFile, quoteOrder, trackShipment, type Clients } from "./labels.service.ts";
+import { quoteByZip } from "./quote.service.ts";
 import { connectCorreios } from "./setup.service.ts";
 
 type Json = Record<string, unknown>;
@@ -24,6 +26,7 @@ type Handler = (clients: Clients, body: Json) => Promise<unknown>;
 const ACTIONS: Record<string, { permission: ShippingPermission; handler: Handler }> = {
   "connect-correios": { permission: "settings.edit", handler: connectCorreios },
   quote: { permission: "orders.view", handler: quoteOrder },
+  "quote-zip": { permission: "orders.create", handler: quoteByZip },
   "create-label": { permission: "orders.edit", handler: createOrderLabel },
   "label-file": { permission: "orders.view", handler: getLabelFile },
   "cancel-label": { permission: "orders.edit", handler: cancelOrderLabel },

@@ -79,6 +79,8 @@ export interface PosCheckoutCheck {
   itemsCount: number;
   subtotal: number;
   discount: number;
+  /** Frete (venda com entrega); sem frete, 0. */
+  shipping?: number;
   total: number;
   entries: PosPayment[];
   hasSession: boolean;
@@ -91,6 +93,7 @@ export function getCheckoutError(check: PosCheckoutCheck): string | null {
   if (check.itemsCount === 0) return "Adicione pelo menos um produto.";
   if (check.discount < 0) return "O desconto não pode ser negativo.";
   if (check.discount > check.subtotal) return "O desconto não pode ser maior que o subtotal.";
+  if ((check.shipping ?? 0) < 0) return "O frete não pode ser negativo.";
 
   if (!check.hasCustomer && check.entries.some((entry) => entry.method === "on_account")) {
     return "Para vender fiado, escolha o cliente (quem vai pagar depois).";

@@ -1,5 +1,6 @@
 import { MoneyInput } from "@/features/orders/components/order-create/MoneyInput";
 import { useSettings } from "@/features/settings/hooks/useSettings";
+import { FreightQuote } from "@/features/shipping/components/freight-quote/FreightQuote";
 
 import type { useOrderCreateForm } from "@/features/orders/hooks/useOrderCreateForm";
 
@@ -7,11 +8,13 @@ type OrderCreateForm = ReturnType<typeof useOrderCreateForm>;
 
 interface OrderSummaryPanelProps {
   form: OrderCreateForm;
+  /** CEP do cliente escolhido, para calcular o frete. */
+  customerZip: string;
   onCancel: () => void;
 }
 
 /** Coluna lateral: subtotal, desconto, frete, total e botões. */
-export function OrderSummaryPanel({ form, onCancel }: OrderSummaryPanelProps) {
+export function OrderSummaryPanel({ form, customerZip, onCancel }: OrderSummaryPanelProps) {
   const { formatCurrency, currencySymbol: symbol } = useSettings();
 
   return (
@@ -28,6 +31,7 @@ export function OrderSummaryPanel({ form, onCancel }: OrderSummaryPanelProps) {
 
         <MoneyInput id="discount" label="Desconto" symbol={symbol} value={form.discount} onChange={form.setDiscount} />
         <MoneyInput id="shipping" label="Frete" symbol={symbol} value={form.shipping} onChange={form.setShipping} />
+        <FreightQuote key={customerZip} customerZip={customerZip} lines={form.cart.items} onChoose={form.chooseShipping} />
 
         {form.errorMessage && (
           <div className="mb-3 rounded-lg border border-red-100 bg-red-50 p-3">

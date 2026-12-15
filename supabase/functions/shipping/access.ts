@@ -4,10 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { ShippingError } from "./errors.ts";
 
-export type ShippingPermission = "orders.view" | "orders.edit" | "settings.edit";
+export type ShippingPermission = "orders.view" | "orders.create" | "orders.edit" | "settings.edit";
 
 const DENIED: Record<ShippingPermission, string> = {
   "orders.view": "Você não tem permissão para ver os pedidos.",
+  "orders.create": "Você não tem permissão para registrar vendas.",
   "orders.edit": "Você não tem permissão para mexer no envio dos pedidos.",
   "settings.edit": "Você não tem permissão para mudar as configurações.",
 };

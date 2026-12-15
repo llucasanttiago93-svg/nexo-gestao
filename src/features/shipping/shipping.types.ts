@@ -86,3 +86,11 @@ export interface PackageItem {
   heightCm: number;
   lengthCm: number;
 }
+
+/** Frete calculado para o carrinho: o pacote estimado e o preço e prazo de cada serviço. */
+export interface CartQuote {
+  size: PackageSize;
+  /** Caixa cadastrada usada na conta; null = medidas dos produtos ou caixa padrão. */
+  boxName: string | null;
+  options: QuoteOption[];
+}

@@ -9,7 +9,9 @@ Feito no código; **ainda não testado com o contrato dos Correios**.
 
 **054 rodada (15/12/2026)** (`054_shipping_boxes.sql`): caixas de envio cadastradas (Configurações › Envio e etiquetas ›
 Suas caixas). Na etiqueta, o Nexo sugere a menor caixa onde os produtos cabem e soma o peso da caixa vazia.
-Próxima migração depois desta: **055**.
+**055 rodada (15/12/2026)** (`055_pos_shipping.sql`): PDV com frete (`finish_pos_sale` ganhou `p_shipping`; venda com
+frete fica "Processando"). Novo pedido e PDV têm "Calcular frete (Correios)" (ação `quote-zip` da função `shipping`,
+publicada). Próxima migração: **056**.
 
 1. ~~Rodar a migração **053**~~ feito (15/12/2026).
 2. ~~Publicar a Edge Function nova~~ feito (15/12/2026, versão 2). Para publicar de novo:

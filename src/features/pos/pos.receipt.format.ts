@@ -14,6 +14,8 @@ export interface ReceiptData {
   items: { productName: string; quantity: number; unitPrice: number; totalPrice: number }[];
   subtotal: number;
   discount: number;
+  /** Frete da venda com entrega. */
+  shipping?: number;
   total: number;
   payments: PosPayment[];
   change: number;
@@ -56,6 +58,7 @@ ${data.customerName ? `<p>Cliente: ${escapeHtml(data.customerName)}</p>` : ""}
 <table>
 ${row("Subtotal", money(data.subtotal))}
 ${data.discount > 0 ? row("Desconto", `- ${money(data.discount)}`) : ""}
+${(data.shipping ?? 0) > 0 ? row("Frete", money(data.shipping ?? 0)) : ""}
 ${row("TOTAL", money(data.total), true)}
 ${payments}
 ${data.change > 0 ? row("Troco", money(data.change)) : ""}

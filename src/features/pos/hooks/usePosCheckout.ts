@@ -30,6 +30,7 @@ export interface CompletedSale extends PosSaleResult {
   items: OrderCreateItem[];
   subtotal: number;
   discount: number;
+  shipping: number;
   payments: { method: PosPaymentMethod; amount: number }[];
   change: number;
   customerName: string | null;
@@ -37,15 +38,20 @@ export interface CompletedSale extends PosSaleResult {
   dueDate: string | null;
 }
 
-/** Cliente, observação e vencimento do fiado da venda atual. */
+/** Cliente, frete, observação e vencimento do fiado da venda atual. */
 function useSaleDetails() {
   const [customerId, setCustomerId] = useState("");
+  const [shippingText, setShippingText] = useState("");
   const [notes, setNotes] = useState("");
   const [dueDate, setDueDate] = useState(() => addDaysIso(new Date(), ON_ACCOUNT_DEFAULT_DAYS));
   return {
     customerId, setCustomerId, notes, setNotes, dueDate, setDueDate,
+    shippingText, setShippingText,
+    /** Frete escolhido no "Calcular frete". */
+    chooseShipping: (value: number) => setShippingText(value > 0 ? value.toFixed(2).replace(".", ",") : ""),
     reset: () => {
       setCustomerId("");
+      setShippingText("");
       setNotes("");
       setDueDate(addDaysIso(new Date(), ON_ACCOUNT_DEFAULT_DAYS));
     },
@@ -78,7 +84,8 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
   const [lastSale, setLastSale] = useState<CompletedSale | null>(null);
 
   const discount = resolveDiscount(cart.subtotal, parseBrazilianDecimal(discountText) || 0, discountMode);
-  const total = calculateOrderTotal(cart.subtotal, discount, 0);
+  const shipping = Math.max(parseBrazilianDecimal(details.shippingText) || 0, 0);
+  const total = calculateOrderTotal(cart.subtotal, discount, shipping);
   const entries = resolvePaymentRows(total, rows.map((row) => ({ method: row.method, amount: toAmount(row.amountText) })));
   const settlement = settlePayments(total, entries);
   const onAccount = hasOnAccount(entries);
@@ -98,12 +105,13 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
       entries,
       customerId: details.customerId || null,
       discount,
+      shipping,
       notes: details.notes.trim() || null,
       dueDate: onAccount ? details.dueDate : null,
       subtotal: cart.subtotal,
       total,
     });
-    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, payments: settlement.payments, change: settlement.change, customerName, dueDate: onAccount ? details.dueDate : null });
+    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, shipping, payments: settlement.payments, change: settlement.change, customerName, dueDate: onAccount ? details.dueDate : null });
     reset();
   }
 
@@ -115,7 +123,7 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
     removeRow,
     ...details,
     onAccount,
-    discountText, setDiscountText, discountMode, setDiscountMode, discount,
+    discountText, setDiscountText, discountMode, setDiscountMode, discount, shipping,
     total,
     remaining: settlement.remaining,
     change: settlement.change,

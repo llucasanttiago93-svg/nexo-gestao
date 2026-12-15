@@ -71,6 +71,8 @@ export function useOrderCreateForm(products: OrderCreateProduct[]) {
     setDiscount: (value: string) => setDiscount(parseAmount(value)),
     shipping,
     setShipping: (value: string) => setShipping(parseAmount(value)),
+    /** Frete escolhido no "Calcular frete". */
+    chooseShipping: setShipping,
     total: calculateOrderTotal(cart.subtotal, discount, shipping),
     canSubmit,
     isSubmitting: mutation.isPending,

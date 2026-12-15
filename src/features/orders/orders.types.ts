@@ -81,6 +81,8 @@ export interface OrderCreateCustomer {
   phone: string | null;
   /** CPF ou CNPJ. */
   document?: string | null;
+  /** CEP do endereço (para calcular o frete). */
+  zipCode?: string | null;
 }
 
 export interface OrderCreateProduct {

@@ -23,6 +23,7 @@ export async function finishPosSale(input: FinishPosSaleInput): Promise<PosSaleR
     itemsCount: input.items.length,
     subtotal: input.subtotal,
     discount: input.discount,
+    shipping: input.shipping,
     total: input.total,
     entries: input.entries,
     hasSession: Boolean(input.sessionId),

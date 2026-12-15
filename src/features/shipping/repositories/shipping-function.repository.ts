@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { SystemError } from "@/utils/errors";
 
 /** Ações da Edge Function shipping (fala com os Correios). */
-export type ShippingFunctionAction = "connect-correios" | "quote" | "create-label" | "label-file" | "cancel-label" | "track";
+export type ShippingFunctionAction = "connect-correios" | "quote" | "quote-zip" | "create-label" | "label-file" | "cancel-label" | "track";
 
 interface FunctionResponse<T> {
   success?: boolean;

@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/lib/fetch-all";
 import { supabase } from "@/lib/supabase";
 
 import {
@@ -55,24 +56,26 @@ export async function findCompletedMovements(
     ? "type, amount, movement_date, transfer_id"
     : "type, amount, transfer_id";
 
-  let query = supabase
-    .from("cash_movements")
-    .select(columns)
-    .eq("organization_id", scope.organizationId)
-    .eq("status", "completed");
+  const { data, error } = await fetchAllPages((from, to) => {
+    let query = supabase
+      .from("cash_movements")
+      .select(columns)
+      .eq("organization_id", scope.organizationId)
+      .eq("status", "completed");
 
-  if (period) {
-    query = query
-      .gte("movement_date", period.startDate)
-      .lte("movement_date", period.endDate)
-      .order("movement_date", { ascending: true });
-  }
+    if (period) {
+      query = query
+        .gte("movement_date", period.startDate)
+        .lte("movement_date", period.endDate)
+        .order("movement_date", { ascending: true });
+    }
 
-  const { data, error } = await query;
+    return query.order("id").range(from, to);
+  });
 
   if (error) throw error;
 
-  return (data ?? []) as unknown as MovementTotalRow[];
+  return data as unknown as MovementTotalRow[];
 }
 
 type InstallmentTable = "accounts_receivable" | "accounts_payable";

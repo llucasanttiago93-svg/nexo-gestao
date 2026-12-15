@@ -1,3 +1,4 @@
+import { fetchAllPages } from "@/lib/fetch-all";
 import { supabase } from "@/lib/supabase";
 import { throwIfError } from "@/lib/database-error";
 
@@ -24,18 +25,22 @@ export async function findMovementsToMatch(
   scope: TenantScope,
   filters: { accountId: string; startDate: string; endDate: string },
 ): Promise<MovementToMatch[]> {
-  const { data, error } = await supabase
-    .from("cash_movements")
-    .select("id, type, amount, movement_date")
-    .eq("organization_id", scope.organizationId)
-    .eq("financial_account_id", filters.accountId)
-    .eq("status", "completed")
-    .gte("movement_date", filters.startDate)
-    .lte("movement_date", filters.endDate);
+  const { data, error } = await fetchAllPages((from, to) =>
+    supabase
+      .from("cash_movements")
+      .select("id, type, amount, movement_date")
+      .eq("organization_id", scope.organizationId)
+      .eq("financial_account_id", filters.accountId)
+      .eq("status", "completed")
+      .gte("movement_date", filters.startDate)
+      .lte("movement_date", filters.endDate)
+      .order("id")
+      .range(from, to),
+  );
 
   throwIfError(error, "Não foi possível ler as movimentações do caixa.");
 
-  return ((data ?? []) as MovementMatchRow[]).map((row) => ({
+  return (data as MovementMatchRow[]).map((row) => ({
     id: row.id,
     type: row.type,
     amount: Number(row.amount),

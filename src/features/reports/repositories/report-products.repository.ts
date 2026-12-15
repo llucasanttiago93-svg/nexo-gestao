@@ -1,3 +1,4 @@
+import { fetchByIds } from "@/lib/fetch-all";
 import { supabase } from "@/lib/supabase";
 
 export interface ProductCostRow {
@@ -18,23 +19,29 @@ interface ProductCategoryJoinRow {
 }
 
 export async function findProductCosts(productIds: string[]): Promise<ProductCostRow[]> {
-  const { data, error } = await supabase.from("products").select("id, cost_price").in("id", productIds);
+  const { data, error } = await fetchByIds(productIds, (chunk, from, to) =>
+    supabase.from("products").select("id, cost_price").in("id", chunk).order("id").range(from, to),
+  );
 
   if (error) throw error;
 
-  return (data ?? []) as ProductCostRow[];
+  return data as ProductCostRow[];
 }
 
 /** Categoria de cada produto (o join pode voltar como objeto ou lista). */
 export async function findProductCategories(productIds: string[]): Promise<ProductCategoryRow[]> {
-  const { data, error } = await supabase
-    .from("products")
-    .select("id, category_id, categories (id, name)")
-    .in("id", productIds);
+  const { data, error } = await fetchByIds(productIds, (chunk, from, to) =>
+    supabase
+      .from("products")
+      .select("id, category_id, categories (id, name)")
+      .in("id", chunk)
+      .order("id")
+      .range(from, to),
+  );
 
   if (error) throw error;
 
-  return ((data ?? []) as ProductCategoryJoinRow[]).map((product) => {
+  return (data as ProductCategoryJoinRow[]).map((product) => {
     const category = Array.isArray(product.categories) ? product.categories[0] : product.categories;
     return { id: product.id, categoryId: product.category_id, categoryName: category?.name ?? null };
   });

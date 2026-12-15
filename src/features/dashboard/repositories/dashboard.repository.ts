@@ -1,4 +1,5 @@
 import { throwIfError } from "@/lib/database-error";
+import { fetchAllPages } from "@/lib/fetch-all";
 import { supabase } from "@/lib/supabase";
 
 import type { TenantScope } from "@/features/organization/organization.types";
@@ -29,17 +30,21 @@ export async function findOrderTotalsInRange(
   range: DateRange,
   errorMessage: string,
 ): Promise<OrderTotalRow[]> {
-  const { data, error } = await supabase
-    .from("orders")
-    .select("id, total")
-    .eq("organization_id", scope.organizationId)
-    .neq("status", "cancelled")
-    .gte("created_at", range.start)
-    .lt("created_at", range.end);
+  const { data, error } = await fetchAllPages((from, to) =>
+    supabase
+      .from("orders")
+      .select("id, total")
+      .eq("organization_id", scope.organizationId)
+      .neq("status", "cancelled")
+      .gte("created_at", range.start)
+      .lt("created_at", range.end)
+      .order("id")
+      .range(from, to),
+  );
 
   throwIfError(error, errorMessage);
 
-  return data ?? [];
+  return data;
 }
 
 export async function countCustomers(

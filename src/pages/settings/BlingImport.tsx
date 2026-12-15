@@ -1,5 +1,3 @@
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 
 import { PageTitle } from "@/components/ui/PageTitle";
 import { BlingImportProgress } from "@/features/bling-import/components/BlingImportProgress";
@@ -13,10 +11,6 @@ export function BlingImport() {
 
   return (
     <div className="space-y-5">
-      <Link to="/settings" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Configurações
-      </Link>
       <PageTitle
         title="Trazer seus dados do Bling"
         description="Envie o backup do Bling e o Nexo traz tudo de uma vez."

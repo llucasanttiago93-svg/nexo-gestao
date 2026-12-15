@@ -55,8 +55,6 @@ export function CustomerEdit() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <FormPageHeader
-        backLabel="Voltar para clientes"
-        onBack={goBack}
         icon={UserRoundPen}
         iconClassName="bg-orange-50 text-orange-600"
         title="Editar cliente"

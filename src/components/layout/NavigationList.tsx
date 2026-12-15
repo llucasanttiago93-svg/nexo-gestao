@@ -51,7 +51,7 @@ export function NavigationList({ onNavigate, compact = false }: NavigationListPr
   const activePath = useActivePath();
 
   return (
-    <nav aria-label="Menu principal" className={`flex-1 overflow-y-auto py-4 ${compact ? "px-2" : "px-3"}`}>
+    <nav aria-label="Menu principal" className={`flex-1 overflow-y-auto py-4 ${compact ? "px-2 [scrollbar-width:none]" : "px-3 [scrollbar-width:thin]"}`}>
       {sections.map((section, index) => (
         <div key={section.title ?? index} className={index === 0 ? "" : compact ? "mt-3 border-t border-[var(--color-border)] pt-3" : "mt-5"}>
           {section.title && !compact && (

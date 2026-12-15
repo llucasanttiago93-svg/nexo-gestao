@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 
 import { CustomerSection } from "@/features/orders/components/order-create/CustomerSection";
 import { OrderInfoSection } from "@/features/orders/components/order-create/OrderInfoSection";
@@ -20,15 +19,6 @@ export function OrderCreateForm({ data, onCancel }: OrderCreateFormProps) {
     <form onSubmit={form.handleSubmit} className="space-y-5 sm:space-y-6">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)] transition hover:text-[var(--color-text-primary)]"
-          >
-            <ArrowLeft size={17} />
-            Voltar para pedidos
-          </button>
-
           <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
             {form.isCopy ? "Repetir pedido" : "Novo pedido"}
           </h1>

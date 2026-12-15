@@ -1,5 +1,3 @@
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
@@ -13,11 +11,6 @@ export function InvoiceSettings() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <Link to="/invoices" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Notas fiscais
-      </Link>
-
       <PageTitle
         title="Configurar nota fiscal"
         description="Siga as etapas na ordem. É feito uma vez só."

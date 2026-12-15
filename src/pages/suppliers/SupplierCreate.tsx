@@ -22,8 +22,6 @@ export function SupplierCreate() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <FormPageHeader
-        backLabel="Voltar para fornecedores"
-        onBack={goBack}
         icon={UserPlus}
         iconClassName="bg-orange-50 text-orange-600"
         title="Novo fornecedor"

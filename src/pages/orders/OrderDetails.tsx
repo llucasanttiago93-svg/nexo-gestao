@@ -50,7 +50,7 @@ export function OrderDetails() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <OrderDetailsHeader order={order} onBack={goBack} />
+      <OrderDetailsHeader order={order} />
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-5">

@@ -1,5 +1,3 @@
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import Input from "@/components/ui/Input";
@@ -14,10 +12,6 @@ export function StockCount() {
 
   return (
     <div className="space-y-5">
-      <Link to="/inventory" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Estoque
-      </Link>
       <PageTitle
         title="Contagem de estoque"
         description="Conte o que tem na loja e digite ou passe no leitor; o Nexo acerta as diferenças."

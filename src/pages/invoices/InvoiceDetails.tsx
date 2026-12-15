@@ -1,5 +1,4 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { InvoiceActions } from "@/features/fiscal/components/invoice-details/InvoiceActions";
@@ -23,10 +22,6 @@ export function InvoiceDetails() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <div>
-        <Link to="/invoices" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Notas fiscais
-        </Link>
         <h1 className="mt-2 text-xl font-semibold text-[var(--color-text-primary)]">{describeDocument(document)}</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
           {document.imported ? "Nota emitida pelo Bling, trazida para consulta." : "Confira, envie para a SEFAZ e baixe o PDF e o XML."}

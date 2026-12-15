@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 
 import { ReconciliationResult } from "@/features/finance/components/reconciliation/ReconciliationResult";
 import { StatementUpload } from "@/features/finance/components/reconciliation/StatementUpload";
@@ -14,7 +13,6 @@ export function BankReconciliation() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/finance" className="text-sm text-slate-500 hover:text-slate-800">← Voltar ao financeiro</Link>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900">Conferir extrato do banco</h1>
         <p className="mt-1 text-sm text-gray-500">
           Envie o extrato do banco e veja o que já está no caixa e o que ainda falta lançar.

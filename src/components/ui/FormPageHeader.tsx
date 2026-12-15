@@ -1,8 +1,6 @@
-import { ArrowLeft, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 interface FormPageHeaderProps {
-  backLabel: string;
-  onBack: () => void;
   icon: LucideIcon;
   /** Cores do ícone, ex.: "bg-orange-50 text-orange-600". */
   iconClassName: string;
@@ -10,10 +8,8 @@ interface FormPageHeaderProps {
   description: string;
 }
 
-/** Cabeçalho das telas de cadastro e edição: voltar + ícone + título. */
+/** Cabeçalho das telas de cadastro e edição: ícone + título (o "Voltar" fica no layout). */
 export function FormPageHeader({
-  backLabel,
-  onBack,
   icon: Icon,
   iconClassName,
   title,
@@ -21,14 +17,6 @@ export function FormPageHeader({
 }: FormPageHeaderProps) {
   return (
     <section>
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)] transition hover:text-[var(--color-text-primary)]"
-      >
-        <ArrowLeft size={17} />
-        {backLabel}
-      </button>
 
       <div className="flex items-center gap-3">
         <div

@@ -1,5 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Download } from "lucide-react";
 
 import Button from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,11 +16,6 @@ export function InvoiceClosing() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <Link to="/invoices" className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        Notas fiscais
-      </Link>
-
       <PageTitle
         title="Fechamento do mês"
         description="As notas do mês num pacote (.zip) para mandar ao contador."

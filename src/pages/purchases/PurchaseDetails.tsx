@@ -1,6 +1,5 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
-import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 import { PageTitle } from "@/components/ui/PageTitle";
 import { PurchaseDetailsView } from "@/features/purchases/components/PurchaseDetailsView";
@@ -11,11 +10,6 @@ export function PurchaseDetails() {
 
   return (
     <div className="space-y-5">
-      <Link to="/purchases" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">
-        <ArrowLeft className="h-4 w-4" />
-        Compras
-      </Link>
-
       <PageTitle
         title={query.data ? `Compra #${query.data.number}` : "Compra"}
         description="Mercadoria recebida, custo e pagamento."

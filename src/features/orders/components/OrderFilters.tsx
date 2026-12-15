@@ -1,14 +1,15 @@
-import { OrderPeriodFilter } from "@/features/orders/components/OrderPeriodFilter";
+import { PeriodPicker } from "@/components/ui/PeriodPicker";
 import { ORDER_STATUS_LABELS } from "@/features/orders/orders.constants";
-import type { DatePeriod } from "@/utils/date-range";
+import type { PeriodSelection } from "@/utils/period";
 
 import type { OrderStatus, PaymentStatus } from "@/features/orders/orders.types";
 
 interface OrderFiltersProps {
-  period: DatePeriod;
+  /** null = todas as datas (só pelo link do painel). */
+  period: PeriodSelection | null;
   status: OrderStatus | "all";
   paymentStatus: PaymentStatus | "all";
-  onPeriodChange: (value: DatePeriod) => void;
+  onPeriodChange: (value: PeriodSelection) => void;
   onStatusChange: (value: OrderStatus | "all") => void;
   onPaymentStatusChange: (value: PaymentStatus | "all") => void;
 }
@@ -33,7 +34,7 @@ const PAYMENT_OPTIONS: { value: PaymentStatus | "all"; label: string }[] = [
 export function OrderFilters(props: OrderFiltersProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-      <OrderPeriodFilter value={props.period} onChange={props.onPeriodChange} />
+      <PeriodPicker label="Data do pedido" value={props.period} onChange={props.onPeriodChange} />
       <select aria-label="Situação do pedido" value={props.status} className={SELECT}
         onChange={(event) => props.onStatusChange(event.target.value as OrderStatus | "all")}>
         {STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}

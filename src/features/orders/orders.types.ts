@@ -1,4 +1,4 @@
-import type { DatePeriod } from "@/utils/date-range";
+import type { PeriodSelection } from "@/utils/period";
 
 export type OrderStatus =
   | "pending"
@@ -49,7 +49,8 @@ export interface GetOrdersParams {
   search?: string;
   status?: OrderStatus | "all";
   paymentStatus?: PaymentStatus | "all";
-  period?: DatePeriod;
+  /** null ou ausente = todas as datas. */
+  period?: PeriodSelection | null;
   page?: number;
   pageSize?: number;
 }

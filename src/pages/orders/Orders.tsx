@@ -84,10 +84,10 @@ export function Orders() {
           <div className="flex min-h-72 items-center justify-center px-5 text-center">
             <div>
               <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-                {list.status === "pending" ? "Tudo em dia" : "Nenhum pedido encontrado"}
+                {list.status === "pending" ? "Nenhum pedido em aberto" : "Nenhum pedido encontrado"}
               </h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                {list.status === "pending" ? "Nenhum pedido em aberto. Para ver os outros, mude a situação no filtro." : "Tente mudar os filtros ou crie um novo pedido."}
+                {list.status === "pending" ? "Nenhum pedido em aberto nesse período. Para ver outros, mude a data ou a situação no filtro." : "Nenhum pedido com esses filtros. Mude a data ou a situação."}
               </p>
             </div>
           </div>

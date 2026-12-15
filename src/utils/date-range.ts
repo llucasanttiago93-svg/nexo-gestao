@@ -62,34 +62,3 @@ export function getSamePeriodLastMonth(now = new Date()): DateRange {
   const end = sameDay < monthEnd ? sameDay : monthEnd;
   return { start: start.toISOString(), end: end.toISOString() };
 }
-
-/** Período escolhido na tela: qualquer data, hoje, um mês inteiro ou de uma data até outra. */
-export type DatePeriod =
-  | { kind: "all" }
-  | { kind: "today" }
-  | { kind: "month"; year: number; month: number }
-  | { kind: "range"; from: string; to: string };
-
-/** Intervalo do período (fim exclusivo); null = sem filtro. Datas AAAA-MM-DD no fuso do aparelho. */
-export function getDatePeriodRange(period: DatePeriod, now = new Date()): DateRange | null {
-  if (period.kind === "all") return null;
-  if (period.kind === "today") return getDayRange(0, now);
-  if (period.kind === "month") {
-    return { start: new Date(period.year, period.month, 1).toISOString(), end: new Date(period.year, period.month + 1, 1).toISOString() };
-  }
-  const [from, to] = period.from <= period.to ? [period.from, period.to] : [period.to, period.from];
-  const [fy, fm, fd] = from.split("-").map(Number);
-  const [ty, tm, td] = to.split("-").map(Number);
-  return { start: new Date(fy, fm - 1, fd).toISOString(), end: new Date(ty, tm - 1, td + 1).toISOString() };
-}
-
-/** Mês anterior (-1) ou seguinte (+1), virando o ano quando precisa. */
-export function shiftMonth(year: number, month: number, step: number): { year: number; month: number } {
-  const date = new Date(year, month + step, 1);
-  return { year: date.getFullYear(), month: date.getMonth() };
-}
-
-/** "dezembro de 2026". */
-export function formatMonthYear(year: number, month: number): string {
-  return new Date(year, month, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-}

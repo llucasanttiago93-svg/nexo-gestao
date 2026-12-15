@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { useOrdersQuery } from "@/features/orders/hooks/orders.queries";
 import { useDebounce } from "@/hooks/useDebounce";
-import type { DatePeriod } from "@/utils/date-range";
+import { presetSelection, type PeriodSelection } from "@/utils/period";
 
 import type {
   OrderStatus,
@@ -17,7 +17,8 @@ export function useOrdersList() {
   const [params] = useSearchParams();
   const [status, setStatus] = useState<OrderStatus | "all">(() => (params.get("status") as OrderStatus | "all" | null) ?? "pending");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "all">("all");
-  const [period, setPeriod] = useState<DatePeriod>({ kind: "all" });
+  // Como no Bling: abre nos pedidos de hoje. "?periodo=todos" (link do painel) abre em todas as datas.
+  const [period, setPeriod] = useState<PeriodSelection | null>(() => (params.get("periodo") === "todos" ? null : presetSelection("today")));
   const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(search, 200);

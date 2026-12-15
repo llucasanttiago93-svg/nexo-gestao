@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatMonthYear,
-  getDatePeriodRange,
-  getDayRange,
-  getPeriodRange,
-  getSamePeriodLastMonth,
-  shiftMonth,
-} from "@/utils/date-range";
+import { getDayRange, getPeriodRange, getSamePeriodLastMonth } from "@/utils/date-range";
 
 const NOW = new Date(2026, 11, 14, 15, 30);
 
@@ -51,27 +44,5 @@ describe("getDayRange", () => {
     const range = getDayRange(-1, NOW);
     expect(new Date(range.start)).toEqual(new Date(2026, 11, 13));
     expect(new Date(range.end)).toEqual(new Date(2026, 11, 14));
-  });
-});
-
-describe("período escolhido na tela", () => {
-  it("mês inteiro e virada de ano nas setas", () => {
-    const range = getDatePeriodRange({ kind: "month", year: 2026, month: 11 })!;
-    expect(new Date(range.start).getDate()).toBe(1);
-    expect(new Date(range.end).getMonth()).toBe(0);
-    expect(shiftMonth(2026, 11, 1)).toEqual({ year: 2027, month: 0 });
-    expect(shiftMonth(2026, 0, -1)).toEqual({ year: 2025, month: 11 });
-  });
-
-  it("de 01/01 até hoje inclui o dia de hoje inteiro; datas trocadas são acertadas", () => {
-    const range = getDatePeriodRange({ kind: "range", from: "2026-01-01", to: "2026-12-14" })!;
-    expect(new Date(range.start).getMonth()).toBe(0);
-    expect(new Date(range.end).getDate()).toBe(15);
-    expect(getDatePeriodRange({ kind: "range", from: "2026-12-14", to: "2026-01-01" })).toEqual(range);
-    expect(getDatePeriodRange({ kind: "all" })).toBeNull();
-  });
-
-  it("nome do mês", () => {
-    expect(formatMonthYear(2026, 11)).toContain("dezembro");
   });
 });

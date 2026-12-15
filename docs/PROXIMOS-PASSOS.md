@@ -32,7 +32,9 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
     data de nascimento do cliente e data de cadastro certa dos clientes do Bling. Depois dela, importar o
     backup de novo traz "Cliente desde" e a data de nascimento.
   051 rodada: cobrança do pedido parcela de verdade (antes ficava sempre em 1 parcela).
-  A próxima migração nova deve ser a **052**.
+  **052 pendente**: notas antigas do Bling em "Notas fiscais" (só consulta, com XML) e notas de fornecedores
+    viram compras. Depois dela, importar o backup de novo.
+  A próxima migração nova deve ser a **053**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.

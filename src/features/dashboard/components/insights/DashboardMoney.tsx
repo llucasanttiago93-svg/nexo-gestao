@@ -42,7 +42,7 @@ export function DashboardMoney({ insights }: { insights: DashboardInsights }) {
       label="Pedidos para separar e enviar (agora)"
       value={String(insights.ordersToShip)}
       hint="Ao enviar ou entregar, mude a situação do pedido."
-      link={insights.ordersToShip > 0 ? { to: "/orders?status=pending", label: "Ver pedidos" } : undefined}
+      link={insights.ordersToShip > 0 ? { to: "/orders?status=pending&periodo=todos", label: "Ver pedidos" } : undefined}
     />
   );
 

@@ -10,7 +10,7 @@ interface OrderInfoSectionProps {
   onPaymentMethodChange: (value: string) => void;
   notes: string;
   onNotesChange: (value: string) => void;
-  /** Sem estes dois, o campo "Onde foi a venda" não aparece (ex.: orçamento). */
+  /** Sem estes dois, o campo "Onde foi a venda" não aparece. */
   salesChannel?: string;
   onSalesChannelChange?: (value: string) => void;
   title?: string;

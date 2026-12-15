@@ -326,23 +326,6 @@ group = "Compras, estoque e contas a pagar";
 }
 
 // ------------------------------------------------------------------
-group = "Orçamentos";
-{
-  const A = await product("Máscara", { price: 30 });
-  const c = await customer();
-  await step("Orçamento não mexe no estoque; vira pedido e baixa; não converte duas vezes", async () => {
-    const q = await call("create_quote", { p_customer_id: c, p_items: [{ productId: A.id, quantity: 2 }], p_discount: 0, p_shipping: 0, p_payment_method: "pix", p_notes: null, p_valid_until: today });
-    eq("estoque com orçamento", await stock(A.id), 10);
-    const quoteId = q.quote_id;
-    await call("set_quote_status", { p_quote_id: quoteId, p_status: "approved" });
-    await call("convert_quote_to_order", { p_quote_id: quoteId });
-    eq("estoque depois de virar pedido", await stock(A.id), 8);
-    await fails("converter de novo", "convert_quote_to_order", { p_quote_id: quoteId });
-    return "10 → 10 → 8; segunda conversão recusada";
-  });
-}
-
-// ------------------------------------------------------------------
 group = "Importação do Bling";
 {
   const A = await product("Bling", { initial: 10 });

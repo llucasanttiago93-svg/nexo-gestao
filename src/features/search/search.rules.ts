@@ -16,7 +16,7 @@ export const SEARCH_GROUP_LABELS: Record<SearchResult["kind"], string> = {
   product: "Produtos",
 };
 
-/** Sem acento e minúsculo, para "orcamento" achar "Orçamentos". */
+/** Sem acento e minúsculo, para "notas fiscais" achar "Notas fiscais" e "configuracoes" achar "Configurações". */
 export const normalizeSearch = normalizeText;
 
 /** Telas do menu cujo nome contém o que foi digitado. */

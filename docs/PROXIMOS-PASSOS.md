@@ -153,10 +153,10 @@ Antes de programar, precisa de:
 
 
 - Nota fiscal completa: emissão, cancelamento, carta de correção, cupom (NFC-e) no PDV, PDF/XML, fechamento do mês.
-- Orçamentos (criar, aprovar, mandar no WhatsApp, imprimir, transformar em pedido).
+- Orçamentos foram retirados (14/12/2026): orçamento é um pedido em aberto. A tabela quotes continua no banco, sem uso.
 - Contagem de estoque com leitor de código de barras (Produtos › Contar estoque).
 - Conferir extrato do banco (OFX) no Financeiro.
-- Cobrar por PIX (QR Code + copia e cola) no PDV, pedido, orçamento e parcelas. A chave PIX fica no Perfil da empresa.
+- Cobrar por PIX (QR Code + copia e cola) no PDV, pedido e parcelas. A chave PIX fica no Perfil da empresa.
 - O que comprar (Compras), pelas vendas dos últimos dias.
 - Histórico do cliente (na tela do cliente).
 

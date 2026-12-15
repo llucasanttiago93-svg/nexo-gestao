@@ -1,7 +1,7 @@
 # Testes do banco (`npm run test:db`)
 
 Testam as regras que vivem no Supabase, do jeito que as telas usam: estoque, dinheiro, kits,
-devoluções, crédito do cliente, PDV e caixa, compras, contas a pagar, orçamentos, importação do Bling,
+devoluções, crédito do cliente, PDV e caixa, compras, contas a pagar, importação do Bling,
 painel e **segurança entre empresas**.
 
 Rodam no banco de verdade, mas numa empresa só de teste ("Empresa Teste"). O script confere a empresa

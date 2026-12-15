@@ -3,15 +3,15 @@ import { describe, expect, it } from "vitest";
 import { matchPages, moveSelection, normalizeSearch } from "@/features/search/search.rules";
 
 const PAGES = [
-  { to: "/quotes", label: "Orçamentos" },
+  { to: "/settings", label: "Configurações" },
   { to: "/orders", label: "Pedidos de venda" },
   { to: "/finance", label: "Contas e lançamentos" },
 ];
 
 describe("busca rápida", () => {
   it("ignora acento e maiúsculas", () => {
-    expect(normalizeSearch(" ORÇAMENTO ")).toBe("orcamento");
-    expect(matchPages(PAGES, "orcam").map((page) => page.to)).toEqual(["/quotes"]);
+    expect(normalizeSearch(" CONFIGURAÇÕES ")).toBe("configuracoes");
+    expect(matchPages(PAGES, "configura").map((page) => page.to)).toEqual(["/settings"]);
   });
 
   it("não lista nada com a busca vazia", () => {

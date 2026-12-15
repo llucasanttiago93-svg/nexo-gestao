@@ -11,9 +11,6 @@ import { StockCount } from "@/pages/products/StockCount";
 import { Inventory } from "@/pages/inventory/Inventory";
 import { PurchaseCreate } from "@/pages/purchases/PurchaseCreate";
 import { PurchaseReorder } from "@/pages/purchases/PurchaseReorder";
-import { QuoteCreate } from "@/pages/quotes/QuoteCreate";
-import { QuoteDetails } from "@/pages/quotes/QuoteDetails";
-import { Quotes } from "@/pages/quotes/Quotes";
 import { PurchaseDetails } from "@/pages/purchases/PurchaseDetails";
 import { Purchases } from "@/pages/purchases/Purchases";
 import { SupplierCreate } from "@/pages/suppliers/SupplierCreate";
@@ -89,9 +86,6 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/orders", title: "Pedidos", module: "orders", permission: "orders.view", element: <Orders /> },
   { path: "/orders/new", title: "Novo pedido", module: "orders", permission: "orders.create", element: <OrderCreate /> },
   { path: "/orders/:id", title: "Detalhes do pedido", module: "orders", permission: "orders.view", element: <OrderDetails /> },
-  { path: "/quotes", title: "Orçamentos", module: "orders", permission: "orders.view", element: <Quotes /> },
-  { path: "/quotes/new", title: "Novo orçamento", module: "orders", permission: "orders.create", element: <QuoteCreate /> },
-  { path: "/quotes/:id", title: "Orçamento", module: "orders", permission: "orders.view", element: <QuoteDetails /> },
 
   { path: "/invoices", title: "Notas fiscais", module: "invoices", permission: "invoices.view", element: <Invoices /> },
   { path: "/invoices/settings", title: "Configurar nota fiscal", module: "invoices", permission: "invoices.edit", element: <InvoiceSettings /> },

@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes } from "react";
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -8,7 +8,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, id, className = "", ...props }, ref) => {
+  ({ label, error, helperText, id: givenId, className = "", ...props }, ref) => {
+    // Sem id, o rótulo não fica ligado ao campo (clicar no nome não leva ao campo).
+    const generatedId = useId();
+    const id = givenId ?? generatedId;
     return (
       <div className="w-full">
         {label && (

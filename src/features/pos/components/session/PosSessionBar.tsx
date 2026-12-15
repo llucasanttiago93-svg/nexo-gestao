@@ -12,7 +12,10 @@ interface PosSessionBarProps {
   onClose: () => void;
 }
 
-const BUTTON = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50";
+const BASE = "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium";
+const BUTTON = `${BASE} border-slate-200 bg-white text-slate-700 hover:bg-slate-50`;
+// Cores próprias, sem misturar com as do BUTTON (senão o fundo branco ganha e o texto branco some).
+const CLOSE_BUTTON = `${BASE} border-slate-900 bg-slate-900 text-white hover:bg-slate-800`;
 
 /** Faixa do caixa aberto: desde quando, quanto vendeu e as ações do caixa. */
 export function PosSessionBar({ session, summary, onWithdrawal, onSupply, onClose }: PosSessionBarProps) {
@@ -38,7 +41,7 @@ export function PosSessionBar({ session, summary, onWithdrawal, onSupply, onClos
           <ArrowUpFromLine className="h-4 w-4" aria-hidden="true" />
           Retirada (sangria)
         </button>
-        <button type="button" onClick={onClose} className={`${BUTTON} border-slate-900 bg-slate-900 text-white hover:bg-slate-800`}>
+        <button type="button" onClick={onClose} className={CLOSE_BUTTON}>
           <Lock className="h-4 w-4" aria-hidden="true" />
           Fechar caixa
         </button>

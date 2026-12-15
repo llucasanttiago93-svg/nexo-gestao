@@ -15,6 +15,7 @@ export function UserRoleSelect({
 }: UserRoleSelectProps) {
   return (
     <select
+      aria-label="Papel na equipe"
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}

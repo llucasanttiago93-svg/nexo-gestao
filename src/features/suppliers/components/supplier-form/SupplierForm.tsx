@@ -80,7 +80,8 @@ export function SupplierForm({
           id="notes"
           {...register("notes")}
           rows={5}
-          placeholder="Digite alguma observação..."
+          aria-label="Observações"
+            placeholder="Digite alguma observação..."
           className="w-full resize-y rounded-lg border border-[var(--color-border)] bg-white px-3 py-3 text-sm outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/10"
         />
       </FormSection>

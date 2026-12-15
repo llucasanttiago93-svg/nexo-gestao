@@ -36,6 +36,7 @@ export function ProductFilters({
       </div>
 
       <select
+        aria-label="Categoria"
         value={categoryId}
         onChange={(event) =>
           onCategoryChange(event.target.value)
@@ -59,6 +60,7 @@ export function ProductFilters({
       </select>
 
       <select
+        aria-label="Situação"
         value={status}
         onChange={(event) =>
           onStatusChange(

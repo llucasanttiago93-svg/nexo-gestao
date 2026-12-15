@@ -66,26 +66,28 @@ export function OrderDetails() {
           )}
 
           <OrderFinancialSummary order={order} />
-
+          {/* Envio e nota ficam no meio, onde há espaço; a coluna da direita fica com cliente e dinheiro. */}
+          <OrderShippingCard order={order} />
+          {canAccess("invoices") && <OrderInvoiceCard orderId={order.id} />}
           <OrderReturnsSection order={order} />
         </div>
 
         <div className="space-y-5">
           <OrderDocumentActions order={order} />
           <OrderSidebar order={order} />
-          <OrderShippingCard order={order} />          {canAccess("finance") && (
+          {canAccess("finance") && (
             <Can permission="finance.view">
               <OrderBillingCard order={order} />
             </Can>
           )}
           {canChargeOrder(order) && (
             <PixChargeButton
+              className="w-full"
               amount={order.total}
               reference={`PEDIDO${order.orderNumber}`}
               title={`Pedido #${order.orderNumber}`}
             />
           )}
-          {canAccess("invoices") && <OrderInvoiceCard orderId={order.id} />}
         </div>
       </div>
     </div>

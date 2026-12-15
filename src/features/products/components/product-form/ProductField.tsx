@@ -8,18 +8,18 @@ interface ProductFieldProps {
   children: ReactNode;
 }
 
-/** Rótulo + campo + mensagem de erro. */
+/** Rótulo + campo + mensagem de erro. Tudo dentro do <label>: clicar no nome leva ao campo. */
 export function ProductField({ label, error, hint, children }: ProductFieldProps) {
   return (
-    <div className="min-w-0">
-      <label className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">
+    <label className="block min-w-0">
+      <span className="mb-2 block text-sm font-medium text-[var(--color-text-primary)]">
         {label}
-      </label>
+      </span>
 
       {children}
 
-      {hint && !error && <p className="mt-1.5 text-xs text-[var(--color-text-secondary)]">{hint}</p>}
-      {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
-    </div>
+      {hint && !error && <span className="mt-1.5 block text-xs text-[var(--color-text-secondary)]">{hint}</span>}
+      {error && <span className="mt-1.5 block text-xs text-red-600">{error}</span>}
+    </label>
   );
 }

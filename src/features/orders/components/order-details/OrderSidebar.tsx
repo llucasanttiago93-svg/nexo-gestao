@@ -1,6 +1,5 @@
 import { CalendarDays, CreditCard, User } from "lucide-react";
 import { getPaymentMethodLabel, getSalesChannelLabel } from "@/features/orders/orders.constants";
-import { useNavigate } from "react-router-dom";
 
 import { formatShortDate } from "@/features/orders/components/order-details/order-details.format";
 import { getPaymentStatusBadge } from "@/features/orders/components/order-details/order-status.config";
@@ -9,7 +8,6 @@ import { SidebarCard } from "@/features/orders/components/order-details/SidebarC
 import type { Order } from "@/features/orders/orders.types";
 
 export function OrderSidebar({ order }: { order: Order }) {
-  const navigate = useNavigate();
   const paymentBadge = getPaymentStatusBadge(order.paymentStatus);
 
   return (
@@ -35,21 +33,6 @@ export function OrderSidebar({ order }: { order: Order }) {
               {paymentBadge.label}
             </span>
 
-            {order.paymentStatus !== "paid" && (
-              <>
-                <p className="mt-2 text-xs leading-5 text-[var(--color-text-muted)]">
-                  Quando o cliente pagar, registre o recebimento no Financeiro.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/finance")}
-                  className="mt-3 inline-flex h-9 items-center rounded-lg border border-[var(--color-border)] px-3 text-xs font-medium text-[var(--color-text-primary)] transition hover:bg-slate-50"
-                >
-                  Ir para Financeiro
-                </button>
-              </>
-            )}
           </div>
 
           <div>

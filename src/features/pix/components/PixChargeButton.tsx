@@ -8,13 +8,13 @@ import { PixChargePanel } from "@/features/pix/components/PixChargePanel";
 import type { PixChargeOptions } from "@/features/pix/hooks/usePixCharge";
 
 /** Botão "Cobrar por PIX" que abre o código copia e cola numa janela. */
-export function PixChargeButton(props: PixChargeOptions & { variant?: "primary" | "secondary" }) {
+export function PixChargeButton(props: PixChargeOptions & { variant?: "primary" | "secondary"; className?: string }) {
   const [open, setOpen] = useState(false);
-  const { variant = "secondary", ...options } = props;
+  const { variant = "secondary", className, ...options } = props;
 
   return (
     <>
-      <Button variant={variant} onClick={() => setOpen(true)}>
+      <Button variant={variant} className={className} onClick={() => setOpen(true)}>
         <QrCode className="h-4 w-4" aria-hidden="true" />
         Cobrar por PIX
       </Button>

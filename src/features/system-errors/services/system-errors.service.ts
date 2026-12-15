@@ -1,3 +1,4 @@
+import { getCurrentUserId } from "@/features/auth/services/current-user.service";
 import { getCurrentOrganizationId } from "@/features/organization/services/organization.service";
 import {
   findSystemErrorsPage,
@@ -11,9 +12,11 @@ import type { GetSystemErrorsParams, SystemErrorsResult } from "@/features/syste
 
 const PAGE_SIZE = 20;
 
-/** Guarda o erro para o responsável pelo sistema. */
-export function saveErrorReport(report: ErrorReport): Promise<void> {
-  return insertSystemError(report);
+/** Guarda o erro para o responsável pelo sistema. Sem ninguém logado o banco recusa: nem tenta. */
+export async function saveErrorReport(report: ErrorReport): Promise<void> {
+  const userId = await getCurrentUserId().catch(() => null);
+  if (!userId) return;
+  await insertSystemError(report);
 }
 
 /** Erros da empresa atual, com o nome de quem estava usando o sistema. */

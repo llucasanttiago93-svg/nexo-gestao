@@ -5,7 +5,8 @@ import { useCustomerCreditCard } from "@/features/finance/hooks/useCustomerCredi
 import { Can } from "@/features/permissions/components/Can";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
-const BUTTON = "h-9 rounded-lg border border-slate-200 px-3 text-sm font-medium hover:bg-slate-50 disabled:opacity-50";
+const BASE_BUTTON = "h-9 rounded-lg border px-3 text-sm font-medium disabled:opacity-50";
+const BUTTON = `${BASE_BUTTON} border-slate-200 hover:bg-slate-50`;
 const FIELD = "h-9 rounded-lg border border-slate-200 px-3 text-sm";
 
 function Amount({ label, value, tone }: { label: string; value: string; tone: string }) {
@@ -38,7 +39,7 @@ export function CustomerCreditCard({ customerId, customerName }: { customerId: s
       </div>
       <Can permission="finance.pay">
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={`${BUTTON} bg-slate-900 text-white hover:bg-slate-800`} onClick={card.startReceiving}>Receber pagamento</button>
+          <button type="button" className={`${BASE_BUTTON} border-slate-900 bg-slate-900 text-white hover:bg-slate-800`} onClick={card.startReceiving}>Receber pagamento</button>
           {card.usable > 0 && (
             <button type="button" className={BUTTON} disabled={card.isApplying} onClick={card.applyCredit}>
               {card.isApplying ? "Abatendo..." : `Usar ${formatCurrency(card.usable)} de crédito no que deve`}

@@ -10,7 +10,7 @@ import {
   buildPagination,
   resolvePageWindow,
 } from "@/utils/pagination";
-import { getPeriodRange } from "@/utils/date-range";
+import { getDatePeriodRange } from "@/utils/date-range";
 
 import type {
   GetOrdersParams,
@@ -41,7 +41,7 @@ export async function getOrders(
   const window = resolvePageWindow(params.page, params.pageSize);
   const customerIds = await findCustomerIds(params.search);
   if (customerIds?.length === 0) return { orders: [], ...buildPagination(0, window) };
-  const range = getPeriodRange(params.period ?? "all");
+  const range = getDatePeriodRange(params.period ?? { kind: "all" });
 
   const { orders, total } = await findOrdersPage(scope, window, {
     orderNumber: parseOrderNumber(params.search),

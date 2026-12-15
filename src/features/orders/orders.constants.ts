@@ -27,7 +27,7 @@ export function getPaymentMethodLabel(method: string | null | undefined): string
 }
 
 export const ORDER_STATUS_LABELS = {
-  pending: "Pendente",
+  pending: "Em aberto",
   confirmed: "Confirmado",
   processing: "Processando",
   shipped: "Enviado",

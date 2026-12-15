@@ -45,7 +45,7 @@ export function Orders() {
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageTitle
           title="Pedidos"
-          description="Todas as vendas: do PDV, dos pedidos e as que vieram do Bling."
+          description={`Hoje é ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`}
         />
 
         <Can permission="orders.create">
@@ -84,10 +84,10 @@ export function Orders() {
           <div className="flex min-h-72 items-center justify-center px-5 text-center">
             <div>
               <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Nenhum pedido encontrado
+                {list.status === "pending" ? "Tudo em dia" : "Nenhum pedido encontrado"}
               </h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                Tente alterar os filtros ou criar um novo pedido.
+                {list.status === "pending" ? "Nenhum pedido em aberto. Para ver os outros, mude a situação no filtro." : "Tente mudar os filtros ou crie um novo pedido."}
               </p>
             </div>
           </div>

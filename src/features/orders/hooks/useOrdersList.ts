@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { useOrdersQuery } from "@/features/orders/hooks/orders.queries";
 import { useDebounce } from "@/hooks/useDebounce";
-import type { PeriodKey } from "@/utils/date-range";
+import type { DatePeriod } from "@/utils/date-range";
 
 import type {
   OrderStatus,
@@ -13,11 +13,11 @@ import type {
 /** Busca, filtros e página da listagem; mudar um filtro volta para a página 1. */
 export function useOrdersList() {
   const [search, setSearch] = useState("");
-  // "/orders?status=pending" (link do painel) já abre filtrado.
+  // Abre nos pedidos em aberto; "/orders?status=all" (ou outra situação) abre já filtrado.
   const [params] = useSearchParams();
-  const [status, setStatus] = useState<OrderStatus | "all">(() => (params.get("status") as OrderStatus | null) ?? "all");
+  const [status, setStatus] = useState<OrderStatus | "all">(() => (params.get("status") as OrderStatus | "all" | null) ?? "pending");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "all">("all");
-  const [period, setPeriod] = useState<PeriodKey>("all");
+  const [period, setPeriod] = useState<DatePeriod>({ kind: "all" });
   const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(search, 200);

@@ -23,7 +23,8 @@ export const ORDER_SELECT = `
   import_ref,
   created_at,
   customers (
-    name
+    name,
+    phone
   )
 `;
 
@@ -57,7 +58,7 @@ export interface OrderRow {
   import_ref?: string | null;
   sales_channel?: string | null;
   created_at: string;
-  customers: { name: string } | { name: string }[] | null;
+  customers: { name: string; phone?: string | null } | { name: string; phone?: string | null }[] | null;
 }
 
 export interface OrderItemRow {
@@ -83,6 +84,7 @@ export function mapOrder(row: OrderRow): Order {
     orderNumber: row.order_number,
     customerId: row.customer_id,
     customerName: customer?.name ?? "Cliente não informado",
+    customerPhone: customer?.phone ?? null,
     status: row.status,
     paymentStatus: row.payment_status,
     paymentMethod: row.payment_method,

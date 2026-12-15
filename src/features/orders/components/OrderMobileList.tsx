@@ -1,3 +1,4 @@
+import { getOrderStatusBadge } from "@/features/orders/components/order-details/order-status.config";
 import type { Order } from "@/features/orders/orders.types";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -7,17 +8,6 @@ interface OrderMobileListProps {
 }
 
 
-const statusLabels: Record<
-  Order["status"],
-  string
-> = {
-  pending: "Pendente",
-  confirmed: "Confirmado",
-  processing: "Processando",
-  shipped: "Enviado",
-  completed: "Concluído",
-  cancelled: "Cancelado",
-};
 
 export function OrderMobileList({
   orders,
@@ -58,8 +48,8 @@ export function OrderMobileList({
               ).toLocaleDateString("pt-BR")}
             </span>
 
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-              {statusLabels[order.status]}
+            <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${getOrderStatusBadge(order.status).className}`}>
+              {getOrderStatusBadge(order.status).label}
             </span>
           </div>
         </button>

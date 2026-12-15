@@ -1,4 +1,4 @@
-import type { PeriodKey } from "@/utils/date-range";
+import type { DatePeriod } from "@/utils/date-range";
 
 export type OrderStatus =
   | "pending"
@@ -20,6 +20,8 @@ export interface Order {
   orderNumber: number;
   customerId: string | null;
   customerName: string;
+  /** Telefone do cliente (para mandar mensagem pelo WhatsApp). */
+  customerPhone?: string | null;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: string | null;
@@ -47,7 +49,7 @@ export interface GetOrdersParams {
   search?: string;
   status?: OrderStatus | "all";
   paymentStatus?: PaymentStatus | "all";
-  period?: PeriodKey;
+  period?: DatePeriod;
   page?: number;
   pageSize?: number;
 }

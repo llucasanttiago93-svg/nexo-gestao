@@ -1,5 +1,5 @@
 const ORDER_STATUS_LABELS: Record<string, string> = {
-  pending: "Pendente",
+  pending: "Em aberto",
   confirmed: "Confirmado",
   processing: "Processando",
   shipped: "Enviado",

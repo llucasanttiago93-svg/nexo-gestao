@@ -76,6 +76,8 @@ export interface FiscalDocument {
   total: number;
   payload: InfNFe;
   provider: FiscalProviderName | null;
+  /** Nota antiga trazida do backup do Bling: só consulta (não envia, não cancela). */
+  imported: boolean;
   accessKey: string | null;
   protocol: string | null;
   statusCode: string | null;

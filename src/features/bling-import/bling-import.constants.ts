@@ -10,6 +10,8 @@ export const IMPORT_STEP_LABELS: Record<ImportStepKey, string> = {
   payables: "Contas a pagar",
   purchases: "Compras",
   invoices: "Numeração da nota fiscal",
+  fiscalDocuments: "Notas fiscais antigas",
+  supplierInvoices: "Compras pelas notas dos fornecedores",
 };
 
-export const IMPORT_STEP_ORDER: ImportStepKey[] = ["products", "customers", "suppliers", "finance", "orders", "receivables", "payables", "purchases", "invoices"];
+export const IMPORT_STEP_ORDER: ImportStepKey[] = ["products", "customers", "suppliers", "finance", "orders", "receivables", "payables", "purchases", "supplierInvoices", "invoices", "fiscalDocuments"];

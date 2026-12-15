@@ -147,3 +147,15 @@ export async function deleteFiscalDraft(organizationId: string, id: string): Pro
   const { error } = await supabase.from("fiscal_documents").delete().eq("organization_id", organizationId).eq("id", id);
   throwIfError(error, "Não foi possível apagar o rascunho");
 }
+
+/** XML original de uma nota importada do Bling (fica guardado no banco). */
+export async function findImportedXml(organizationId: string, documentId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("fiscal_documents")
+    .select("xml_content")
+    .eq("organization_id", organizationId)
+    .eq("id", documentId)
+    .maybeSingle();
+  if (error) throw new Error("Não foi possível baixar o XML da nota.");
+  return (data as { xml_content: string | null } | null)?.xml_content ?? null;
+}

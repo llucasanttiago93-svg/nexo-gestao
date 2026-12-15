@@ -46,7 +46,7 @@ export function InvoiceActions({ document }: { document: FiscalDocument }) {
 
         <InvoiceFileLinks document={document} />
 
-        {document.status === "authorized" && (
+        {document.status === "authorized" && !document.imported && (
           <Can permission="invoices.cancel">
             <Button variant="danger" disabled={actions.isBusy} onClick={() => setCancelOpen(true)}>
               <XCircle className="h-4 w-4" aria-hidden="true" />

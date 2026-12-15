@@ -19,7 +19,8 @@ export interface FiscalDocumentRow {
   recipient_document: string | null;
   total: number | string;
   payload: InfNFe;
-  provider: FiscalProviderName | null;
+  /** "bling" = nota antiga importada do backup (migração 052). */
+  provider: FiscalProviderName | "bling" | null;
   access_key: string | null;
   protocol: string | null;
   status_code: string | null;
@@ -54,7 +55,8 @@ export function mapFiscalDocument(row: FiscalDocumentRow): FiscalDocument {
     recipientDocument: row.recipient_document,
     total: Number(row.total),
     payload: row.payload ?? {},
-    provider: row.provider,
+    provider: row.provider === "bling" ? null : row.provider,
+    imported: row.provider === "bling",
     accessKey: row.access_key,
     protocol: row.protocol,
     statusCode: row.status_code,

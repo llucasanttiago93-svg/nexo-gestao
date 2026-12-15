@@ -29,7 +29,7 @@ export function InvoiceDetails() {
         </Link>
         <h1 className="mt-2 text-xl font-semibold text-[var(--color-text-primary)]">{describeDocument(document)}</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Confira, envie para a SEFAZ e baixe o PDF e o XML.
+          {document.imported ? "Nota emitida pelo Bling, trazida para consulta." : "Confira, envie para a SEFAZ e baixe o PDF e o XML."}
         </p>
       </div>
 
@@ -39,7 +39,7 @@ export function InvoiceDetails() {
         <div className="space-y-5">
           <InvoiceStatusPanel document={document} />
           <InvoiceItemsTable document={document} />
-          <InvoiceCorrections document={document} />
+          {!document.imported && <InvoiceCorrections document={document} />}
         </div>
         <InvoiceRecipientCard document={document} />
       </div>

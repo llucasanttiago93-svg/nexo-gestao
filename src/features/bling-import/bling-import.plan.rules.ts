@@ -7,6 +7,7 @@ import {
   getOpenOrders,
 } from "@/features/bling-import/bling-import.finance.rules";
 import { findInvoiceNumbering } from "@/features/bling-import/bling-import.invoices.rules";
+import type { ImportInvoice, ImportSupplierInvoice } from "@/features/bling-import/bling-import.types";
 import { buildOrders, getSoldProductNames } from "@/features/bling-import/bling-import.orders.rules";
 import { buildProducts } from "@/features/bling-import/bling-import.products.rules";
 import { buildPurchases } from "@/features/bling-import/bling-import.purchases.rules";
@@ -25,7 +26,15 @@ export const BLING_FILES: BlingFileName[] = [
 const plural = (count: number, one: string, many: string) => `${count.toLocaleString("pt-BR")} ${count === 1 ? one : many}`;
 
 /** Tudo o que vai entrar no Nexo, a partir das planilhas do backup. Não grava nada. */
-export function buildImportPlan(files: BlingFiles, invoiceFileNames: string[] = []): ImportPlan {
+export interface BackupInvoices {
+  fileNames: string[];
+  own: ImportInvoice[];
+  supplier: ImportSupplierInvoice[];
+}
+
+const NO_INVOICES: BackupInvoices = { fileNames: [], own: [], supplier: [] };
+
+export function buildImportPlan(files: BlingFiles, invoices: BackupInvoices = NO_INVOICES): ImportPlan {
   const sales = files["pedidos_venda.csv"] ?? [];
   const receivables = buildReceivables(files["contas_receber.csv"] ?? []);
   const payables = buildPayables(files["contas_pagar.csv"] ?? []);
@@ -52,7 +61,9 @@ export function buildImportPlan(files: BlingFiles, invoiceFileNames: string[] = 
     receivables,
     payables,
     purchases: purchases.purchases,
-    invoiceNumbering: findInvoiceNumbering(invoiceFileNames),
+    invoiceNumbering: findInvoiceNumbering(invoices.fileNames),
+    invoices: invoices.own,
+    supplierInvoices: invoices.supplier,
     skipped,
     missingFiles: BLING_FILES.filter((name) => !files[name]),
   };
@@ -84,13 +95,17 @@ export function summarizePlan(plan: ImportPlan): PlanSummaryLine[] {
     { label: "Compras recebidas", count: plan.purchases.length, detail: "histórico, sem mexer no estoque" },
     { label: "Caixas e bancos", count: plan.finance.accounts.length, detail: plan.finance.accounts.map((account) => account.name).join(", ") },
   ];
-  if (!invoices) return lines;
-  return [
-    ...lines,
-    {
-      label: "Notas fiscais (NF-e)",
-      count: invoices.count,
-      detail: `última nº ${invoices.lastNumber} (série ${invoices.series}); a próxima nota do Nexo será a nº ${invoices.lastNumber + 1}`,
+  const extra = [
+    invoices && {
+      label: "Notas fiscais emitidas",
+      count: plan.invoices.length || invoices.count,
+      detail: `só para consulta; última nº ${invoices.lastNumber} (série ${invoices.series}), a próxima do Nexo será a nº ${invoices.lastNumber + 1}`,
     },
-  ];
+    plan.supplierInvoices.length > 0 && {
+      label: "Notas de fornecedores",
+      count: plan.supplierInvoices.length,
+      detail: "viram compras (sem mexer no estoque); as que já vieram nas compras do Bling não se repetem",
+    },
+  ].filter((line): line is PlanSummaryLine => Boolean(line));
+  return [...lines, ...extra];
 }

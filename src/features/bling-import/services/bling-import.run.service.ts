@@ -4,6 +4,8 @@ import {
   toPersonPayload,
   toProductDetailsPayload,
   toCustomerDetailsPayload,
+  toFiscalDocumentPayload,
+  toSupplierInvoicePayload,
   toProductPayload,
   toPurchasePayload,
 } from "@/features/bling-import/repositories/bling-import.mapper";
@@ -38,6 +40,9 @@ function buildSteps(plan: ImportPlan): Step[] {
     { key: "receivables", fn: "bling_import_receivables", rows: plan.receivables.map(toBillPayload), batch: 200 },
     { key: "payables", fn: "bling_import_payables", rows: plan.payables.map(toBillPayload), batch: 200 },
     { key: "purchases", fn: "bling_import_purchases", rows: plan.purchases.map(toPurchasePayload), batch: 50 },
+    // Depois das compras do Bling (para não repetir) e das vendas (para ligar a nota ao pedido).
+    { key: "supplierInvoices", fn: "bling_import_supplier_invoices", rows: plan.supplierInvoices.map(toSupplierInvoicePayload), batch: 20 },
+    { key: "fiscalDocuments", fn: "bling_import_fiscal_documents", rows: plan.invoices.map(toFiscalDocumentPayload), batch: 25 },
   ];
 }
 
@@ -56,7 +61,8 @@ async function runStep(step: Step, onProgress: (progress: ImportProgress) => voi
  * (útil se a internet cair no meio). Devolve quantos registros novos entraram em cada parte.
  */
 export async function runBlingImport(plan: ImportPlan, onProgress: (progress: ImportProgress) => void): Promise<ImportResult> {
-  const result: ImportResult = { products: 0, customers: 0, suppliers: 0, finance: 0, orders: 0, receivables: 0, payables: 0, purchases: 0, invoices: 0 };
+  const result: ImportResult = { products: 0, customers: 0, suppliers: 0, finance: 0, orders: 0, receivables: 0, payables: 0, purchases: 0,
+    invoices: 0, fiscalDocuments: 0, supplierInvoices: 0 };
   const steps = buildSteps(plan);
 
   for (const step of steps.slice(0, 3)) result[step.key] = await runStep(step, onProgress);

@@ -29,7 +29,7 @@ const encoder = new TextEncoder();
 
 async function fetchXml(document: FiscalDocument): Promise<ZipEntry | null> {
   try {
-    const file = await getInvoiceFile(document.id, "xml");
+    const file = await getInvoiceFile(document, "xml");
     return { name: getXmlFileName(document), data: new Uint8Array(await file.blob.arrayBuffer()) };
   } catch {
     return null;

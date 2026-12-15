@@ -139,6 +139,36 @@ export interface ImportFinanceSetup {
   categories: { name: string; type: "income" | "expense" }[];
 }
 
+/** Nota antiga emitida pela empresa (só consulta no Nexo). */
+export interface ImportInvoice {
+  ref: string;
+  key: string;
+  model: "nfe" | "nfce";
+  series: number;
+  number: number;
+  /** Data e hora de emissão (ISO). */
+  issuedAt: string;
+  total: number;
+  recipientName: string;
+  recipientDocument: string;
+  protocol: string;
+  cancelled: boolean;
+  /** Itens no formato da nota (cProd, xProd, NCM, CFOP, qCom, vUnCom, vProd). */
+  lines: Record<string, string | number>[];
+  xml: string;
+}
+
+/** Nota de fornecedor: vira compra (o produto que faltar é cadastrado). */
+export interface ImportSupplierInvoice {
+  ref: string;
+  number: string;
+  date: string;
+  supplierDocument: string;
+  supplierName: string;
+  total: number;
+  items: { code: string; name: string; barcode: string | null; ncm: string | null; unit: string; quantity: number; unitCost: number }[];
+}
+
 /** Última NF-e da empresa no Bling: a próxima do Nexo continua dela. */
 export interface ImportInvoiceNumbering {
   series: number;
@@ -156,13 +186,15 @@ export interface ImportPlan {
   payables: ImportBill[];
   purchases: ImportPurchase[];
   invoiceNumbering: ImportInvoiceNumbering | null;
+  invoices: ImportInvoice[];
+  supplierInvoices: ImportSupplierInvoice[];
   /** O que ficou de fora e por quê, para mostrar no resumo. */
   skipped: string[];
   /** Planilhas esperadas que não vieram no arquivo. */
   missingFiles: BlingFileName[];
 }
 
-export type ImportStepKey = "products" | "customers" | "suppliers" | "finance" | "orders" | "receivables" | "payables" | "purchases" | "invoices";
+export type ImportStepKey = "products" | "customers" | "suppliers" | "finance" | "orders" | "receivables" | "payables" | "purchases" | "invoices" | "fiscalDocuments" | "supplierInvoices";
 
 export interface ImportProgress {
   step: ImportStepKey;

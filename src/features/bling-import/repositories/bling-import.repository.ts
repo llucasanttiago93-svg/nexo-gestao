@@ -15,7 +15,9 @@ export type BlingImportFunction =
   | "bling_import_orders"
   | "bling_import_receivables"
   | "bling_import_payables"
-  | "bling_import_purchases";
+  | "bling_import_purchases"
+  | "bling_import_fiscal_documents"
+  | "bling_import_supplier_invoices";
 
 function check(error: { code: string; message: string } | null, message: string) {
   if (error && MISSING_CODES.has(error.code)) {

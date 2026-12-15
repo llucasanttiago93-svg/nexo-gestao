@@ -15,7 +15,18 @@ const FILES = [
 
 /** PDF (DANFE) e XML da nota autorizada: pelo link pronto ou buscando no servidor. */
 export function InvoiceFileLinks({ document }: { document: FiscalDocument }) {
-  const files = useInvoiceFileDownload(document.id);
+  const files = useInvoiceFileDownload(document);
+  if (document.imported) {
+    return (
+      <>
+        <Button variant="secondary" loading={files.loading === "xml"} onClick={() => files.download("xml")}>
+          <FileDown className="h-4 w-4" aria-hidden="true" />
+          Baixar XML
+        </Button>
+        {files.error && <p className="w-full text-sm text-red-700">{files.error}</p>}
+      </>
+    );
+  }
   const ready = document.provider && (document.status === "authorized" || document.status === "cancelled");
   if (!ready && !document.pdfUrl && !document.xmlUrl) return null;
 

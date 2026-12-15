@@ -1,5 +1,7 @@
 import type {
   ImportBill,
+  ImportInvoice,
+  ImportSupplierInvoice,
   ImportOrder,
   ImportPerson,
   ImportProduct,
@@ -51,6 +53,27 @@ export function toBillPayload(bill: ImportBill) {
     order_ref: bill.orderRef, category: bill.category, account: bill.account, due_date: bill.dueDate,
     amount: bill.amount, paid_amount: bill.paidAmount, paid_at: bill.paidAt, status: bill.status,
     payment_method: bill.paymentMethod, notes: bill.notes,
+  };
+}
+
+/** Nota antiga da empresa (função bling_import_fiscal_documents, migração 052). */
+export function toFiscalDocumentPayload(invoice: ImportInvoice) {
+  return {
+    ref: invoice.ref, key: invoice.key, model: invoice.model, series: invoice.series, number: invoice.number,
+    issued_at: invoice.issuedAt, total: invoice.total, recipient_name: invoice.recipientName,
+    recipient_document: invoice.recipientDocument, protocol: invoice.protocol,
+    status: invoice.cancelled ? "cancelled" : "authorized",
+    payload: { det: invoice.lines.map((prod) => ({ prod })) },
+    xml: invoice.xml,
+  };
+}
+
+/** Nota de fornecedor que vira compra (função bling_import_supplier_invoices, migração 052). */
+export function toSupplierInvoicePayload(invoice: ImportSupplierInvoice) {
+  return {
+    ref: invoice.ref, number: invoice.number, date: invoice.date, supplier_document: invoice.supplierDocument,
+    supplier_name: invoice.supplierName, total: invoice.total,
+    items: invoice.items.map((item) => ({ ...item, unit_cost: item.unitCost })),
   };
 }
 

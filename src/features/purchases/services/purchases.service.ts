@@ -19,7 +19,16 @@ import type {
 export async function getPurchases(params: GetPurchasesParams = {}): Promise<PurchasesResult> {
   const organizationId = await getCurrentOrganizationId();
   const window = resolvePageWindow(params.page, params.pageSize);
-  const { purchases, total } = await findPurchasesPage(organizationId, window, params.supplierId);
+  const search = params.search?.trim() ?? "";
+  const number = /^\d+$/.test(search) ? Number(search) : undefined;
+  const period = number === undefined ? params.period : null;
+  const { purchases, total } = await findPurchasesPage(organizationId, window, {
+    supplierId: params.supplierId,
+    dateFrom: period?.from,
+    dateTo: period?.to,
+    number,
+    supplierName: number === undefined && search ? search : undefined,
+  });
 
   return { purchases, ...buildPagination(total, window) };
 }

@@ -16,7 +16,8 @@ function toStockFilter(value: string | null): ProductStockFilter {
 export function useProductsList() {
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [status, setStatus] = useState<ProductStatusFilter>("all");
+  // Como no Bling: a lista abre nos produtos ativos.
+  const [status, setStatus] = useState<ProductStatusFilter>("active");
   const [searchParams] = useSearchParams();
   // O painel abre a lista já filtrada (ex.: /products?stock=low).
   const [stock, setStock] = useState<ProductStockFilter>(() => toStockFilter(searchParams.get("stock")));
@@ -42,7 +43,7 @@ export function useProductsList() {
 
   function clearFilters() {
     setCategoryId("");
-    setStatus("all");
+    setStatus("active");
     setStock("all");
     setPage(1);
   }

@@ -24,16 +24,31 @@ function assertActivated(code: string | undefined) {
   if (code && MISSING_CODES.has(code)) throw new SystemError(NOT_ACTIVATED, `[${code}] Tabelas ou função de compras não existem (migração 025).`);
 }
 
+export interface PurchasesPageFilter {
+  supplierId?: string;
+  /** AAAA-MM-DD (inclusivo). */
+  dateFrom?: string;
+  dateTo?: string;
+  number?: number;
+  supplierName?: string;
+}
+
 export async function findPurchasesPage(
   organizationId: string,
   window: PageWindow,
-  supplierId?: string,
+  filter: PurchasesPageFilter = {},
 ): Promise<{ purchases: Purchase[]; total: number }> {
+  // Buscando pelo fornecedor, o join vira obrigatório para filtrar pelo nome dele.
+  const suppliers = filter.supplierName ? "suppliers!inner(name)" : "suppliers(name)";
   let query = supabase
     .from("purchases")
-    .select("*, suppliers(name), purchase_items(count)", { count: "exact" })
+    .select(`*, ${suppliers}, purchase_items(count)`, { count: "exact" })
     .eq("organization_id", organizationId);
-  if (supplierId) query = query.eq("supplier_id", supplierId);
+  if (filter.supplierId) query = query.eq("supplier_id", filter.supplierId);
+  if (filter.dateFrom) query = query.gte("purchase_date", filter.dateFrom);
+  if (filter.dateTo) query = query.lte("purchase_date", filter.dateTo);
+  if (filter.number) query = query.eq("number", filter.number);
+  if (filter.supplierName) query = query.ilike("suppliers.name", `%${filter.supplierName.replace(/[%_,()]/g, " ")}%`);
   const { data, error, count } = await query
     .order("purchase_date", { ascending: false })
     .order("number", { ascending: false })

@@ -8,7 +8,7 @@ import {
   type FiscalDocumentRow,
 } from "@/features/fiscal/repositories/fiscal-document.mapper";
 
-import type { FiscalDocumentsFilter } from "@/features/fiscal/fiscal.inputs";
+import type { FiscalDocumentsQuery } from "@/features/fiscal/fiscal.inputs";
 import type { FiscalDocument, FiscalEnvironment, FiscalModel, InfNFe } from "@/features/fiscal/fiscal.types";
 import type { TenantScope } from "@/features/organization/organization.types";
 import type { PageWindow } from "@/utils/pagination";
@@ -29,7 +29,7 @@ const toDocuments = (data: unknown) => ((data ?? []) as FiscalDocumentRow[]).map
 export async function findFiscalDocumentsPage(
   organizationId: string,
   window: PageWindow,
-  filter: FiscalDocumentsFilter,
+  filter: FiscalDocumentsQuery,
 ): Promise<{ documents: FiscalDocument[]; total: number }> {
   let query = supabase
     .from("fiscal_documents")
@@ -37,6 +37,10 @@ export async function findFiscalDocumentsPage(
     .eq("organization_id", organizationId);
 
   if (filter.status && filter.status !== "all") query = query.eq("status", filter.status);
+  if (filter.createdFrom) query = query.gte("created_at", filter.createdFrom);
+  if (filter.createdTo) query = query.lt("created_at", filter.createdTo);
+  if (filter.number) query = query.eq("number", filter.number);
+  if (filter.recipient) query = query.ilike("recipient_name", `%${filter.recipient.replace(/[%_,()]/g, " ")}%`);
 
   const { data, error, count } = await query.order("created_at", { ascending: false }).range(window.from, window.to);
 

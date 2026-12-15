@@ -1,4 +1,5 @@
 import type { FiscalDocumentStatus, FiscalEnvironment, FiscalModel, SalePresence, TaxRegime } from "@/features/fiscal/fiscal.types";
+import type { PeriodSelection } from "@/utils/period";
 
 /** Dados que a pessoa preenche na configuração da nota fiscal. */
 export interface FiscalSettingsInput {
@@ -49,4 +50,17 @@ export interface FiscalDocumentsFilter {
   page?: number;
   pageSize?: number;
   status?: FiscalDocumentStatus | "all";
+  /** Data da nota; sem ela, todas as datas. */
+  period?: PeriodSelection | null;
+  /** Número da nota ou nome do cliente. */
+  search?: string;
+}
+
+/** O que a consulta da lista usa (o período já convertido em intervalo). */
+export interface FiscalDocumentsQuery {
+  status?: FiscalDocumentStatus | "all";
+  createdFrom?: string;
+  createdTo?: string;
+  number?: number;
+  recipient?: string;
 }

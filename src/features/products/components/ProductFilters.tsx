@@ -26,10 +26,10 @@ export function ProductFilters({
 }: ProductFiltersProps) {
   const { options, isLoading: isLoadingCategories } = useProductCategoryOptions();
 
-  const hasFilters = categoryId !== "" || status !== "all" || stock !== "all";
+  const hasFilters = categoryId !== "" || status !== "active" || stock !== "all";
 
   return (
-    <div className="flex flex-col gap-3 border-t border-[var(--color-border-light)] pt-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 border-t border-[var(--color-border-light)] pt-3 sm:flex-row sm:flex-wrap sm:items-center">
       <div className="flex items-center gap-2 text-sm font-medium text-[var(--color-text-secondary)]">
         <Filter size={16} />
         <span>Filtros</span>

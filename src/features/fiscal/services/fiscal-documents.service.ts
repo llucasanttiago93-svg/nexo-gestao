@@ -1,4 +1,5 @@
 import { getCurrentOrganizationId, getTenantScope } from "@/features/organization/services/organization.service";
+import { toDateRange } from "@/utils/period";
 import {
   deleteFiscalDraft,
   findFiscalDocumentById,
@@ -20,7 +21,16 @@ const EDITABLE = new Set(["draft", "rejected", "error"]);
 
 export async function getFiscalDocuments(filter: FiscalDocumentsFilter): Promise<FiscalDocumentsResult> {
   const window = resolvePageWindow(filter.page, filter.pageSize, 20);
-  const { documents, total } = await findFiscalDocumentsPage(await getCurrentOrganizationId(), window, filter);
+  const range = filter.period ? toDateRange(filter.period) : null;
+  const search = filter.search?.trim() ?? "";
+  const number = /^\d+$/.test(search) ? Number(search) : undefined;
+  const { documents, total } = await findFiscalDocumentsPage(await getCurrentOrganizationId(), window, {
+    status: filter.status,
+    createdFrom: range?.start,
+    createdTo: range?.end,
+    number,
+    recipient: number === undefined && search ? search : undefined,
+  });
   return { documents, ...buildPagination(total, window) };
 }
 

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
@@ -10,6 +10,7 @@ function itemsLabel(count: number): string {
 
 /** Lista de compras: tabela no computador, cartões no celular. */
 export function PurchasesList({ purchases }: { purchases: Purchase[] }) {
+  const navigate = useNavigate();
   const { formatCurrency, formatDate } = useSettings();
 
   return (
@@ -46,12 +47,10 @@ export function PurchasesList({ purchases }: { purchases: Purchase[] }) {
           </thead>
           <tbody>
             {purchases.map((purchase) => (
-              <tr key={purchase.id} className="border-t border-slate-100 transition hover:bg-slate-50">
-                <td className="px-4 py-3">
-                  <Link to={`/purchases/${purchase.id}`} className="font-medium text-blue-600 hover:underline">
-                    #{purchase.number}
-                  </Link>
-                </td>
+              <tr key={purchase.id} tabIndex={0} aria-label={`Abrir compra ${purchase.number}`}
+                onClick={() => navigate(`/purchases/${purchase.id}`)} onKeyDown={(event) => event.key === "Enter" && navigate(`/purchases/${purchase.id}`)}
+                className="cursor-pointer border-t border-slate-100 transition hover:bg-slate-50 focus:bg-slate-50 focus:outline-none">
+                <td className="px-4 py-3 font-semibold text-slate-900">#{purchase.number}</td>
                 <td className="px-4 py-3 text-slate-600">{formatDate(purchase.purchaseDate)}</td>
                 <td className="px-4 py-3 text-slate-900">{purchase.supplierName}</td>
                 <td className="px-4 py-3 text-slate-600">{itemsLabel(purchase.itemsCount)}</td>

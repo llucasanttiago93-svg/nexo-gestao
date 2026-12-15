@@ -1,3 +1,5 @@
+import type { PeriodSelection } from "@/utils/period";
+
 /** Compra registrada (entrada de mercadoria). */
 export interface Purchase {
   id: string;
@@ -64,6 +66,10 @@ export interface CreatePurchaseResult {
 export interface GetPurchasesParams {
   /** Só as compras deste fornecedor. */
   supplierId?: string;
+  /** Data da compra; sem ela, todas as datas. */
+  period?: PeriodSelection | null;
+  /** Número da compra ou nome do fornecedor. */
+  search?: string;
   page?: number;
   pageSize?: number;
 }

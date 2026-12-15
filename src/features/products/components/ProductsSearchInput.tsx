@@ -18,7 +18,7 @@ export function ProductsSearchInput({ value, onChange }: ProductsSearchInputProp
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Buscar por nome ou código..."
-        className="h-11 w-full rounded-lg border border-[var(--color-border)] bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100"
+        className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-white pl-10 pr-4 text-sm outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100"
       />
     </div>
   );

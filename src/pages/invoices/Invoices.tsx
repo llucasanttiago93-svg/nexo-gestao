@@ -6,7 +6,7 @@ import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { Pagination } from "@/components/ui/Pagination";
 import { InvoiceList } from "@/features/fiscal/components/invoice-list/InvoiceList";
-import { InvoiceStatusFilter } from "@/features/fiscal/components/invoice-list/InvoiceStatusFilter";
+import { InvoicesToolbar } from "@/features/fiscal/components/invoice-list/InvoicesToolbar";
 import { useInvoicesList } from "@/features/fiscal/hooks/useInvoicesList";
 import { Can } from "@/features/permissions/components/Can";
 
@@ -19,7 +19,7 @@ export function Invoices() {
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageTitle
           title="Notas fiscais"
-          description="Notas emitidas pelo Nexo. Para emitir, abra o pedido."
+          description="As notas emitidas pelo Nexo e as antigas do Bling. Para emitir, abra o pedido."
         />
 
         <div className="flex flex-wrap gap-2">
@@ -42,7 +42,7 @@ export function Invoices() {
         </div>
       </section>
 
-      <InvoiceStatusFilter value={list.status} onChange={list.setStatus} />
+      <InvoicesToolbar list={list} />
 
       {isLoading && <div className="h-64 animate-pulse rounded-xl bg-white" />}
 
@@ -50,8 +50,8 @@ export function Invoices() {
 
       {data && data.documents.length === 0 && (
         <EmptyState
-          title="Nenhuma nota por aqui"
-          description="Configure a nota fiscal e depois abra um pedido para emitir a primeira nota."
+          title={list.isFiltered || list.period ? "Nenhuma nota com esses filtros" : "Nenhuma nota por aqui"}
+          description={list.isFiltered || list.period ? "Mude a data da nota, a situação ou a busca." : "Configure a nota fiscal e depois abra um pedido para emitir a primeira nota."}
         />
       )}
 

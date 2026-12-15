@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { QuoteStatusBadge } from "@/features/quotes/components/QuoteStatusBadge";
 import { useSettings } from "@/features/settings/hooks/useSettings";
@@ -7,6 +7,7 @@ import type { Quote } from "@/features/quotes/quotes.types";
 
 /** Lista de orçamentos: tabela no computador, cartões no celular. */
 export function QuotesList({ quotes }: { quotes: Quote[] }) {
+  const navigate = useNavigate();
   const { formatCurrency, formatDate } = useSettings();
 
   return (
@@ -42,12 +43,10 @@ export function QuotesList({ quotes }: { quotes: Quote[] }) {
           </thead>
           <tbody>
             {quotes.map((quote) => (
-              <tr key={quote.id} className="border-t border-slate-100 transition hover:bg-slate-50">
-                <td className="px-4 py-3">
-                  <Link to={`/quotes/${quote.id}`} className="font-medium text-blue-600 hover:underline">
-                    #{quote.number}
-                  </Link>
-                </td>
+              <tr key={quote.id} tabIndex={0} aria-label={`Abrir orçamento ${quote.number}`}
+                onClick={() => navigate(`/quotes/${quote.id}`)} onKeyDown={(event) => event.key === "Enter" && navigate(`/quotes/${quote.id}`)}
+                className="cursor-pointer border-t border-slate-100 transition hover:bg-slate-50 focus:bg-slate-50 focus:outline-none">
+                <td className="px-4 py-3 font-semibold text-slate-900">#{quote.number}</td>
                 <td className="px-4 py-3 text-slate-600">{formatDate(quote.createdAt)}</td>
                 <td className="px-4 py-3 text-slate-900">{quote.customerName}</td>
                 <td className="px-4 py-3 text-slate-600">{quote.validUntil ? formatDate(quote.validUntil) : "—"}</td>

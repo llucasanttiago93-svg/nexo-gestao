@@ -1,6 +1,5 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { ListChecks, Plus } from "lucide-react";
-import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -8,13 +7,12 @@ import { PageTitle } from "@/components/ui/PageTitle";
 import { Pagination } from "@/components/ui/Pagination";
 import { Can } from "@/features/permissions/components/Can";
 import { PurchasesList } from "@/features/purchases/components/PurchasesList";
-import { usePurchasesQuery } from "@/features/purchases/hooks/purchases.queries";
-
-const PAGE_SIZE = 10;
+import { PurchasesToolbar } from "@/features/purchases/components/PurchasesToolbar";
+import { usePurchasesList } from "@/features/purchases/hooks/usePurchasesList";
 
 export function Purchases() {
-  const [page, setPage] = useState(1);
-  const query = usePurchasesQuery({ page, pageSize: PAGE_SIZE });
+  const list = usePurchasesList();
+  const { query } = list;
   const data = query.data;
 
   return (
@@ -41,6 +39,8 @@ export function Purchases() {
         </div>
       </div>
 
+      <PurchasesToolbar list={list} />
+
       {query.isLoading && <p className="text-sm text-slate-500">Carregando compras...</p>}
 
       {query.isError && (
@@ -49,8 +49,8 @@ export function Purchases() {
 
       {data && data.purchases.length === 0 && (
         <EmptyState
-          title="Nenhuma compra registrada"
-          description="Quando a mercadoria chegar, registre a compra para dar entrada no estoque e lançar a conta a pagar."
+          title={list.isSearching || list.period ? "Nenhuma compra com esses filtros" : "Nenhuma compra registrada"}
+          description={list.isSearching || list.period ? "Mude a data da compra ou a busca." : "Quando a mercadoria chegar, registre a compra para dar entrada no estoque e lançar a conta a pagar."}
         />
       )}
 
@@ -64,7 +64,7 @@ export function Purchases() {
             pageSize={data.pageSize}
             isFetching={query.isFetching}
             itemLabel="compras"
-            onPageChange={setPage}
+            onPageChange={list.setPage}
           />
         </>
       )}

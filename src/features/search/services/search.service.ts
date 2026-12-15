@@ -14,7 +14,8 @@ export interface SearchScope {
 const LIMIT = 5;
 
 async function searchProducts(term: string): Promise<SearchResult[]> {
-  const { products } = await getProducts({ search: term, pageSize: LIMIT });
+  // Só os ativos: os inativos (ex.: itens das notas de fornecedor) escondiam os produtos vendidos.
+  const { products } = await getProducts({ search: term, status: "active", pageSize: LIMIT });
   return products.map((product) => ({
     // Variação abre o produto principal, onde ficam as variações.
     kind: "product", id: product.id, title: product.name, to: `/products/${product.parentId ?? product.id}/edit`,

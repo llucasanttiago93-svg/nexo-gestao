@@ -51,14 +51,14 @@ export function FinanceSummaryCards({ summary, isLoading }: FinanceSummaryCardsP
       <SummaryCard
         label="A receber"
         value={show(summary?.totalReceivable)}
-        hint="Em aberto"
+        hint="Tudo em aberto, somando os meses futuros"
         icon={<ArrowUpCircle className="h-5 w-5 text-green-600" />}
         iconBackground="bg-green-50"
       />
       <SummaryCard
         label="A pagar"
         value={show(summary?.totalPayable)}
-        hint="Em aberto"
+        hint="Tudo em aberto, somando os meses futuros"
         icon={<ArrowDownCircle className="h-5 w-5 text-red-600" />}
         iconBackground="bg-red-50"
       />

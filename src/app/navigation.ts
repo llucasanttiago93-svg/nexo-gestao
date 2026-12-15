@@ -102,10 +102,14 @@ export function findActivePath(pathname: string, paths: string[]): string | null
 /** Itens fixos no rodapé do menu. */
 export const FOOTER_NAVIGATION: NavigationItem[] = [
   { to: "/users", label: "Equipe", icon: UserCog, module: "users", permission: "users.view" },
+  { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
+];
+
+/** Usados de vez em quando: ficam no menu do usuário (canto de cima), para o menu lateral caber na tela. */
+export const ACCOUNT_NAVIGATION: NavigationItem[] = [
+  { to: "/subscription", label: "Assinatura", icon: CreditCard },
   { to: "/activity", label: "Histórico", icon: History, permission: "settings.view" },
   { to: "/system-errors", label: "Erros do sistema", icon: AlertTriangle, permission: "settings.view" },
-  { to: "/subscription", label: "Assinatura", icon: CreditCard },
-  { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
 ];
 
 /** Atalhos da barra inferior no celular, na ordem em que aparecem (os 4 primeiros visíveis + "Mais"). */

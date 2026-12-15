@@ -12,7 +12,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 /** Busca rápida: Ctrl+K (ou o botão) abre; setas escolhem; Enter abre o resultado. */
 export function useGlobalSearch() {
   const navigate = useNavigate();
-  const { sections, footer } = useNavigation();
+  const { sections, footer, account } = useNavigation();
   const { can } = usePermissions();
   const { canAccess } = useModuleAccess();
   const [open, setOpen] = useState(false);
@@ -43,7 +43,7 @@ export function useGlobalSearch() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const pages = matchPages([...sections.flatMap((section) => section.items), ...footer], term);
+  const pages = matchPages([...sections.flatMap((section) => section.items), ...footer, ...account], term);
   const results: SearchResult[] = [...pages, ...(debounced === term ? records.data ?? [] : [])];
 
   function close() {

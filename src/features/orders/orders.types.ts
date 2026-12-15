@@ -8,6 +8,9 @@ export type OrderStatus =
   | "completed"
   | "cancelled";
 
+/** Filtro de situação da lista: uma situação, "open" (ainda não saiu: em aberto, confirmado, processando) ou todas. */
+export type OrderStatusFilter = OrderStatus | "open" | "all";
+
 export type PaymentStatus =
   | "pending"
   | "paid"
@@ -47,7 +50,7 @@ export interface OrdersResult {
 
 export interface GetOrdersParams {
   search?: string;
-  status?: OrderStatus | "all";
+  status?: OrderStatusFilter;
   paymentStatus?: PaymentStatus | "all";
   /** null ou ausente = todas as datas. */
   period?: PeriodSelection | null;

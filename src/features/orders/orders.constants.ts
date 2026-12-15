@@ -1,3 +1,5 @@
+import type { OrderStatus, OrderStatusFilter } from "@/features/orders/orders.types";
+
 export const PAYMENT_METHOD_OPTIONS = [
   { value: "pix", label: "Pix" },
   { value: "credit_card", label: "Cartão de crédito" },
@@ -34,6 +36,18 @@ export const ORDER_STATUS_LABELS = {
   completed: "Concluído",
   cancelled: "Cancelado",
 } as const;
+
+/** Pedidos que ainda não saíram (aparecem juntos em "Em aberto"). */
+export const OPEN_ORDER_STATUSES: OrderStatus[] = ["pending", "confirmed", "processing"];
+
+/** Abas de situação da lista de pedidos, na ordem do dia a dia. */
+export const ORDER_STATUS_TABS: { value: OrderStatusFilter; label: string }[] = [
+  { value: "open", label: "Em aberto" },
+  { value: "shipped", label: "Enviados" },
+  { value: "completed", label: "Concluídos" },
+  { value: "cancelled", label: "Cancelados" },
+  { value: "all", label: "Todos" },
+];
 
 /** Onde a venda aconteceu. Ajuda a ver quanto cada canal vende e, depois, ligar os marketplaces. */
 export const SALES_CHANNEL_OPTIONS = [

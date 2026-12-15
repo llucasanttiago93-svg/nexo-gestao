@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/ui/PageTitle";
 import { Pagination } from "@/components/ui/Pagination";
 
 import { OrderMobileList } from "@/features/orders/components/OrderMobileList";
+import { OrdersEmptyState } from "@/features/orders/components/OrdersEmptyState";
 import { OrdersToolbar } from "@/features/orders/components/OrdersToolbar";
 import { OrderTable } from "@/features/orders/components/OrderTable";
 import { useOrdersList } from "@/features/orders/hooks/useOrdersList";
@@ -45,7 +46,7 @@ export function Orders() {
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageTitle
           title="Pedidos"
-          description={`Hoje é ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`}
+          description="Vendas feitas no Nexo e no PDV. Clique num pedido para cobrar, emitir a nota e enviar."
         />
 
         <Can permission="orders.create">
@@ -81,16 +82,7 @@ export function Orders() {
             />
           </>
         ) : (
-          <div className="flex min-h-72 items-center justify-center px-5 text-center">
-            <div>
-              <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
-                {list.status === "pending" ? "Nenhum pedido em aberto" : "Nenhum pedido encontrado"}
-              </h2>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                {list.status === "pending" ? "Nenhum pedido em aberto nesse período. Para ver outros, mude a data ou a situação no filtro." : "Nenhum pedido com esses filtros. Mude a data ou a situação."}
-              </p>
-            </div>
-          </div>
+          <OrdersEmptyState list={list} />
         )}
       </section>
     </div>

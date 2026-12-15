@@ -1,5 +1,6 @@
 import { CheckCircle2, MessageCircle, Truck, type LucideIcon } from "lucide-react";
 
+import { OPEN_ORDER_STATUSES } from "@/features/orders/orders.constants";
 import { useUpdateOrderStatusMutation } from "@/features/orders/hooks/orders.mutations";
 import { usePermissions } from "@/features/permissions/hooks/usePermissions";
 import { useSettings } from "@/features/settings/hooks/useSettings";
@@ -7,7 +8,7 @@ import { buildWhatsAppUrl } from "@/utils/whatsapp";
 
 import type { Order, OrderStatus } from "@/features/orders/orders.types";
 
-const OPEN: OrderStatus[] = ["pending", "confirmed", "processing"];
+const OPEN = OPEN_ORDER_STATUSES;
 // Cada atalho tem lugar fixo (mesma largura em todas as linhas): sem ele, fica o espaço vazio e nada desalinha.
 const SLOT = "h-8 w-8 shrink-0 xl:w-[6.25rem]";
 const BUTTON = `${SLOT} inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium leading-none transition disabled:opacity-50`;

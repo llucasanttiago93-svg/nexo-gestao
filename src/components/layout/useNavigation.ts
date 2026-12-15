@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_NAVIGATION,
   FOOTER_NAVIGATION,
   MAIN_NAVIGATION,
   MOBILE_TAB_PATHS,
@@ -24,5 +25,12 @@ export function useNavigation() {
     .filter((item): item is NavigationItem => Boolean(item))
     .slice(0, 4);
 
-  return { sections, footer: FOOTER_NAVIGATION.filter(isVisible), tabs };
+  return {
+    sections,
+    /** Rodapé do menu lateral (Equipe, Configurações). */
+    footer: FOOTER_NAVIGATION.filter(isVisible),
+    /** Menu do usuário, no canto de cima (Assinatura, Histórico...). */
+    account: ACCOUNT_NAVIGATION.filter(isVisible),
+    tabs,
+  };
 }

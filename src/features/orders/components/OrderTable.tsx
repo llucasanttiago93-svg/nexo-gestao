@@ -1,3 +1,4 @@
+import { getSalesChannelLabel } from "@/features/orders/orders.constants";
 import { OrderRowActions } from "@/features/orders/components/OrderRowActions";
 import { getOrderStatusBadge } from "@/features/orders/components/order-details/order-status.config";
 import { useSettings } from "@/features/settings/hooks/useSettings";
@@ -37,16 +38,20 @@ export function OrderTable({ orders, onView }: OrderTableProps) {
                 aria-label={`Abrir pedido ${order.orderNumber}`}
                 className="cursor-pointer border-b border-[var(--color-border-light)] last:border-0 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none"
               >
-                <td className="px-5 py-4 text-sm font-semibold text-[var(--color-text-primary)]">
+                <td className="px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)]">
                   #{order.orderNumber}
+                  {order.blingNumber && <span className="block text-xs font-normal text-[var(--color-text-muted)]">Bling {order.blingNumber}</span>}
                 </td>
-                <td className="px-5 py-4 text-sm text-[var(--color-text-secondary)]">{order.customerName}</td>
-                <td className="px-5 py-4 text-sm text-[var(--color-text-secondary)]">{formatDate(order.createdAt)}</td>
-                <td className="px-5 py-4 text-sm font-semibold text-[var(--color-text-primary)]">{formatCurrency(order.total)}</td>
-                <td className="px-5 py-4">
+                <td className="px-5 py-3 text-sm text-[var(--color-text-primary)]">
+                  {order.customerName}
+                  {order.salesChannel && <span className="block text-xs text-[var(--color-text-muted)]">{getSalesChannelLabel(order.salesChannel)}</span>}
+                </td>
+                <td className="px-5 py-3 text-sm text-[var(--color-text-secondary)]">{formatDate(order.createdAt)}</td>
+                <td className="px-5 py-3 text-sm font-semibold text-[var(--color-text-primary)]">{formatCurrency(order.total)}</td>
+                <td className="px-5 py-3">
                   <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${badge.className}`}>{badge.label}</span>
                 </td>
-                <td className="px-5 py-4"><OrderRowActions order={order} /></td>
+                <td className="px-5 py-3"><OrderRowActions order={order} /></td>
               </tr>
             );
           })}

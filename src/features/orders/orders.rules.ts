@@ -1,4 +1,6 @@
-import type { Order } from "@/features/orders/orders.types";
+import { ORDER_STATUS_TABS } from "@/features/orders/orders.constants";
+
+import type { Order, OrderStatusFilter } from "@/features/orders/orders.types";
 
 /** Só faz sentido cobrar por PIX um pedido ativo que ainda não foi pago por inteiro. */
 export function canChargeOrder(order: Pick<Order, "status" | "paymentStatus" | "total">): boolean {
@@ -24,4 +26,10 @@ export function getStatusChangeWarning(
     return "Reativar este pedido? Os produtos saem do estoque de novo e a cobrança volta a ficar em aberto.";
   }
   return null;
+}
+
+/** Situação pedida no link (`/orders?status=...`): "pending" (link do painel) vira o grupo "Em aberto"; o que não existe, "Em aberto". */
+export function parseStatusFilter(value: string | null): OrderStatusFilter {
+  if (value === "pending") return "open";
+  return ORDER_STATUS_TABS.find((tab) => tab.value === value)?.value ?? "open";
 }

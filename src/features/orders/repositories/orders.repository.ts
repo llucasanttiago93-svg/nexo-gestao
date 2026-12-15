@@ -10,6 +10,8 @@ import {
   type OrderRow,
 } from "@/features/orders/repositories/order.mapper";
 
+import { OPEN_ORDER_STATUSES } from "@/features/orders/orders.constants";
+
 import type { TenantScope } from "@/features/organization/organization.types";
 import type {
   GetOrdersParams,
@@ -47,7 +49,9 @@ export async function findOrdersPage(
   if (filters.createdFrom) query = query.gte("created_at", filters.createdFrom);
   if (filters.createdTo) query = query.lt("created_at", filters.createdTo);
 
-  if (filters.status && filters.status !== "all") {
+  if (filters.status === "open") {
+    query = query.in("status", OPEN_ORDER_STATUSES);
+  } else if (filters.status && filters.status !== "all") {
     query = query.eq("status", filters.status);
   }
 

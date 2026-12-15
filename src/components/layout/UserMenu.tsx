@@ -1,12 +1,18 @@
 import { LogOut } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import { useCurrentUserDisplay } from "@/components/layout/useCurrentUserDisplay";
+import { useNavigation } from "@/components/layout/useNavigation";
 
-/** Avatar do usuário com menu para sair. */
+const ITEM = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50";
+
+/** Avatar do usuário com o menu da conta (assinatura, histórico...) e o botão de sair. */
 export function UserMenu() {
   const user = useCurrentUserDisplay();
+  const { account } = useNavigation();
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   return (
     <div className="relative">
@@ -31,7 +37,7 @@ export function UserMenu() {
 
       {open && (
         <>
-          <button type="button" aria-label="Fechar menu" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
+          <button type="button" aria-label="Fechar menu" className="fixed inset-0 z-40 cursor-default" onClick={close} />
 
           <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
             <div className="border-b border-slate-100 px-3 pb-3 pt-1">
@@ -39,12 +45,22 @@ export function UserMenu() {
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => user.signOut()}
-              className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50"
-            >
-              <LogOut className="h-4 w-4" />
+            {account.length > 0 && (
+              <div className="border-b border-slate-100 py-1">
+                {account.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.to} to={item.to} onClick={close} className={ITEM}>
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+
+            <button type="button" onClick={() => user.signOut()} className={`mt-1 ${ITEM}`}>
+              <LogOut className="h-4 w-4" aria-hidden="true" />
               Sair
             </button>
           </div>

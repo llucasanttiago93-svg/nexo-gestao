@@ -28,13 +28,18 @@ function BoxesEditor({ saved }: { saved: ShippingBox[] }) {
           />
         ))}
       </div>
-      <Button size="sm" variant="ghost" onClick={form.addBox}>+ Adicionar caixa</Button>
+      <Button size="sm" variant={form.boxes.length === 0 ? "secondary" : "ghost"} onClick={form.addBox}>+ Adicionar caixa</Button>
 
       {form.error && <InlineAlert message={form.error} />}
-      <div className="flex items-center gap-3">
-        <Button onClick={form.submit} loading={form.isSaving}>Salvar caixas</Button>
-        {form.saved && <span className="text-sm text-green-700">Caixas salvas.</span>}
-      </div>
+      {/* Salvar só aparece quando há algo novo ou alterado; sem mudança, não há o que salvar. */}
+      {form.changed && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={form.submit} loading={form.isSaving}>Salvar caixas</Button>
+          <Button variant="ghost" onClick={form.discard} disabled={form.isSaving}>Desfazer</Button>
+          <span className="text-sm text-amber-700">Há mudanças ainda não salvas.</span>
+        </div>
+      )}
+      {!form.changed && form.saved && <p className="text-sm text-green-700">Caixas salvas.</p>}
     </>
   );
 }

@@ -10,6 +10,9 @@ export function useShippingPreferencesForm(settings: ShippingSettings) {
   const mutation = useSaveShippingPreferencesMutation();
   const [services, setServices] = useState<ShippingService[]>(settings.services);
   const [defaultPackage, setDefaultPackage] = useState<PackageSize>(settings.defaultPackage);
+  // O que está no banco: sem diferença, não há o que salvar.
+  const [stored, setStored] = useState(() => JSON.stringify({ services: settings.services, defaultPackage: settings.defaultPackage }));
+  const changed = JSON.stringify({ services, defaultPackage }) !== stored;
 
   const touched = () => mutation.reset();
 
@@ -31,7 +34,11 @@ export function useShippingPreferencesForm(settings: ShippingSettings) {
     removeService: (index: number) => { setServices((current) => current.filter((_, position) => position !== index)); touched(); },
     defaultPackage,
     changePackage,
-    submit: () => mutation.mutate({ services, defaultPackage }),
+    changed,
+    submit: () => {
+      if (!changed) return;
+      mutation.mutate({ services, defaultPackage }, { onSuccess: () => setStored(JSON.stringify({ services, defaultPackage })) });
+    },
     isSaving: mutation.isPending,
     saved: mutation.isSuccess,
     error: mutation.isError ? getErrorMessage(mutation.error, "Não foi possível salvar") : null,

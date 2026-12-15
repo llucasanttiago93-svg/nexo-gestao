@@ -43,8 +43,10 @@ export function ShippingPreferencesForm({ settings }: { settings: ShippingSettin
 
       {form.error && <InlineAlert message={form.error} />}
       <div className="flex items-center gap-3">
-        <Button onClick={form.submit} loading={form.isSaving}>Salvar serviços e medidas</Button>
-        {form.saved && <span className="text-sm text-green-700">Salvo.</span>}
+        <Button onClick={form.submit} loading={form.isSaving} disabled={!form.changed} title={form.changed ? undefined : "Mude algum campo para salvar"}>
+          Salvar serviços e medidas
+        </Button>
+        {form.saved && !form.changed && <span className="text-sm text-green-700">Salvo.</span>}
       </div>
     </section>
   );

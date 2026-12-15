@@ -103,6 +103,7 @@ export function ProductEdit() {
         <ProductForm
           defaultValues={defaultValues}
           submitLabel="Salvar alterações"
+          requireChanges
           onSubmit={handleSubmit}
           onCancel={goBack}
           isSubmitting={updateProductMutation.isPending}

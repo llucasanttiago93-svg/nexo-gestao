@@ -20,6 +20,8 @@ interface ProductFormProps {
   lockStock?: boolean;
   /** Texto do rótulo do estoque quando travado. */
   stockLabel?: string;
+  /** Edição: só deixa salvar quando algum campo mudou. */
+  requireChanges?: boolean;
 }
 
 export function ProductForm({
@@ -30,12 +32,13 @@ export function ProductForm({
   isSubmitting = false,
   lockStock = false,
   stockLabel = "Estoque",
+  requireChanges = false,
 }: ProductFormProps) {
   const {
     register,
     handleSubmit,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useProductForm(defaultValues);
 
   return (
@@ -135,6 +138,7 @@ export function ProductForm({
       <ProductFiscalSection register={register} errors={errors} />
 
       <ProductFormActions
+        hasChanges={!requireChanges || isDirty}
         submitLabel={submitLabel}
         isSubmitting={isSubmitting}
         onCancel={onCancel}

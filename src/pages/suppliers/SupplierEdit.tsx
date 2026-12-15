@@ -72,6 +72,7 @@ export function SupplierEdit() {
         onCancel={goBack}
         isSubmitting={updateSupplierMutation.isPending}
         submitLabel="Salvar alterações"
+          requireChanges
       />
 
       <Can permission="purchases.view">

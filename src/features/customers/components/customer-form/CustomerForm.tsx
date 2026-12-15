@@ -18,6 +18,8 @@ interface CustomerFormProps {
   submitLabel?: string;
   onSubmit: (data: CustomerInput) => void;
   onCancel: () => void;
+  /** Edição: só deixa salvar quando algum campo mudou. */
+  requireChanges?: boolean;
 }
 
 export function CustomerForm({
@@ -26,12 +28,13 @@ export function CustomerForm({
   submitLabel = "Salvar cliente",
   onSubmit,
   onCancel,
+  requireChanges = false,
 }: CustomerFormProps) {
   const {
     register,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useCustomerForm(initialValues);
 
   return (
@@ -79,6 +82,7 @@ export function CustomerForm({
       </FormSection>
 
       <FormActions
+        hasChanges={!requireChanges || isDirty}
         submitLabel={submitLabel}
         isSubmitting={isSubmitting}
         onCancel={onCancel}

@@ -52,3 +52,10 @@ export function getBoxProblem(box: BoxDraft): string | null {
   if (!Number.isFinite(box.weightKg) || box.weightKg < 0 || box.weightKg > MAX_WEIGHT_KG) return `O peso da caixa "${name}" vazia fica entre 0 e ${MAX_WEIGHT_KG} kg.`;
   return null;
 }
+
+/** Algo mudou desde o último salvamento? Sem mudança, não há o que salvar. */
+export function hasBoxChanges(saved: BoxDraft[], draft: BoxDraft[]): boolean {
+  if (saved.length !== draft.length) return true;
+  const fields: (keyof BoxDraft)[] = ["id", "name", "lengthCm", "widthCm", "heightCm", "weightKg"];
+  return draft.some((box, index) => fields.some((field) => box[field] !== saved[index][field]));
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { hasBoxChanges } from "@/features/shipping/shipping.boxes.rules";
 import { useSaveShippingBoxesMutation } from "@/features/shipping/hooks/shipping.mutations";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -10,29 +11,43 @@ type NumberField = "lengthCm" | "widthCm" | "heightCm" | "weightKg";
 
 const EMPTY_BOX: BoxDraft = { id: null, name: "", lengthCm: 0, widthCm: 0, heightCm: 0, weightKg: 0 };
 
-/** Lista de caixas editável: adicionar, mudar, remover e salvar tudo de uma vez. */
+/** Lista de caixas editável: adicionar, mudar, remover e salvar tudo de uma vez (só quando algo mudou). */
 export function useShippingBoxesForm(saved: ShippingBox[]) {
   const mutation = useSaveShippingBoxesMutation();
+  // `stored` é o que está no banco; `boxes` é o que está na tela.
+  const [stored, setStored] = useState<BoxDraft[]>(saved);
   const [boxes, setBoxes] = useState<BoxDraft[]>(saved);
+  const changed = hasBoxChanges(stored, boxes);
 
-  function update(index: number, change: Partial<BoxDraft>) {
-    setBoxes((current) => current.map((box, position) => (position === index ? { ...box, ...change } : box)));
+  function edit(next: (current: BoxDraft[]) => BoxDraft[]) {
+    setBoxes(next);
     mutation.reset();
   }
 
   function changeNumber(index: number, field: NumberField, text: string) {
     const value = Number(text.replace(",", "."));
-    update(index, { [field]: Number.isFinite(value) ? value : 0 });
+    edit((current) => current.map((box, position) => (position === index ? { ...box, [field]: Number.isFinite(value) ? value : 0 } : box)));
+  }
+
+  function submit() {
+    if (!changed) return;
+    mutation.mutate(boxes, {
+      // Depois de salvar, a tela passa a mostrar o que ficou no banco (caixas novas com id).
+      onSuccess: (fresh) => { setStored(fresh); setBoxes(fresh); },
+    });
   }
 
   return {
     boxes,
-    changeName: (index: number, name: string) => update(index, { name }),
+    changed,
+    changeName: (index: number, name: string) =>
+      edit((current) => current.map((box, position) => (position === index ? { ...box, name } : box))),
     changeNumber,
-    addBox: () => { setBoxes((current) => [...current, EMPTY_BOX]); mutation.reset(); },
-    removeBox: (index: number) => { setBoxes((current) => current.filter((_, position) => position !== index)); mutation.reset(); },
-    // Depois de salvar, a tela passa a mostrar o que ficou no banco (caixas novas com id).
-    submit: () => mutation.mutate(boxes, { onSuccess: setBoxes }),
+    addBox: () => edit((current) => [...current, EMPTY_BOX]),
+    removeBox: (index: number) => edit((current) => current.filter((_, position) => position !== index)),
+    /** Desfaz o que não foi salvo. */
+    discard: () => edit(() => stored),
+    submit,
     isSaving: mutation.isPending,
     saved: mutation.isSuccess,
     error: mutation.isError ? getErrorMessage(mutation.error, "Não foi possível salvar as caixas") : null,

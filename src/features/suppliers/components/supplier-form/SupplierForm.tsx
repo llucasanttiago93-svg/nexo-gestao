@@ -21,6 +21,8 @@ interface SupplierFormProps {
   submitLabel?: string;
   onSubmit: (data: SupplierInput) => void;
   onCancel: () => void;
+  /** Edição: só deixa salvar quando algum campo mudou. */
+  requireChanges?: boolean;
 }
 
 export function SupplierForm({
@@ -29,12 +31,13 @@ export function SupplierForm({
   submitLabel = "Salvar fornecedor",
   onSubmit,
   onCancel,
+  requireChanges = false,
 }: SupplierFormProps) {
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<SupplierInput>({
     resolver: zodResolver(supplierSchema),
     defaultValues: initialValues ?? EMPTY_CUSTOMER,
@@ -87,6 +90,7 @@ export function SupplierForm({
       </FormSection>
 
       <FormActions
+        hasChanges={!requireChanges || isDirty}
         submitLabel={submitLabel}
         isSubmitting={isSubmitting}
         onCancel={onCancel}

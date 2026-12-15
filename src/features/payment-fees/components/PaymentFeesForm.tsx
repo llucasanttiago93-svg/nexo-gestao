@@ -33,8 +33,10 @@ export function PaymentFeesForm() {
       ))}
       {form.error && <InlineAlert message={form.error} />}
       <div className="flex items-center gap-3">
-        <Button type="button" onClick={form.save} disabled={form.isSaving}>Salvar taxas</Button>
-        {form.saved && <span className="text-sm text-green-700">Taxas salvas.</span>}
+        <Button type="button" onClick={form.save} disabled={form.isSaving || !form.changed} title={form.changed ? undefined : "Mude alguma taxa para salvar"}>
+          Salvar taxas
+        </Button>
+        {form.saved && !form.changed && <span className="text-sm text-green-700">Taxas salvas.</span>}
       </div>
     </section>
   );

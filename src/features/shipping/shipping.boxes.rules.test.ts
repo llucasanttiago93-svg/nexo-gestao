@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { contentWeight, fitsInBox, getBoxProblem, hasItemSizes, packageForBox, pickBox } from "@/features/shipping/shipping.boxes.rules";
+import { contentWeight, fitsInBox, getBoxProblem, hasBoxChanges, hasItemSizes, packageForBox, pickBox } from "@/features/shipping/shipping.boxes.rules";
 
 const small = { id: "p", name: "Pequena", lengthCm: 20, widthCm: 15, heightCm: 5, weightKg: 0.05 };
 const medium = { id: "m", name: "Média", lengthCm: 30, widthCm: 20, heightCm: 15, weightKg: 0.12 };
@@ -45,5 +45,15 @@ describe("caixas de envio", () => {
     expect(getBoxProblem({ ...draft, heightCm: 0 })).toContain("três medidas");
     expect(getBoxProblem({ ...draft, lengthCm: 120 })).toContain("100 cm");
     expect(getBoxProblem({ ...draft, weightKg: -1 })).toContain("vazia");
+  });
+});
+
+describe("hasBoxChanges", () => {
+  it("sem mudança não há o que salvar; nova, alterada ou removida conta como mudança", () => {
+    expect(hasBoxChanges([], [])).toBe(false);
+    expect(hasBoxChanges([small], [{ ...small }])).toBe(false);
+    expect(hasBoxChanges([small], [{ ...small, name: "Mini" }])).toBe(true);
+    expect(hasBoxChanges([small], [])).toBe(true);
+    expect(hasBoxChanges([], [{ ...small, id: null }])).toBe(true);
   });
 });

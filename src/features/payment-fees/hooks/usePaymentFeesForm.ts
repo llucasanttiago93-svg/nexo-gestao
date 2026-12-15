@@ -18,6 +18,12 @@ export function usePaymentFeesForm() {
     (option) => edited[option.value] ?? saved.get(option.value) ?? { method: option.value, percent: 0, fixed: 0 },
   );
 
+  // Só há o que salvar se alguma taxa ficou diferente da salva.
+  const changed = Object.values(edited).some((fee) => {
+    const before = saved.get(fee.method) ?? { percent: 0, fixed: 0 };
+    return Number(fee.percent) !== Number(before.percent) || Number(fee.fixed) !== Number(before.fixed);
+  });
+
   function change(method: string, field: "percent" | "fixed", text: string) {
     const value = Number(text.replace(",", "."));
     const current = fees.find((fee) => fee.method === method);
@@ -30,7 +36,11 @@ export function usePaymentFeesForm() {
     query,
     fees,
     change,
-    save: () => mutation.mutate(fees),
+    changed,
+    save: () => {
+      if (!changed) return;
+      mutation.mutate(fees, { onSuccess: () => setEdited({}) });
+    },
     isSaving: mutation.isPending,
     saved: mutation.isSuccess,
     error: mutation.isError ? getErrorMessage(mutation.error, "Não foi possível salvar as taxas.") : null,

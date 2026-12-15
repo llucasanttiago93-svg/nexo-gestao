@@ -78,6 +78,7 @@ export function CustomerEdit() {
         onCancel={goBack}
         isSubmitting={updateCustomerMutation.isPending}
         submitLabel="Salvar alterações"
+          requireChanges
       />
     </div>
   );

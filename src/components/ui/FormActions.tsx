@@ -2,6 +2,8 @@ interface FormActionsProps {
   submitLabel: string;
   isSubmitting: boolean;
   onCancel: () => void;
+  /** Na edição: falso enquanto nada mudou (não há o que salvar). */
+  hasChanges?: boolean;
 }
 
 /** Botões "Cancelar" e "Salvar" do rodapé dos formulários. */
@@ -9,6 +11,7 @@ export function FormActions({
   submitLabel,
   isSubmitting,
   onCancel,
+  hasChanges = true,
 }: FormActionsProps) {
   return (
     <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -23,7 +26,8 @@ export function FormActions({
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || !hasChanges}
+        title={hasChanges ? undefined : "Mude algum campo para salvar"}
         className="h-11 rounded-lg bg-[var(--color-primary)] px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? "Salvando..." : submitLabel}

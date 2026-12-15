@@ -1,0 +1,67 @@
+/** Quem leva o pacote. */
+export type ShippingCarrier = "correios" | "jadlog" | "loggi" | "jt" | "melhor_envio" | "own" | "other";
+
+/** Quem gerou o envio: rastreio digitado ou etiqueta gerada pela transportadora. */
+export type ShipmentSource = "manual" | "correios" | "melhor_envio";
+
+/** Caixa do envio: peso em kg e medidas em cm. */
+export interface PackageSize {
+  weightKg: number;
+  widthCm: number;
+  heightCm: number;
+  lengthCm: number;
+}
+
+export interface Shipment {
+  id: string;
+  orderId: string;
+  carrier: ShippingCarrier;
+  source: ShipmentSource;
+  serviceCode: string | null;
+  /** Ex.: "PAC", "SEDEX", ".Package". */
+  serviceName: string | null;
+  trackingCode: string | null;
+  /** Quanto a loja pagou de frete. */
+  freightCost: number | null;
+  size: PackageSize | null;
+  /** Último andamento da entrega. */
+  trackingStatus: string | null;
+  trackingUpdatedAt: string | null;
+  status: "active" | "cancelled";
+  createdAt: string;
+}
+
+/** Serviço do contrato dos Correios (código + nome que aparece na tela). */
+export interface ShippingService {
+  code: string;
+  name: string;
+}
+
+export interface ShippingSettings {
+  correiosEnvironment: "homologation" | "production";
+  correiosUser: string | null;
+  correiosCard: string | null;
+  correiosContract: string | null;
+  correiosConnectedAt: string | null;
+  services: ShippingService[];
+  /** Caixa usada quando os produtos não têm peso e medidas. */
+  defaultPackage: PackageSize;
+}
+
+/** Preço e prazo de um serviço para o pedido. */
+export interface QuoteOption {
+  serviceCode: string;
+  serviceName: string;
+  price: number | null;
+  days: number | null;
+  problem: string | null;
+}
+
+/** Peso e medidas de um item do pedido (do cadastro do produto). */
+export interface PackageItem {
+  quantity: number;
+  weightKg: number;
+  widthCm: number;
+  heightCm: number;
+  lengthCm: number;
+}

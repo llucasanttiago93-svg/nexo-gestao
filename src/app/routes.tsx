@@ -39,6 +39,7 @@ import { Products } from "@/pages/products/Products";
 import Reports from "@/pages/reports/Reports";
 import Settings from "@/pages/settings/Settings";
 import { BlingImport } from "@/pages/settings/BlingImport";
+import { ShippingSettings } from "@/pages/settings/ShippingSettings";
 import { Subscription } from "@/pages/subscription/Subscription";
 import { SystemErrors } from "@/pages/system-errors/SystemErrors";
 import { Users } from "@/pages/users/Users";
@@ -114,6 +115,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/activity", title: "Histórico", permission: "settings.view", element: <Activity /> },
   { path: "/system-errors", title: "Erros do sistema", permission: "settings.view", element: <SystemErrors /> },
   { path: "/settings/import-bling", title: "Trazer dados do Bling", permission: "settings.edit", element: <BlingImport /> },
+  { path: "/settings/shipping", title: "Envio e etiquetas", permission: "settings.edit", element: <ShippingSettings /> },
   { path: "/settings", title: "Configurações", allowWhenInactive: true, permission: "settings.view", element: <Settings /> },
   { path: "/subscription", title: "Assinatura", allowWhenInactive: true, element: <Subscription /> },
 ];

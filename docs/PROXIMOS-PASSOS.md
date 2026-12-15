@@ -1,11 +1,36 @@
-# Onde paramos (atualizado em 14/12/2026)
+# Onde paramos (atualizado em 15/12/2026)
 
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
+## Envio e etiqueta do pedido (15/12/2026): 053 rodada e função publicada
+
+Feito no código; **ainda não testado com o contrato dos Correios**. Próxima migração depois desta: **054**.
+
+1. ~~Rodar a migração **053**~~ feito (15/12/2026).
+2. ~~Publicar a Edge Function nova~~ feito (15/12/2026, versão 2). Para publicar de novo:
+   `npx supabase functions deploy shipping --project-ref ymhxyscxpfwhhvbonfgo --use-api`
+   (usa a mesma `FISCAL_SECRET_KEY` da nota para cifrar o código de acesso dos Correios; não precisa de secret novo).
+3. O Lucas gera o **código de acesso à API** em cws.correios.com.br (login do Meu Correios) e confere se o
+   contrato tem liberadas as APIs de **pré-postagem, preço, prazo e rastro** (senão, pedir ao consultor dos Correios).
+4. No Nexo: Configurações › Envio e etiquetas › usuário + código de acesso + cartão de postagem.
+   Testar primeiro com "ambiente de teste" marcado; conferir os códigos dos serviços (PAC/SEDEX) do contrato.
+5. Testar num pedido: Gerar etiqueta (cotar preço/prazo, gerar), Imprimir etiqueta (PDF 10x15 na térmica),
+   Atualizar rastreio, Cancelar etiqueta. Também: Informar rastreio (Jadlog) e Imprimir etiqueta de endereço.
+
+Nota fiscal x etiqueta: com NF-e autorizada **de produção** no pedido, a etiqueta vai com a chave da nota;
+sem nota, vai com declaração de conteúdo. Empresa que não é MEI vê um aviso para emitir a nota antes
+(ordem certa: emitir a nota → gerar a etiqueta). A `shipping` precisa de `verify_jwt = false` (está no `config.toml`).
+
+O que pode precisar de ajuste no primeiro teste (a API dos Correios não foi testada daqui):
+- Nomes dos campos da pré-postagem e do rótulo em `supabase/functions/shipping/correios/`.
+- Formato 10x15 do PDF (`LINEAR_100_150`); se o contrato recusar, a função cai no formato padrão (A4).
+- Valor declarado (seguro) e aviso de recebimento ainda não são enviados.
+- Melhor Envio: a estrutura está pronta (`provider.types.ts` / `providers.ts`), falta o provedor.
+
 ## Continuar daqui (anotado em 14/12/2026, noite)
 
-Tudo até aqui está no GitHub (`main`) e as migrações até a **052** já rodaram. Próxima migração: **053**.
+Tudo até aqui está no GitHub (`main`) e as migrações até a **052** já rodaram. A 053 (envio) também já rodou.
 
 **Começar o dia (computador do serviço):**
 1. `git pull` (ou `git clone` se for a primeira vez), `npm install`.
@@ -75,11 +100,11 @@ escritos e ainda não rodaram.
   051 rodada: cobrança do pedido parcela de verdade (antes ficava sempre em 1 parcela).
   052 rodada: notas antigas do Bling em "Notas fiscais" (só consulta, com XML) e notas de fornecedores
     viram compras. Depois dela, importar o backup de novo.
-  A próxima migração nova deve ser a **053**.
+  053 rodada (envio do pedido). A próxima migração nova deve ser a **054**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.
-- Edge Functions publicadas: `fiscal-documents` (nota fiscal) e `invite-organization-user` (convites).
+- Edge Functions publicadas: `fiscal-documents` (nota fiscal) e `invite-organization-user` (convites). E `shipping` (envio pelos Correios).
 - Secrets já criados no Supabase: `FISCAL_SECRET_KEY` e `SITE_URL`.
   **Nunca troque a `FISCAL_SECRET_KEY`**: os logins guardados dos provedores de nota param de abrir.
 - Conta na DotCompany (provedor de nota) criada como "Somente via API", com R$ 2,00 de bônus.

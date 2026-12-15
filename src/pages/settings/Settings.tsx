@@ -6,6 +6,7 @@ import {
   SettingsLoading,
 } from "@/features/settings/components/SettingsLoadState";
 import { UsersAccessCard } from "@/features/settings/components/UsersAccessCard";
+import { ShippingSettingsCard } from "@/features/shipping/components/settings/ShippingSettingsCard";
 import {
   useCompanyPreferencesQuery,
   useCompanyProfileQuery,
@@ -46,6 +47,7 @@ const Settings = () => {
       <CompanyProfileForm />
       <PreferencesForm />
       <UsersAccessCard />
+      <ShippingSettingsCard />
       <BlingImportCard />
     </div>
   );

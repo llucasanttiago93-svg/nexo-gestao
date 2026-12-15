@@ -1,0 +1,49 @@
+import Button from "@/components/ui/Button";
+import { InlineAlert } from "@/components/ui/InlineAlert";
+import { Modal } from "@/components/ui/Modal";
+import { PackageFields } from "@/features/shipping/components/PackageFields";
+import { LabelDocumentNotice } from "@/features/shipping/components/order-shipping/LabelDocumentNotice";
+import { ServiceOptions } from "@/features/shipping/components/order-shipping/ServiceOptions";
+import { useCorreiosLabelForm } from "@/features/shipping/hooks/useCorreiosLabelForm";
+
+interface CorreiosLabelModalProps {
+  orderId: string;
+  onClose: () => void;
+}
+
+/** Gera a etiqueta nos Correios (pré-postagem): o pedido ganha o código de rastreio. */
+export function CorreiosLabelModal({ orderId, onClose }: CorreiosLabelModalProps) {
+  const form = useCorreiosLabelForm(orderId, onClose);
+  const error = form.loadError ?? form.quoteError ?? form.createError;
+
+  return (
+    <Modal open onClose={onClose} size="lg" title="Gerar etiqueta dos Correios" description="Confira a caixa, escolha o serviço e gere a etiqueta. O pedido ganha o código de rastreio.">
+      {form.isLoading || !form.size ? (
+        form.loadError ? <InlineAlert message={form.loadError} /> : <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
+      ) : (
+        <div className="space-y-5">
+          <div>
+            <p className="mb-2 text-sm font-medium text-[var(--color-text-primary)]">Caixa</p>
+            <PackageFields idPrefix="label" size={form.size} onChange={form.changeSize} />
+            <p className="mt-2 text-xs text-[var(--color-text-muted)]">Sugerida pelo peso e medidas dos produtos. Confira com a caixa de verdade.</p>
+          </div>
+
+          <ServiceOptions services={form.services} value={form.serviceCode} onChange={form.setServiceCode} quotes={form.quotes} />
+
+          <LabelDocumentNotice document={form.document} />
+
+          {error && <InlineAlert message={error} />}
+
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <Button variant="secondary" onClick={form.runQuote} loading={form.isQuoting} disabled={form.isCreating}>
+              Ver preço e prazo
+            </Button>
+            <Button onClick={form.submit} loading={form.isCreating} disabled={!form.serviceCode}>
+              Gerar etiqueta
+            </Button>
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}

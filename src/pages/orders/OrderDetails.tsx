@@ -13,6 +13,7 @@ import { OrderBillingCard } from "@/features/finance/components/order-billing/Or
 import { Can } from "@/features/permissions/components/Can";
 import { OrderInvoiceCard } from "@/features/fiscal/components/order-invoice/OrderInvoiceCard";
 import { OrderReturnsSection } from "@/features/returns/components/OrderReturnsSection";
+import { OrderShippingCard } from "@/features/shipping/components/order-shipping/OrderShippingCard";
 import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
 
 export function OrderDetails() {
@@ -72,7 +73,7 @@ export function OrderDetails() {
         <div className="space-y-5">
           <OrderDocumentActions order={order} />
           <OrderSidebar order={order} />
-          {canAccess("finance") && (
+          <OrderShippingCard order={order} />          {canAccess("finance") && (
             <Can permission="finance.view">
               <OrderBillingCard order={order} />
             </Can>

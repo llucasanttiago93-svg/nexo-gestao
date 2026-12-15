@@ -9,3 +9,9 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/fiscal-documents/deno.json"
 entrypoint = "./functions/fiscal-documents/index.ts"
+
+[functions.shipping]
+enabled = true
+verify_jwt = false
+import_map = "./functions/shipping/deno.json"
+entrypoint = "./functions/shipping/index.ts"

@@ -1,6 +1,7 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PageTitle } from "@/components/ui/PageTitle";
 import { CorreiosConnectForm } from "@/features/shipping/components/settings/CorreiosConnectForm";
+import { ShippingBoxesForm } from "@/features/shipping/components/settings/ShippingBoxesForm";
 import { ShippingPreferencesForm } from "@/features/shipping/components/settings/ShippingPreferencesForm";
 import { useShippingSettingsQuery } from "@/features/shipping/hooks/shipping.queries";
 
@@ -19,6 +20,7 @@ export function ShippingSettings() {
       {query.data && (
         <>
           <CorreiosConnectForm settings={query.data} />
+          <ShippingBoxesForm />
           <ShippingPreferencesForm settings={query.data} />
         </>
       )}

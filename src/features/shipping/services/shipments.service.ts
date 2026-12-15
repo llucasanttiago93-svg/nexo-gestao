@@ -8,22 +8,36 @@ import {
   findOrderPackageItems,
   insertManualShipment,
 } from "@/features/shipping/repositories/shipments.repository";
+import { findShippingBoxes } from "@/features/shipping/repositories/shipping-boxes.repository";
+import { contentWeight, packageForBox, pickBox } from "@/features/shipping/shipping.boxes.rules";
 import { getManualShipmentProblem, normalizeTrackingCode, suggestPackage } from "@/features/shipping/shipping.rules";
 
 import type { ManualShipmentInput } from "@/features/shipping/shipping.inputs";
-import type { PackageSize, Shipment } from "@/features/shipping/shipping.types";
+import type { PackageSuggestion, Shipment } from "@/features/shipping/shipping.types";
 
 export async function getOrderShipment(orderId: string): Promise<Shipment | null> {
   return findActiveShipment(await getCurrentOrganizationId(), orderId);
 }
 
-/** Caixa sugerida para o pedido, pelo peso e medidas dos produtos (ou a caixa padrão). */
-export async function getSuggestedPackage(orderId: string): Promise<PackageSize> {
-  const [items, settings] = await Promise.all([
+/**
+ * Caixa sugerida para o pedido: a menor caixa cadastrada onde os produtos cabem
+ * (peso dos produtos + caixa vazia); sem caixa que sirva, pelas medidas dos produtos ou a caixa padrão.
+ */
+export async function getSuggestedPackage(orderId: string): Promise<PackageSuggestion> {
+  const organizationId = await getCurrentOrganizationId();
+  const [items, settings, boxes] = await Promise.all([
     findOrderPackageItems(orderId),
-    findShippingSettings(await getCurrentOrganizationId()),
+    findShippingSettings(organizationId),
+    findShippingBoxes(organizationId),
   ]);
-  return suggestPackage(items, settings.defaultPackage);
+  const contentWeightKg = contentWeight(items, settings.defaultPackage.weightKg);
+  const box = pickBox(items, boxes);
+  return {
+    size: box ? packageForBox(box, contentWeightKg) : suggestPackage(items, settings.defaultPackage),
+    boxId: box?.id ?? null,
+    boxes,
+    contentWeightKg,
+  };
 }
 
 /** Guarda o rastreio digitado (Jadlog, Loggi, Correios no balcão, motoboy...). */

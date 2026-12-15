@@ -5,7 +5,11 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 
 ## Envio e etiqueta do pedido (15/12/2026): 053 rodada e função publicada
 
-Feito no código; **ainda não testado com o contrato dos Correios**. Próxima migração depois desta: **054**.
+Feito no código; **ainda não testado com o contrato dos Correios**.
+
+**054 rodada (15/12/2026)** (`054_shipping_boxes.sql`): caixas de envio cadastradas (Configurações › Envio e etiquetas ›
+Suas caixas). Na etiqueta, o Nexo sugere a menor caixa onde os produtos cabem e soma o peso da caixa vazia.
+Próxima migração depois desta: **055**.
 
 1. ~~Rodar a migração **053**~~ feito (15/12/2026).
 2. ~~Publicar a Edge Function nova~~ feito (15/12/2026, versão 2). Para publicar de novo:
@@ -100,7 +104,7 @@ escritos e ainda não rodaram.
   051 rodada: cobrança do pedido parcela de verdade (antes ficava sempre em 1 parcela).
   052 rodada: notas antigas do Bling em "Notas fiscais" (só consulta, com XML) e notas de fornecedores
     viram compras. Depois dela, importar o backup de novo.
-  053 rodada (envio do pedido). A próxima migração nova deve ser a **054**.
+  053 rodada (envio do pedido); 054 rodada (caixas de envio). A próxima migração nova deve ser a **055**.
 - DotCompany já conectada no Nexo com a chave de teste (14/12/2026).
 - Este projeto do Supabase **não dá acesso automático** às tabelas novas: toda tabela nova precisa de
   `GRANT` para `authenticated`. Para o `service_role` (Edge Functions), a 034 já deixa o acesso automático.

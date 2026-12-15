@@ -57,6 +57,27 @@ export interface QuoteOption {
   problem: string | null;
 }
 
+/** Caixa de envio cadastrada pela empresa (pequena, média...). */
+export interface ShippingBox {
+  id: string;
+  name: string;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
+  /** Peso da caixa vazia. */
+  weightKg: number;
+}
+
+/** Caixa sugerida para o pedido e o que dá para trocar na hora. */
+export interface PackageSuggestion {
+  size: PackageSize;
+  /** Caixa cadastrada escolhida; null = medidas digitadas ou caixa padrão. */
+  boxId: string | null;
+  boxes: ShippingBox[];
+  /** Peso só dos produtos (sem a caixa). */
+  contentWeightKg: number;
+}
+
 /** Peso e medidas de um item do pedido (do cadastro do produto). */
 export interface PackageItem {
   quantity: number;

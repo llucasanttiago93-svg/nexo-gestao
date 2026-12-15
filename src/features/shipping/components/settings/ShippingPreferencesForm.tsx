@@ -34,14 +34,16 @@ export function ShippingPreferencesForm({ settings }: { settings: ShippingSettin
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-slate-900">Caixa padrão</h3>
-        <p className="mb-3 mt-1 text-sm text-slate-500">Usada quando os produtos do pedido não têm peso e medidas no cadastro.</p>
+        <h3 className="text-sm font-semibold text-slate-900">Peso e medidas padrão</h3>
+        <p className="mb-3 mt-1 text-sm text-slate-500">
+          Usados quando os produtos do pedido não têm peso e medidas no cadastro, ou não cabem em nenhuma das suas caixas.
+        </p>
         <PackageFields idPrefix="default-package" size={form.defaultPackage} onChange={form.changePackage} />
       </div>
 
       {form.error && <InlineAlert message={form.error} />}
       <div className="flex items-center gap-3">
-        <Button onClick={form.submit} loading={form.isSaving}>Salvar serviços e caixa</Button>
+        <Button onClick={form.submit} loading={form.isSaving}>Salvar serviços e medidas</Button>
         {form.saved && <span className="text-sm text-green-700">Salvo.</span>}
       </div>
     </section>

@@ -25,6 +25,16 @@ export interface CorreiosConnectInput {
   environment: "homologation" | "production";
 }
 
+/** Caixa sendo editada em Configurações (id null = caixa nova, ainda não salva). */
+export interface BoxDraft {
+  id: string | null;
+  name: string;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
+  weightKg: number;
+}
+
 export interface ShippingPreferencesInput {
   services: ShippingService[];
   defaultPackage: PackageSize;

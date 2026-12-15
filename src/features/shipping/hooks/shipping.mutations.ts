@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { shippingKeys } from "@/features/shipping/hooks/shipping.keys";
 import { cancelShipment, refreshTracking, saveManualShipment } from "@/features/shipping/services/shipments.service";
+import { saveShippingBoxes } from "@/features/shipping/services/shipping-boxes.service";
 import { createCorreiosLabel, quoteOrderShipping } from "@/features/shipping/services/shipping-labels.service";
 import { connectCorreios, updateShippingPreferences } from "@/features/shipping/services/shipping-settings.service";
 
@@ -40,6 +41,12 @@ export function useQuoteMutation() {
 export function useConnectCorreiosMutation() {
   const queryClient = useQueryClient();
   return useMutation({ mutationFn: connectCorreios, onSuccess: () => queryClient.invalidateQueries({ queryKey: shippingKeys.settings() }) });
+}
+
+/** Caixas mudam a sugestão de todos os pedidos: invalida tudo do envio. */
+export function useSaveShippingBoxesMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: saveShippingBoxes, onSuccess: () => queryClient.invalidateQueries({ queryKey: shippingKeys.all }) });
 }
 
 export function useSaveShippingPreferencesMutation() {

@@ -24,7 +24,7 @@ export function InvoiceClosing() {
 
       <PageTitle
         title="Fechamento do mês"
-        description="Resumo das notas de verdade do mês e um pacote (.zip) com os XMLs e uma planilha para mandar ao contador."
+        description="As notas do mês num pacote (.zip) para mandar ao contador."
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

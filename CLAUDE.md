@@ -35,12 +35,10 @@ Toda regra de negócio nova (cálculo, validação, status) ganha teste.
      simples que algo deu errado, que o responsável pelo sistema foi avisado, e oferece opções
      ligadas ao que a pessoa fazia (tentar de novo, voltar, salvar depois...);
    - botões com verbo claro ("Registrar compra", "Ajustar estoque").
-   - toda tela tem uma entrada em [src/app/page-help.ts](src/app/page-help.ts) ("Como funciona esta tela",
-     aparece sozinho ao lado do caminho da página): 1 a 3 frases curtas sobre para que serve e o que fazer;
-   - todo número ou bloco que não é óbvio diz no título o período ou o momento ("deste mês", "agora",
-     "nos próximos 7 dias") e tem um `LearnMore` ("Saiba mais", [src/components/ui/LearnMore.tsx](src/components/ui/LearnMore.tsx))
-     explicando de onde vem o número, em poucas frases;
-   - explicar sem poluir: o texto fica recolhido; na tela aparece só o título claro e uma frase curta.
+   - explicar sem poluir: título que já explica + no máximo uma frase curta; se ainda precisar,
+     um `LearnMore` ("Saiba mais", [src/components/ui/LearnMore.tsx](src/components/ui/LearnMore.tsx)) com até
+     duas frases curtas que complementam (nunca um texto longo). `PageTitle` aceita `learnMore`;
+   - número ou bloco que depende de período diz o período no título ("deste mês", "agora", "nos próximos 7 dias");
 
 ## Estrutura de pastas
 

@@ -20,7 +20,7 @@ export function StockCount() {
       </Link>
       <PageTitle
         title="Contagem de estoque"
-        description="Conte o que tem na loja ou no depósito e digite aqui (ou passe no leitor). No fim, o Nexo acerta as diferenças."
+        description="Conte o que tem na loja e digite ou passe no leitor; o Nexo acerta as diferenças."
       />
 
       {count.query.isLoading && <div className="h-64 animate-pulse rounded-xl bg-white" />}

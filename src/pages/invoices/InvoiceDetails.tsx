@@ -29,7 +29,7 @@ export function InvoiceDetails() {
         </Link>
         <h1 className="mt-2 text-xl font-semibold text-[var(--color-text-primary)]">{describeDocument(document)}</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Confira a nota, envie para a SEFAZ e depois baixe o PDF e o XML para o cliente.
+          Confira, envie para a SEFAZ e baixe o PDF e o XML.
         </p>
       </div>
 

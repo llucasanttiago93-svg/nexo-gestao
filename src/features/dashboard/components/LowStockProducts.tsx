@@ -30,11 +30,7 @@ export function LowStockProducts({
             <Link to="/products?stock=low" className="text-[var(--color-primary)] hover:underline">Ver todos</Link>
             <Link to="/purchases/reorder" className="text-[var(--color-primary)] hover:underline">O que comprar</Link>
           </div>
-          <LearnMore className="mt-2">
-            Aparecem os produtos que chegaram no estoque mínimo cadastrado e os zerados que venderam nos últimos 90 dias.
-            Produtos parados e embalagens sem mínimo ficam de fora. Para um produto aparecer aqui antes de acabar,
-            cadastre o estoque mínimo dele.
-          </LearnMore>
+          <LearnMore className="mt-2">Os que chegaram no estoque mínimo e os zerados que venderam nos últimos 90 dias.</LearnMore>
         </div>
 
         <div className="rounded-lg bg-amber-50 p-2 text-amber-600">

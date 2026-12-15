@@ -24,7 +24,7 @@ export function Quotes() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <PageTitle title="Orçamentos" description="Propostas para o cliente. Quando ele aprovar, transforme em pedido com um clique." />
+        <PageTitle title="Orçamentos" description="Propostas para o cliente; quando ele aprovar, vira pedido com um clique." />
         <Can permission="orders.create">
           <Link
             to="/quotes/new"

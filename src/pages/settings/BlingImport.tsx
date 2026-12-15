@@ -19,7 +19,8 @@ export function BlingImport() {
       </Link>
       <PageTitle
         title="Trazer seus dados do Bling"
-        description="Envie o backup do Bling e o Nexo traz produtos, clientes, fornecedores, vendas antigas, fiado e contas a pagar de uma vez."
+        description="Envie o backup do Bling e o Nexo traz tudo de uma vez."
+        learnMore="Produtos, clientes, fornecedores, vendas antigas, fiado, contas a pagar e compras. Pode importar de novo: nada se repete."
       />
 
       {!started && <BlingImportUpload flow={flow} />}

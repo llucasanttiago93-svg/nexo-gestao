@@ -55,10 +55,7 @@ export function DashboardGoal({ revenue, goal }: { revenue: number; goal: number
         </>
       )}
       {editing && <GoalForm initial={goal} onDone={() => setEditing(false)} />}
-      <LearnMore className="mt-3">
-        Quanto você quer vender no mês. A barra mostra quanto já foi vendido do dia 1 até hoje, e o Nexo calcula quanto
-        precisa vender por dia, nos dias que faltam, para chegar lá. No dia 1 do mês seguinte a contagem recomeça (a meta continua a mesma até você mudar).
-      </LearnMore>
+      <LearnMore className="mt-3">Conta as vendas do dia 1 até hoje. A meta continua nos próximos meses até você mudar.</LearnMore>
     </section>
   );
 }

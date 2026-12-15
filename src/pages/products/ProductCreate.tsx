@@ -26,7 +26,7 @@ export function ProductCreate() {
       <section>
         <PageTitle
           title={copyFrom ? "Novo produto (cópia)" : "Novo produto"}
-          description={copyFrom ? "Revise o nome e o código antes de salvar. O estoque começa em zero." : "Cadastre um novo produto no catálogo."}
+          description={copyFrom ? "Revise o nome e o código antes de salvar. O estoque começa em zero." : "Só nome e preço são obrigatórios."}
         />
       </section>
 

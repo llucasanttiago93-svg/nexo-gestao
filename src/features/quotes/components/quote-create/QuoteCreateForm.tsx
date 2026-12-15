@@ -24,7 +24,7 @@ export function QuoteCreateForm({ data, onCancel }: { data: OrderCreateData; onC
         </button>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">Novo orçamento</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-          Monte a proposta para o cliente. Se ele aprovar, é só transformar em pedido.
+          Monte a proposta; se o cliente aprovar, vira pedido.
         </p>
       </div>
 

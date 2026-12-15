@@ -14,7 +14,7 @@ export function ProductCategories() {
 
       <PageTitle
         title="Categorias de produtos"
-        description="Agrupe os produtos (ex.: Cabelo › Shampoos) para achar mais rápido e ver nos relatórios o que vende mais."
+        description="Agrupe os produtos (ex.: Cabelo › Shampoos) para achar e comparar nos relatórios."
       />
 
       <CategoriesManager />

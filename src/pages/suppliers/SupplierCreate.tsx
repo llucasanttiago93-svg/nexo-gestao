@@ -27,7 +27,7 @@ export function SupplierCreate() {
         icon={UserPlus}
         iconClassName="bg-orange-50 text-orange-600"
         title="Novo fornecedor"
-        description="Cadastre um novo fornecedor na sua base."
+        description="Só o nome é obrigatório."
       />
 
       {createSupplierMutation.isError && (

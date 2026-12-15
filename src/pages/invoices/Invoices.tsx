@@ -19,7 +19,7 @@ export function Invoices() {
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageTitle
           title="Notas fiscais"
-          description="Notas emitidas pelo Nexo. Para emitir, abra um pedido e clique em &quot;Emitir nota fiscal&quot;."
+          description="Notas emitidas pelo Nexo. Para emitir, abra o pedido."
         />
 
         <div className="flex flex-wrap gap-2">

@@ -1,15 +1,16 @@
 import { useId, useState, type ReactNode } from "react";
 
-import { ChevronDown, Info } from "lucide-react";
+import { Info } from "lucide-react";
 
 interface LearnMoreProps {
   /** Texto do botão (padrão: "Saiba mais"). */
   label?: string;
+  /** Complemento curto: até duas frases. */
   children: ReactNode;
   className?: string;
 }
 
-/** "Saiba mais" discreto: abre um texto curto explicando, e fecha de novo. */
+/** "Saiba mais" discreto (pequeno e cinza): abre um complemento curto e fecha de novo. */
 export function LearnMore({ label = "Saiba mais", children, className = "" }: LearnMoreProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -21,16 +22,15 @@ export function LearnMore({ label = "Saiba mais", children, className = "" }: Le
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={id}
-        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline"
+        className="inline-flex items-center gap-1 text-[11px] text-slate-400 transition hover:text-slate-600"
       >
-        <Info className="h-3.5 w-3.5" aria-hidden="true" />
-        {label}
-        <ChevronDown className={`h-3.5 w-3.5 transition ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        <Info className="h-3 w-3" aria-hidden="true" />
+        {open ? "Fechar" : label}
       </button>
       {open && (
-        <div id={id} className="mt-2 space-y-1.5 rounded-lg bg-blue-50/60 p-3 text-sm leading-6 text-[var(--color-text-secondary)]">
+        <p id={id} className="mt-1 text-xs leading-5 text-slate-500">
           {children}
-        </div>
+        </p>
       )}
     </div>
   );

@@ -35,8 +35,8 @@ export function OrderCreateForm({ data, onCancel }: OrderCreateFormProps) {
 
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
             {form.isCopy
-              ? "Já preenchemos com o cliente e os produtos do pedido anterior, com o preço de hoje. Confira e salve."
-              : "Escolha o cliente, adicione os produtos e salve. O estoque baixa quando o pedido é salvo."}
+              ? "Mesmo cliente e produtos do pedido anterior, com o preço de hoje. Confira e salve."
+              : "Escolha o cliente e os produtos; o estoque baixa ao salvar."}
           </p>
           {form.copyWarnings.length > 0 && (
             <ul role="alert" className="mt-3 list-disc rounded-lg bg-amber-50 py-2 pl-8 pr-3 text-sm text-amber-800">

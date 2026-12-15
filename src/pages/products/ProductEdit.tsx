@@ -74,7 +74,7 @@ export function ProductEdit() {
         <section className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <PageTitle
             title="Editar produto"
-            description="Atualize as informações do produto."
+            description={product.name}
           />
           {!product.parentId && !product.hasVariations && (
             <Can permission="products.create">

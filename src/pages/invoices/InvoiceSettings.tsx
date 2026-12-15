@@ -20,7 +20,7 @@ export function InvoiceSettings() {
 
       <PageTitle
         title="Configurar nota fiscal"
-        description="Siga as etapas na ordem. É feito uma vez só: depois é só emitir a nota pelo pedido."
+        description="Siga as etapas na ordem. É feito uma vez só."
       />
 
       {isLoading && <div className="h-64 animate-pulse rounded-xl bg-white" />}

@@ -45,7 +45,7 @@ export function Orders() {
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <PageTitle
           title="Pedidos"
-          description="Todas as vendas (do PDV e pedidos feitos aqui): acompanhe status, pagamento e nota fiscal."
+          description="Todas as vendas: do PDV, dos pedidos e as que vieram do Bling."
         />
 
         <Can permission="orders.create">

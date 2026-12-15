@@ -27,7 +27,7 @@ export function CustomerCreate() {
         icon={UserPlus}
         iconClassName="bg-orange-50 text-orange-600"
         title="Novo cliente"
-        description="Cadastre um novo cliente na sua base."
+        description="Só o nome é obrigatório."
       />
 
       {createCustomerMutation.isError && (

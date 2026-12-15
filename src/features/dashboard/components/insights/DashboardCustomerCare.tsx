@@ -19,12 +19,12 @@ interface Person {
   message: string;
 }
 
-function PeopleCard({ title, hint, help, people, empty }: { title: string; hint: string; help: string; people: Person[]; empty: string }) {
+function PeopleCard({ title, hint, help, people, empty }: { title: string; hint: string; help?: string; people: Person[]; empty: string }) {
   return (
     <section className={CARD_CLASS}>
       <h2 className={TITLE_CLASS}>{title}</h2>
       <p className={HINT_CLASS}>{hint}</p>
-      <LearnMore className="mt-1">{help}</LearnMore>
+      {help && <LearnMore className="mt-1">{help}</LearnMore>}
       {people.length === 0 ? (
         <p className="mt-6 text-sm text-[var(--color-text-secondary)]">{empty}</p>
       ) : (
@@ -68,9 +68,8 @@ export function DashboardCustomerCare({ insights }: { insights: DashboardInsight
   return (
     <section className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 xl:grid-cols-2">
       <PeopleCard title="Clientes sumidos" hint="Compravam com frequência e não compram há mais de 60 dias." people={lapsed} empty="Nenhum cliente sumido. Ótimo sinal!"
-        help="Clientes com 2 compras ou mais, que compraram no último ano mas não voltam há mais de 60 dias. Aparecem primeiro os que mais gastaram. O botão abre o WhatsApp com uma mensagem pronta, que você pode mudar antes de enviar." />
-      <PeopleCard title="Aniversariantes dos próximos 7 dias" hint="Mande os parabéns e, se quiser, um cupom." people={birthdays} empty="Ninguém faz aniversário nos próximos 7 dias. Cadastre a data de nascimento no cliente."
-        help="Clientes com data de nascimento cadastrada que fazem aniversário de hoje até daqui a 7 dias. A data fica no cadastro do cliente." />
+        help="Clientes com 2 compras ou mais no último ano. Aparecem primeiro os que mais gastaram." />
+      <PeopleCard title="Aniversariantes dos próximos 7 dias" hint="Mande os parabéns e, se quiser, um cupom." people={birthdays} empty="Ninguém faz aniversário nos próximos 7 dias." />
     </section>
   );
 }

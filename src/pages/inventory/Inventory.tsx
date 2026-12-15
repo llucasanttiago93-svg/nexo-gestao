@@ -19,7 +19,8 @@ export function Inventory() {
     <div className="space-y-5">
       <PageTitle
         title="Estoque"
-        description="Quanto você tem, quanto vale e tudo o que entrou e saiu. Para mudar o estoque de um produto, lance uma entrada ou saída ou faça uma contagem."
+        description="Quanto você tem, quanto vale e tudo o que entrou e saiu."
+        learnMore="Para mudar o estoque, lance uma entrada ou saída aqui ou faça uma contagem."
       />
 
       <div className="flex flex-wrap gap-2">

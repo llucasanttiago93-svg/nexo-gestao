@@ -12,8 +12,8 @@ interface TileProps {
   label: string;
   value: string;
   hint: string;
-  /** Explicação que abre em "Saiba mais". */
-  help: string;
+  /** Só quando precisa: complemento curto em "Saiba mais". */
+  help?: string;
   link?: { to: string; label: string };
   tone?: "positive" | "negative";
 }
@@ -26,7 +26,7 @@ function Tile({ label, value, hint, help, link, tone }: TileProps) {
       <p className={`mt-1 text-2xl font-semibold ${color}`}>{value}</p>
       <p className={HINT_CLASS}>{hint}</p>
       {link && <Link to={link.to} className={`mt-2 inline-block ${LINK_CLASS}`}>{link.label}</Link>}
-      <LearnMore className="mt-2">{help}</LearnMore>
+      {help && <LearnMore className="mt-2">{help}</LearnMore>}
     </div>
   );
 }
@@ -41,8 +41,7 @@ export function DashboardMoney({ insights }: { insights: DashboardInsights }) {
     <Tile
       label="Pedidos para separar e enviar (agora)"
       value={String(insights.ordersToShip)}
-      hint="Pendentes, confirmados ou em separação."
-      help="Pedidos que ainda não foram entregues ao cliente. Quando enviar ou entregar, mude a situação do pedido para “Enviado” ou “Concluído” e ele sai daqui."
+      hint="Ao enviar ou entregar, mude a situação do pedido."
       link={insights.ordersToShip > 0 ? { to: "/orders?status=pending", label: "Ver pedidos" } : undefined}
     />
   );
@@ -52,16 +51,14 @@ export function DashboardMoney({ insights }: { insights: DashboardInsights }) {
   return (
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <Tile label="Saldo em caixa e bancos (agora)" value={formatCurrency(balance)} hint={accounts || "Cadastre seus caixas e bancos."} link={{ to: "/finance", label: "Ver contas" }}
-        help="A soma do dinheiro em todas as contas, segundo o Nexo. Para bater com o banco, tudo o que entra e sai precisa ser lançado no Nexo. Contas vindas do Bling começam em zero: acerte o saldo de hoje em Financeiro." />
-      <Tile label="A receber nos próximos 7 dias" value={formatCurrency(insights.receivableWeek)} hint="Inclui o que já venceu." link={{ to: "/finance/debtors", label: "Quem está devendo" }}
-        help="Parcelas de clientes (fiado, crediário, cobranças) que vencem até daqui a 7 dias, somadas com as que já venceram e não foram pagas." />
-      <Tile label="A pagar nos próximos 7 dias" value={formatCurrency(insights.payableWeek)} hint="Inclui o que já venceu." link={{ to: "/finance", label: "Ver contas a pagar" }}
-        help="Contas suas (fornecedores, aluguel, internet...) que vencem até daqui a 7 dias, somadas com as que já venceram e não foram pagas." />
+        help="Contas que vieram do Bling começam em zero: acerte o saldo em Financeiro." />
+      <Tile label="A receber nos próximos 7 dias" value={formatCurrency(insights.receivableWeek)} hint="Inclui o que já venceu." link={{ to: "/finance/debtors", label: "Quem está devendo" }} />
+      <Tile label="A pagar nos próximos 7 dias" value={formatCurrency(insights.payableWeek)} hint="Inclui o que já venceu." link={{ to: "/finance", label: "Ver contas a pagar" }} />
       <Tile
         label="Lucro bruto deste mês"
         value={formatCurrency(profit)}
-        hint={`Vendas ${formatCurrency(insights.monthRevenue)} − custo dos produtos − taxas de pagamento.`}
-        help="Do dia 1 até hoje: o que você vendeu, menos quanto pagou pelos produtos (o custo cadastrado em cada um) e menos as taxas da maquininha e do Pix (cadastradas em Financeiro › Taxas de pagamento). Despesas como aluguel não entram aqui; o resultado completo fica em Relatórios › DRE."
+        hint={`Vendas de ${formatCurrency(insights.monthRevenue)} − custo dos produtos − taxas.`}
+        help="Aluguel e outras despesas não entram aqui; o resultado completo fica em Relatórios."
         tone={profit >= 0 ? "positive" : "negative"}
       />
       {toShip}

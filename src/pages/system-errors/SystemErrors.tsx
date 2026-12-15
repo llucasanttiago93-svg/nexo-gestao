@@ -11,7 +11,7 @@ export function SystemErrors() {
     <div className="space-y-6">
       <PageTitle
         title="Erros do sistema"
-        description="Problemas que aconteceram enquanto a equipe usava o sistema. Quem usa vê só um aviso simples; aqui fica o registro completo."
+        description="Registro dos erros do sistema, para o responsável resolver."
       />
 
       {isLoading && <div className="h-64 animate-pulse rounded-xl bg-slate-100" />}

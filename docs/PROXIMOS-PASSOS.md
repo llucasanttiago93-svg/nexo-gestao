@@ -3,6 +3,30 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
+## Continuar daqui (fim do dia 15/12/2026)
+
+**Teste completo feito pelo Lucas na Liveno (15/12):** pedido → NF-e de teste (homologação, nº 1 série 777, autorizada)
+→ etiqueta real dos Correios (AP910057239BR, PAC) → PDF da etiqueta → etiqueta cancelada. Tudo funcionou.
+O Lucas testa sozinho no site: não rodar teste ao vivo nem reativar contas de teste sem ele pedir.
+
+Corrigido no caminho: listas e somas paravam em 1.000 registros (`src/lib/fetch-all.ts`); clientes do Bling sem código
+IBGE da cidade (1.591 preenchidos pela lista do IBGE; a nota agora busca pelo CEP quando falta); "salvar" sem mudança;
+"Voltar para ..." em todas as telas de dentro (`src/app/page-parents.ts`); calcular frete no Novo pedido e no PDV (055).
+
+**Próximos, pedidos pelo Lucas (nesta ordem):**
+1. **Consultar produto no Novo pedido** (hoje só existe no PDV): o que uma tela de venda tem, a outra também precisa.
+2. **Imprimir a declaração de conteúdo** junto da etiqueta quando o pedido não tem NF-e de produção. O PDF da etiqueta
+   (`rotulo/assincrono/pdf`) sai só com a etiqueta, e o aviso `LabelDocumentNotice` diz errado que "os Correios imprimem junto".
+3. **Guardar no pedido o serviço escolhido no "Calcular frete"** (PAC/SEDEX), para a etiqueta já vir com ele marcado.
+4. Conferir o preço: no teste SP→SP o SEDEX saiu mais barato que o PAC (R$ 9,94/6 dias x R$ 15,45/10 dias). Códigos
+   03220/03298 estão certos e o valor vem dos Correios; comparar com a cotação do Bling.
+5. Ainda não testados pelo Lucas: "Calcular frete" no Novo pedido e no PDV (venda com frete fica "Processando").
+6. Rodar `npm run test:db` quando o Lucas pedir (ganhou os testes do frete no PDV).
+
+**Jeito de trabalhar que o Lucas pediu:** toda tela com lógica de começo, meio, fim e recomeço (nada de botão que
+"salva" sem mudança ou confirmação falsa; sempre ter Voltar); prever o que falta antes de dizer que está pronto
+(conferir também os dados reais, ex.: clientes importados, e não só a configuração); respostas em português simples.
+
 ## Envio e etiqueta do pedido (15/12/2026): 053 rodada e função publicada
 
 Feito no código; **ainda não testado com o contrato dos Correios**.

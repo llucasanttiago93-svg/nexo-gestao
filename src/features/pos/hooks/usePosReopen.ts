@@ -4,9 +4,9 @@ import { queryClient } from "@/lib/queryClient";
 import { ordersQueryKeys } from "@/features/orders/hooks/orders.keys";
 import { canEditOpenOrder } from "@/features/orders/orders.rules";
 import { getOrderDetails } from "@/features/orders/services/orders.read.service";
-import { toMoneyText } from "@/features/pos/hooks/usePosSaleDetails";
 import { withReservedStock } from "@/features/orders/orders.edit.rules";
 import { buildCartFromOrder } from "@/features/pos/pos.reopen.rules";
+import { toMoneyText } from "@/features/pos/pos.rules";
 import { getErrorMessage } from "@/utils/errors";
 
 import type { OrderCreateItem } from "@/features/orders/orders.types";
@@ -20,7 +20,7 @@ interface ReopenDeps {
   loadCart: (items: OrderCreateItem[]) => void;
 }
 
-/** Reabre no PDV um pedido em aberto: produtos, cliente, canal, frete, desconto e observação. */
+/** Reabre no PDV um pedido em aberto: produtos (com preço e desconto), cliente, frete, desconto e observação. */
 export function usePosReopen({ products, checkout, loadCart }: ReopenDeps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,8 +36,7 @@ export function usePosReopen({ products, checkout, loadCart }: ReopenDeps) {
       checkout.cancelSale();
       loadCart(cart.items);
       checkout.setCustomerId(order.customerId ?? "");
-      checkout.setSalesChannel(order.salesChannel ?? "");
-      checkout.setShippingText(toMoneyText(order.shipping));
+      checkout.shipping.load(order.shippingDetails, order.shipping);
       checkout.setDiscountText(toMoneyText(order.discount));
       checkout.setNotes(order.notes ?? "");
       checkout.setEditing({ orderId: order.id, orderNumber: order.orderNumber, items: order.items });

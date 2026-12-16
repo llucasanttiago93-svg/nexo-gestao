@@ -52,6 +52,8 @@ export interface FiscalItemInput {
   icmsSt: boolean;
   quantity: number;
   unitPrice: number;
+  /** Desconto dado no próprio item, em reais (PDV). */
+  discount?: number;
 }
 
 /** Marketplace que intermediou a venda. */

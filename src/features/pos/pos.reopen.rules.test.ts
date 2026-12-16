@@ -23,16 +23,21 @@ describe("withReservedStock", () => {
 });
 
 describe("buildCartFromOrder", () => {
-  it("monta o carrinho com o preço de hoje e junta linhas do mesmo produto", () => {
+  it("sem preço gravado (pedido antigo), usa o de hoje e junta linhas do mesmo produto", () => {
     const { items, missing } = buildCartFromOrder(
       [{ productId: "a", productName: "Shampoo", quantity: 1 }, { productId: "b", productName: "Creme", quantity: 2 }, { productId: "a", productName: "Shampoo", quantity: 1 }],
       products,
     );
     expect(missing).toEqual([]);
     expect(items).toEqual([
-      { productId: "a", productName: "Shampoo", sku: "SH", quantity: 2, unitPrice: 20, totalPrice: 40 },
-      { productId: "b", productName: "Creme", sku: "CR", quantity: 2, unitPrice: 15.5, totalPrice: 31 },
+      { productId: "a", productName: "Shampoo", sku: "SH", quantity: 2, unitPrice: 20, discount: 0, totalPrice: 40 },
+      { productId: "b", productName: "Creme", sku: "CR", quantity: 2, unitPrice: 15.5, discount: 0, totalPrice: 31 },
     ]);
+  });
+
+  it("mantém o preço e o desconto combinados no pedido", () => {
+    const { items } = buildCartFromOrder([{ productId: "a", productName: "Shampoo", quantity: 2, unitPrice: 18, discount: 6 }], products);
+    expect(items).toEqual([{ productId: "a", productName: "Shampoo", sku: "SH", quantity: 2, unitPrice: 18, discount: 6, totalPrice: 30 }]);
   });
 
   it("avisa do produto que não está mais à venda", () => {

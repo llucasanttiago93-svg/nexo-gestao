@@ -321,6 +321,74 @@ group = "Pedido em aberto (056)";
 }
 
 // ------------------------------------------------------------------
+group = "PDV: preço e desconto no item, parcelas e frete (057)";
+{
+  const A = await product("Perfume", { price: 30, initial: 10 });
+  const in30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const finish = (session, extra) => call("finish_pos_sale", { p_session_id: session, p_customer_id: null, p_discount: 0, p_notes: null, p_due_date: null, p_shipping: 0, p_order_id: null, p_sales_channel: null, p_shipping_details: null, ...extra });
+
+  await step("Preço e desconto escolhidos no caixa ficam no item e no total", async () => {
+    const s = await openSession();
+    const r = await finish(s, { p_items: [{ productId: A.id, quantity: 2, unitPrice: 25, discount: 5 }], p_payments: [{ method: "pix", amount: 45, due_date: today }] });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    const { data } = await sb.from("order_items").select("unit_price, discount, total_price").eq("order_id", r.order_id).single();
+    eq("preço", data.unit_price, 25);
+    eq("desconto do item", data.discount, 5);
+    eq("total do item", data.total_price, 45);
+    eq("total do pedido", (await row("orders", "total", r.order_id)).total, 45);
+    return "25 x 2 - 5 = 45";
+  });
+
+  await step("Parcelas: hoje fica paga, a de 30 dias fica em aberto", async () => {
+    const c = await customer();
+    const s = await openSession();
+    const r = await finish(s, { p_customer_id: c, p_items: [{ productId: A.id, quantity: 2 }], p_payments: [{ method: "pix", amount: 20, due_date: today }, { method: "on_account", amount: 40, due_date: in30, notes: "segunda" }] });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    const status = (await row("orders", "payment_status", r.order_id)).payment_status;
+    if (status !== "partially_paid") throw new Error("situação: " + status);
+    const { data } = await sb.from("accounts_receivable").select("accounts_receivable_installments(due_date, amount, status, notes)").eq("order_id", r.order_id).single();
+    const parts = data.accounts_receivable_installments.sort((a, b) => a.due_date.localeCompare(b.due_date));
+    if (parts.length !== 2 || parts[0].status !== "paid" || parts[1].status === "paid" || parts[1].due_date !== in30 || parts[1].notes !== "segunda") throw new Error(JSON.stringify(parts));
+    return "1 paga hoje, 1 para " + in30;
+  });
+
+  await step("Soma das parcelas diferente do total é recusada", async () => {
+    const s = await openSession();
+    const msg = await fails("soma", "finish_pos_sale", { p_session_id: s, p_items: [{ productId: A.id, quantity: 1 }], p_payments: [{ method: "pix", amount: 10, due_date: today }], p_shipping_details: null });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    return "recusado: " + msg.slice(0, 60);
+  });
+
+  await step("Dinheiro com data futura é recusado", async () => {
+    const s = await openSession();
+    const msg = await fails("dinheiro futuro", "finish_pos_sale", { p_session_id: s, p_items: [{ productId: A.id, quantity: 1 }], p_payments: [{ method: "cash", amount: 30, due_date: in30 }], p_shipping_details: null });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    return "recusado: " + msg.slice(0, 60);
+  });
+
+  await step("Frete dos Correios guarda o serviço e a caixa; pedido fica para enviar", async () => {
+    const s = await openSession();
+    const details = { mode: "correios", serviceCode: "03298", serviceName: "PAC", weightKg: 0.6, widthCm: 12, heightCm: 4, lengthCm: 18 };
+    const r = await finish(s, { p_items: [{ productId: A.id, quantity: 1 }], p_shipping: 18.5, p_shipping_details: details, p_payments: [{ method: "pix", amount: 48.5, due_date: today }] });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    const o = await row("orders", "status, shipping_mode, shipping_service_code, package_weight_kg, package_length_cm", r.order_id);
+    if (o.status !== "processing" || o.shipping_mode !== "correios" || o.shipping_service_code !== "03298") throw new Error(JSON.stringify(o));
+    eq("peso", o.package_weight_kg, 0.6);
+    eq("comprimento", o.package_length_cm, 18);
+    return "PAC, 18 x 12 x 4 cm, 0,6 kg";
+  });
+
+  await step("Deixar em aberto guarda preço, desconto e motoboy", async () => {
+    const c = await customer();
+    const saved = await call("save_open_order", { p_order_id: null, p_customer_id: c, p_items: [{ productId: A.id, quantity: 1, unitPrice: 28, discount: 3 }], p_discount: 0, p_shipping: 7, p_notes: null, p_sales_channel: "store", p_payment_method: null, p_shipping_details: { mode: "own_courier" } });
+    const o = await row("orders", "total, shipping_mode", saved.order_id);
+    eq("total", o.total, 28 - 3 + 7);
+    if (o.shipping_mode !== "own_courier") throw new Error("entrega: " + o.shipping_mode);
+    return "total 32, motoboy próprio";
+  });
+}
+
+// ------------------------------------------------------------------
 group = "Kits";
 {
   const A = await product("Óleo", { initial: 4 });

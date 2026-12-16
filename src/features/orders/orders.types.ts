@@ -35,6 +35,8 @@ export interface Order {
   notes: string | null;
   /** Onde a venda aconteceu (loja, WhatsApp, Shopee...); null = não informado. */
   salesChannel: string | null;
+  /** Como vai ser entregue (frete escolhido no PDV); null nos pedidos antigos. */
+  shippingDetails?: OrderShippingDetails | null;
   /** Número do pedido no Bling (vendas importadas); null nas feitas no Nexo. */
   blingNumber?: string | null;
   createdAt: string;
@@ -66,6 +68,8 @@ export interface OrderItem {
   sku: string | null;
   quantity: number;
   unitPrice: number;
+  /** Desconto dado no item, em reais. */
+  discount: number;
   totalPrice: number;
   createdAt: string;
 }
@@ -102,6 +106,9 @@ export interface OrderCreateItem {
   sku: string;
   quantity: number;
   unitPrice: number;
+  /** Desconto dado no item, em reais (PDV). Sem desconto, 0 ou ausente. */
+  discount?: number;
+  /** Preço × quantidade − desconto do item. */
   totalPrice: number;
 }
 
@@ -114,10 +121,12 @@ export interface SaveOpenOrderParams {
   orderId: string | null;
   /** Vazio = "Consumidor final". */
   customerId: string | null;
-  items: { productId: string; quantity: number }[];
+  items: OrderLineInput[];
   discount: number;
   shipping: number;
   notes: string | null;
+  /** Como vai ser entregue; null mantém o que estava. */
+  shippingDetails?: OrderShippingDetails | null;
   /** Onde foi a venda (WhatsApp, loja...); null mantém o que estava. */
   salesChannel: string | null;
   /** Forma de pagamento combinada (Pix, cartão...); null mantém a que estava. */
@@ -128,4 +137,26 @@ export interface SavedOpenOrder {
   orderId: string;
   orderNumber: number;
   total: number;
+}
+
+/** Produto do pedido como vai para o banco: sem preço, o do cadastro. */
+export interface OrderLineInput {
+  productId: string;
+  quantity: number;
+  unitPrice?: number;
+  discount?: number;
+}
+
+/** Como o pedido chega ao cliente. */
+export type ShippingMode = "none" | "manual" | "correios" | "own_courier";
+
+/** Frete guardado no pedido: o tipo, o serviço dos Correios e a caixa (para a nota e a etiqueta). */
+export interface OrderShippingDetails {
+  mode: ShippingMode;
+  serviceCode: string | null;
+  serviceName: string | null;
+  weightKg: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  lengthCm: number | null;
 }

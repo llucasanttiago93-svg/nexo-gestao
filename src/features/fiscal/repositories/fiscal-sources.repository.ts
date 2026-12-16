@@ -24,6 +24,7 @@ interface OrderItemRow {
   sku: string | null;
   quantity: Numeric;
   unit_price: Numeric;
+  discount: Numeric | null;
   products: One<ProductFiscalRow>;
 }
 
@@ -70,7 +71,7 @@ const ORDER_FOR_INVOICE_SELECT = `
   order_payments ( method, amount ),
   customers ( name, document, email, ie_status, state_registration, zip_code, address, number, complement,
               neighborhood, city, state, city_code ),
-  order_items ( product_id, product_name, sku, quantity, unit_price,
+  order_items ( product_id, product_name, sku, quantity, unit_price, discount,
                 products ( barcode, ncm, cest, unit, origin, icms_st ) )
 `;
 
@@ -125,6 +126,7 @@ function mapItem(row: OrderItemRow): FiscalItemInput {
     icmsSt: product?.icms_st ?? false,
     quantity: Number(row.quantity),
     unitPrice: Number(row.unit_price),
+    discount: Number(row.discount ?? 0),
   };
 }
 

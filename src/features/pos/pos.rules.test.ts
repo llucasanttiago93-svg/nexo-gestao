@@ -3,11 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   addDaysIso,
   getSessionDifference,
-  calculateChange,
   getCheckoutError,
   parseScanTerm,
   resolveDiscount,
-  resolvePaymentRows,
   searchPosProducts,
   settlePayments,
   summarizeSession,
@@ -61,11 +59,6 @@ describe("desconto", () => {
 });
 
 describe("pagamento", () => {
-  it("troco só no dinheiro", () => {
-    expect(calculateChange(80, 100)).toBe(20);
-    expect(calculateChange(80, 50)).toBe(0);
-  });
-
   it("dinheiro acima do total vira troco e a venda guarda só o devido", () => {
     expect(settlePayments(80, [{ method: "cash", amount: 100 }])).toEqual({
       payments: [{ method: "cash", amount: 80 }],
@@ -154,33 +147,6 @@ describe("resumo do caixa", () => {
     expect(summary.byMethod.cash).toBe(150);
     expect(summary.byMethod.pix).toBe(30);
     expect(summary.expectedCash).toBe(100); // 50 + 150 + 20 - 120
-  });
-});
-
-describe("linhas de pagamento", () => {
-  it("valor em branco = o que falta", () => {
-    expect(resolvePaymentRows(100, [{ method: "pix", amount: null }])).toEqual([{ method: "pix", amount: 100 }]);
-    expect(
-      resolvePaymentRows(100, [
-        { method: "credit_card", amount: 70 },
-        { method: "cash", amount: null },
-      ]),
-    ).toEqual([
-      { method: "credit_card", amount: 70 },
-      { method: "cash", amount: 30 },
-    ]);
-  });
-
-  it("só a primeira linha em branco recebe o resto", () => {
-    expect(
-      resolvePaymentRows(50, [
-        { method: "pix", amount: null },
-        { method: "cash", amount: null },
-      ]),
-    ).toEqual([
-      { method: "pix", amount: 50 },
-      { method: "cash", amount: 0 },
-    ]);
   });
 });
 

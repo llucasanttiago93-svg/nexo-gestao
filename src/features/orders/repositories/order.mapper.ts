@@ -1,8 +1,10 @@
 import type {
   Order,
   OrderItem,
+  OrderShippingDetails,
   OrderStatus,
   PaymentStatus,
+  ShippingMode,
 } from "@/features/orders/orders.types";
 
 /** Colunas lidas de `orders`, incluindo o nome do cliente. */
@@ -21,6 +23,13 @@ export const ORDER_SELECT = `
   notes,
   sales_channel,
   import_ref,
+  shipping_mode,
+  shipping_service_code,
+  shipping_service_name,
+  package_weight_kg,
+  package_width_cm,
+  package_height_cm,
+  package_length_cm,
   created_at,
   customers (
     name,
@@ -36,6 +45,7 @@ export const ORDER_ITEM_SELECT = `
   sku,
   quantity,
   unit_price,
+  discount,
   total_price,
   created_at
 `;
@@ -57,6 +67,13 @@ export interface OrderRow {
   notes: string | null;
   import_ref?: string | null;
   sales_channel?: string | null;
+  shipping_mode?: ShippingMode | null;
+  shipping_service_code?: string | null;
+  shipping_service_name?: string | null;
+  package_weight_kg?: Numeric | null;
+  package_width_cm?: Numeric | null;
+  package_height_cm?: Numeric | null;
+  package_length_cm?: Numeric | null;
   created_at: string;
   customers: { name: string; phone?: string | null } | { name: string; phone?: string | null }[] | null;
 }
@@ -69,8 +86,25 @@ export interface OrderItemRow {
   sku: string | null;
   quantity: number;
   unit_price: Numeric;
+  discount?: Numeric | null;
   total_price: Numeric;
   created_at: string;
+}
+
+const toNumber = (value: Numeric | null | undefined) => (value === null || value === undefined ? null : Number(value));
+
+/** Frete guardado no pedido (057); null nos pedidos antigos. */
+function mapShippingDetails(row: OrderRow): OrderShippingDetails | null {
+  if (!row.shipping_mode) return null;
+  return {
+    mode: row.shipping_mode,
+    serviceCode: row.shipping_service_code ?? null,
+    serviceName: row.shipping_service_name ?? null,
+    weightKg: toNumber(row.package_weight_kg),
+    widthCm: toNumber(row.package_width_cm),
+    heightCm: toNumber(row.package_height_cm),
+    lengthCm: toNumber(row.package_length_cm),
+  };
 }
 
 export function mapOrder(row: OrderRow): Order {
@@ -94,6 +128,7 @@ export function mapOrder(row: OrderRow): Order {
     total: Number(row.total),
     notes: row.notes,
     salesChannel: row.sales_channel ?? null,
+    shippingDetails: mapShippingDetails(row),
     blingNumber: row.import_ref?.startsWith("pedido:") ? row.import_ref.slice("pedido:".length) : null,
     createdAt: row.created_at,
   };
@@ -108,6 +143,7 @@ export function mapOrderItem(item: OrderItemRow): OrderItem {
     sku: item.sku,
     quantity: item.quantity,
     unitPrice: Number(item.unit_price),
+    discount: Number(item.discount ?? 0),
     totalPrice: Number(item.total_price),
     createdAt: item.created_at,
   };

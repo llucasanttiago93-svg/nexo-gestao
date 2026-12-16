@@ -3,8 +3,9 @@ import { useMemo, useState } from "react";
 import {
   addProductToCart,
   calculateSubtotal,
-  changeCartItemQuantity,
   removeCartItem,
+  updateCartLine,
+  type LinePricing,
 } from "@/features/orders/services/order-cart.service";
 import { parseScanTerm, searchPosProducts } from "@/features/pos/pos.rules";
 
@@ -23,17 +24,12 @@ export function usePosCart(products: PosProduct[]) {
   const subtotal = useMemo(() => calculateSubtotal(items), [items]);
   const findProduct = (productId: string) => products.find((product) => product.id === productId);
 
-  function addProduct(product: PosProduct, quantity = scan.quantity) {
-    const next = addProductToCart(items, product, quantity);
+  function addProduct(product: PosProduct, quantity = scan.quantity, pricing: LinePricing = {}) {
+    const next = addProductToCart(items, product, quantity, pricing);
 
     setWarning(next ? null : `Sem estoque suficiente de ${product.name} (tem ${product.stock}).`);
     if (next) setItems(next);
     setTerm("");
-  }
-
-  function changeQuantity(productId: string, quantity: number) {
-    const product = findProduct(productId);
-    if (product) setItems((current) => changeCartItemQuantity(current, product, quantity));
   }
 
   return {
@@ -43,8 +39,8 @@ export function usePosCart(products: PosProduct[]) {
     results,
     warning,
     setTerm,
-    /** Sem quantidade: 1 (ou a do "3*código"). */
-    addProduct: (product: PosProduct, quantity?: number) => addProduct(product, quantity),
+    /** Sem quantidade: 1 (ou a do "3*código"). Sem preço: o do cadastro. */
+    addProduct: (product: PosProduct, quantity?: number, pricing?: LinePricing) => addProduct(product, quantity, pricing),
     quantityHint: scan.quantity > 1 ? scan.quantity : null,
     /** Enter na busca: adiciona o primeiro resultado (leitor de código de barras). */
     addFirstResult: () => {
@@ -55,7 +51,11 @@ export function usePosCart(products: PosProduct[]) {
       setTerm("");
       setWarning(null);
     },
-    changeQuantity,
+    /** Clicar no item: muda quantidade, preço e desconto. */
+    updateItem: (productId: string, change: { quantity: number; unitPrice: number; discount: number }) => {
+      const product = findProduct(productId);
+      if (product) setItems((current) => updateCartLine(current, product, change));
+    },
     stockOf: (productId: string) => findProduct(productId)?.stock ?? 1,
     removeItem: (productId: string) => setItems((current) => removeCartItem(current, productId)),
     clear: () => {
@@ -70,3 +70,5 @@ export function usePosCart(products: PosProduct[]) {
     },
   };
 }
+
+export type PosCartState = ReturnType<typeof usePosCart>;

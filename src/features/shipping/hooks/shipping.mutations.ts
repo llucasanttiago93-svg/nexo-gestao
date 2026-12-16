@@ -4,7 +4,7 @@ import { shippingKeys } from "@/features/shipping/hooks/shipping.keys";
 import { cancelShipment, refreshTracking, saveManualShipment } from "@/features/shipping/services/shipments.service";
 import { saveShippingBoxes } from "@/features/shipping/services/shipping-boxes.service";
 import { createCorreiosLabel, quoteOrderShipping } from "@/features/shipping/services/shipping-labels.service";
-import { quoteCartShipping } from "@/features/shipping/services/shipping-quote.service";
+import { quoteCartShipping, type PackageChoice } from "@/features/shipping/services/shipping-quote.service";
 import { connectCorreios, updateShippingPreferences } from "@/features/shipping/services/shipping-settings.service";
 
 import type { CartLine } from "@/features/shipping/shipping.quote.rules";
@@ -58,5 +58,7 @@ export function useSaveShippingPreferencesMutation() {
 
 /** Frete do carrinho (Novo pedido e PDV), antes de existir o pedido. */
 export function useCartQuoteMutation() {
-  return useMutation({ mutationFn: ({ zipCode, lines }: { zipCode: string; lines: CartLine[] }) => quoteCartShipping(zipCode, lines) });
+  return useMutation({
+    mutationFn: ({ zipCode, lines, choice }: { zipCode: string; lines: CartLine[]; choice?: PackageChoice }) => quoteCartShipping(zipCode, lines, choice ?? null),
+  });
 }

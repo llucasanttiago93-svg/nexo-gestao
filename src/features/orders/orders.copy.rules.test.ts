@@ -17,6 +17,12 @@ describe("buildCopiedCart", () => {
     expect(warnings).toEqual([]);
   });
 
+  it("repetir pedido usa o preço de hoje; editar mantém o preço e o desconto combinados", () => {
+    const line = { productId: "a", quantity: 2, unitPrice: 18, discount: 4 };
+    expect(buildCopiedCart(copy([line]), products).items[0]).toMatchObject({ unitPrice: 20, discount: 0, totalPrice: 40 });
+    expect(buildCopiedCart(copy([line]), products, true).items[0]).toMatchObject({ unitPrice: 18, discount: 4, totalPrice: 32 });
+  });
+
   it("reduz a quantidade ao estoque e avisa", () => {
     const { items, warnings } = buildCopiedCart(copy([{ productId: "b", quantity: 3 }]), products);
     expect(items[0].quantity).toBe(1);

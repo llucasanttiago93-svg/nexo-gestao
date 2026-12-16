@@ -1,6 +1,7 @@
 import { useState } from "react";
 
-import { getAvailableStock } from "@/features/orders/services/order-cart.service";
+import { getAvailableStock, type LinePricing } from "@/features/orders/services/order-cart.service";
+import { useLinePricing } from "@/features/pos/hooks/useLinePricing";
 
 import type { OrderCreateItem } from "@/features/orders/orders.types";
 import type { PosProduct } from "@/features/pos/pos.types";
@@ -10,7 +11,7 @@ interface PickerCart {
   results: PosProduct[];
   quantityHint: number | null;
   setTerm: (value: string) => void;
-  addProduct: (product: PosProduct, quantity?: number) => void;
+  addProduct: (product: PosProduct, quantity?: number, pricing?: LinePricing) => void;
   addFirstResult: () => void;
 }
 
@@ -25,13 +26,14 @@ function readScanner(): boolean {
 }
 
 /**
- * Aba Produto como no Bling: escolher mostra a ficha do produto (preço, estoque, quantidade) e "Inserir" lança.
+ * Aba Produto como no Bling: escolher mostra a ficha do produto (quantidade, valor unitário, desconto) e "Inserir" lança.
  * Com o leitor de código de barras ligado, o produto lido entra direto (lembrado neste aparelho).
  */
 export function usePosProductPicker(cart: PickerCart) {
   const [scanner, setScanner] = useState(readScanner);
   const [selected, setSelected] = useState<PosProduct | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const pricing = useLinePricing();
   const available = selected ? getAvailableStock(selected, cart.items) : 0;
 
   function pick(product: PosProduct) {
@@ -41,6 +43,7 @@ export function usePosProductPicker(cart: PickerCart) {
     }
     setSelected(product);
     setQuantity(cart.quantityHint ?? 1);
+    pricing.load(product.price, 0);
     cart.setTerm("");
   }
 
@@ -55,6 +58,7 @@ export function usePosProductPicker(cart: PickerCart) {
     available,
     quantity,
     setQuantity,
+    pricing,
     pick,
     /** Enter na busca: leitor ligado lança direto; desligado abre a ficha do primeiro resultado. */
     submit: () => {
@@ -63,7 +67,7 @@ export function usePosProductPicker(cart: PickerCart) {
     },
     insert: () => {
       if (!selected || quantity < 1 || quantity > available) return;
-      cart.addProduct(selected, quantity);
+      cart.addProduct(selected, quantity, pricing.resolve(quantity));
       setSelected(null);
       setQuantity(1);
     },

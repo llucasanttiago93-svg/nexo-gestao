@@ -1,60 +1,44 @@
 import type { RefObject } from "react";
 
-import { PosChosenPayment, PosMethodPicker } from "@/features/pos/components/PosPaymentMethods";
-import { PosOtherInfo } from "@/features/pos/components/PosOtherInfo";
+import { PosInstallmentsSection } from "@/features/pos/components/PosInstallmentsSection";
 import { PosPaymentTotals } from "@/features/pos/components/PosPaymentTotals";
-import { PosShippingField } from "@/features/pos/components/PosShippingField";
-import { useSettings } from "@/features/settings/hooks/useSettings";
+import { PosShippingSection } from "@/features/pos/components/PosShippingSection";
 
-import type { OrderCreateItem } from "@/features/orders/orders.types";
-import type { PosCheckout } from "@/features/pos/hooks/usePosCheckout";
+import type { PosSale } from "@/features/pos/hooks/usePosSale";
 
 interface PosPaymentTabProps {
-  checkout: PosCheckout;
-  items: OrderCreateItem[];
-  subtotal: number;
-  customerZip: string;
+  sale: PosSale;
   discountRef: RefObject<HTMLInputElement | null>;
 }
 
-function StepTitle({ number, children }: { number: number; children: string }) {
+/** Observação do pedido (fechada num link; abre sozinha se já tem). */
+function OrderNotes({ notes, onChange }: { notes: string; onChange: (value: string) => void }) {
   return (
-    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-600 text-xs text-white">{number}</span>
-      {children}
-    </h3>
+    <details open={Boolean(notes)} className="rounded-lg border border-slate-200 px-3 py-2">
+      <summary className="cursor-pointer text-sm font-medium text-blue-700">+ Observação do pedido</summary>
+      <textarea aria-label="Observação do pedido" rows={2} value={notes} onChange={(event) => onChange(event.target.value)}
+        placeholder="Ex.: entregar depois das 14h, embrulhar para presente"
+        className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+    </details>
   );
 }
 
-/** Passo 1 já feito: mostra a entrega escolhida e deixa voltar. */
-function DeliveryDone({ checkout }: { checkout: PosCheckout }) {
-  const { formatCurrency } = useSettings();
-  return (
-    <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
-      <span>Entrega: <strong>{checkout.shipping > 0 ? `frete de ${formatCurrency(checkout.shipping)}` : "retira na loja"}</strong></span>
-      <button type="button" onClick={() => checkout.setPaymentStep("delivery")} className="font-medium text-blue-700 hover:underline">Mudar</button>
-    </div>
-  );
-}
-
-/** Aba Pagamento, passo a passo: 1) como o pedido chega ao cliente (frete); 2) forma de pagamento, totais e outras informações (como no Bling). */
-export function PosPaymentTab({ checkout, items, subtotal, customerZip, discountRef }: PosPaymentTabProps) {
-  if (checkout.paymentStep === "delivery") {
-    return (
-      <div className="space-y-3">
-        <StepTitle number={1}>Como o pedido chega ao cliente?</StepTitle>
-        <PosShippingField checkout={checkout} items={items} customerZip={customerZip} />
-      </div>
-    );
-  }
+/** Aba Pagamento (como no Bling): frete, totais, parcelas e finalizar. */
+export function PosPaymentTab({ sale, discountRef }: PosPaymentTabProps) {
+  const { checkout, cart } = sale;
+  const customerZip = sale.customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
 
   return (
-    <div className="space-y-4">
-      <DeliveryDone checkout={checkout} />
-      <StepTitle number={2}>Forma de pagamento</StepTitle>
-      {checkout.methodChosen ? <PosChosenPayment checkout={checkout} /> : <PosMethodPicker onPick={checkout.setMethod} />}
-      <PosPaymentTotals checkout={checkout} subtotal={subtotal} discountRef={discountRef} />
-      <PosOtherInfo checkout={checkout} />
+    <div className="space-y-5 @container">
+      <PosShippingSection shipping={checkout.shipping} items={cart.items} customerZip={customerZip} />
+      <PosPaymentTotals checkout={checkout} subtotal={cart.subtotal} discountRef={discountRef} />
+      <PosInstallmentsSection installments={checkout.installments} total={checkout.total} />
+      <OrderNotes notes={checkout.notes} onChange={checkout.setNotes} />
+      {checkout.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{checkout.error}</p>}
+      <button type="button" onClick={sale.finish} disabled={!sale.canSell}
+        className="h-12 w-full rounded-xl bg-green-600 text-base font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+        {checkout.isFinishing ? "Finalizando..." : "Finalizar venda (F9)"}
+      </button>
     </div>
   );
 }

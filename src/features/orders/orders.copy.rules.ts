@@ -3,7 +3,8 @@ import type { OrderCreateItem, OrderCreateProduct, OrderDetails } from "@/featur
 /** O que vai de um pedido antigo para o "Repetir pedido" (passa pela navegação). */
 export interface OrderCopy {
   customerId: string;
-  items: { productId: string; quantity: number }[];
+  /** Preço e desconto combinados no pedido (só a edição usa; "Repetir pedido" pega o preço de hoje). */
+  items: { productId: string; quantity: number; unitPrice?: number; discount?: number }[];
   discount: number;
   shipping: number;
   paymentMethod: string | null;
@@ -13,7 +14,8 @@ export interface OrderCopy {
 export function toOrderCopy(order: OrderDetails): OrderCopy {
   return {
     customerId: order.customerId ?? "",
-    items: order.items.flatMap((item) => (item.productId ? [{ productId: item.productId, quantity: item.quantity }] : [])),
+    items: order.items.flatMap((item) =>
+      item.productId ? [{ productId: item.productId, quantity: item.quantity, unitPrice: item.unitPrice, discount: item.discount }] : []),
     discount: order.discount,
     shipping: order.shipping,
     paymentMethod: order.paymentMethod,
@@ -21,11 +23,13 @@ export function toOrderCopy(order: OrderDetails): OrderCopy {
   };
 }
 
+const round = (value: number) => Math.round(value * 100) / 100;
+
 /**
- * Monta o carrinho com o preço e o estoque de hoje.
+ * Monta o carrinho com o estoque de hoje e o preço de hoje (ou, editando, o preço e o desconto do pedido).
  * Produto excluído ou sem estoque fica de fora; quantidade acima do estoque é reduzida. Os dois casos são avisados.
  */
-export function buildCopiedCart(copy: OrderCopy, products: OrderCreateProduct[]) {
+export function buildCopiedCart(copy: OrderCopy, products: OrderCreateProduct[], keepPrices = false) {
   const items: OrderCreateItem[] = [];
   const warnings: string[] = [];
   for (const line of copy.items) {
@@ -36,9 +40,11 @@ export function buildCopiedCart(copy: OrderCopy, products: OrderCreateProduct[])
     }
     const quantity = Math.min(line.quantity, product.stock);
     if (quantity < line.quantity) warnings.push(`${product.name}: só há ${product.stock} em estoque, a quantidade foi reduzida.`);
+    const unitPrice = keepPrices ? (line.unitPrice ?? product.price) : product.price;
+    const discount = keepPrices ? Math.min(line.discount ?? 0, round(unitPrice * quantity)) : 0;
     items.push({
       productId: product.id, productName: product.name, sku: product.sku,
-      quantity, unitPrice: product.price, totalPrice: Math.round(quantity * product.price * 100) / 100,
+      quantity, unitPrice, discount, totalPrice: round(quantity * unitPrice - discount),
     });
   }
   return { items, warnings };

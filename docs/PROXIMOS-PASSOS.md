@@ -1,9 +1,32 @@
-# Onde paramos (atualizado em 15/12/2026)
+# Onde paramos (atualizado em 16/12/2026)
 
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
-## Continuar daqui (16/12/2026): PDV passo a passo e pedido em aberto
+## Continuar daqui (16/12/2026, fim do dia): PDV com preço no item, parcelas e frete
+
+**057 rodada e código publicado.** Falta o Lucas testar no site (venda com desconto no item, parcelas com data
+futura e fiado, frete pelos Correios com caixa digitada, editar cadastro do cliente, reabrir pedido em aberto).
+- **Produto**: na ficha, quantidade, valor unitário e desconto (R$ ou %). Itens da venda: clicar no item abre a
+  janela para mudar quantidade, valor e desconto, ou tirar da venda.
+- **Barra de baixo**: só "Limpar" (pede confirmação) e "Deixar em aberto". "Finalizar venda" fica no fim da aba Pagamento.
+- **Cliente**: sem "onde foi a venda" (PDV é loja física; pedido reaberto mantém o canal). "Alterar cadastro" abre
+  uma janela rápida (documento, telefone, endereço com CEP).
+- **Pagamento**: Frete (sem frete / frete com valor / Correios com a caixa escolhida ou medida na hora / motoboy
+  próprio), Totais (desconto R$ ou %, dinheiro recebido e troco), Parcelas (Dias, Data, Valor, Forma, Observação,
+  "Adicionar outra parcela"; valor em branco divide o que falta). Parcela de hoje entra paga; data futura ou fiado
+  fica em aberto em Contas a receber.
+- Pedido reaberto (no PDV ou em Pedidos › Editar) mantém o preço e o desconto combinados.
+- 057: `order_items.discount`; em `orders` o tipo de frete, o serviço dos Correios e a caixa (peso e medidas);
+  `finish_pos_sale` com `p_shipping_details` e parcelas com data e observação; `save_open_order` com
+  `p_shipping_details`; devolução devolve o valor líquido do item. Nota fiscal já reparte o desconto do item.
+- Testes novos no `npm run test:db` (grupo "PDV: preço e desconto no item, parcelas e frete (057)"), não rodados.
+- Depois: formas de pagamento cadastráveis (Crédito Máquina 2x, Pix Inter...), etiqueta já preenchida com a caixa
+  guardada no pedido, pedidos do site e marketplaces.
+
+Próxima migração depois da 057: **058**.
+
+## 16/12/2026 (manhã): PDV passo a passo e pedido em aberto
 
 Feito e publicado (16/12/2026; a 056 já rodou). **Falta o Lucas testar no site:**
 - **PDV com 3 abas** (Produto Alt+Z, Cliente Alt+C, Pagamento Alt+B). Itens e total sempre à vista ao lado.
@@ -18,7 +41,7 @@ Feito e publicado (16/12/2026; a 056 já rodou). **Falta o Lucas testar no site:
   Ao mudar, os preços passam a ser os de hoje; parcelas da conta a receber são repartidas no novo total.
   Testes novos no `npm run test:db` (grupo "Pedido em aberto (056)"), ainda não rodados.
 
-Próxima migração: **057**. Os itens 2 a 6 da lista abaixo continuam valendo (declaração de conteúdo é o próximo).
+Os itens 2 a 6 da lista abaixo continuam valendo (declaração de conteúdo é o próximo).
 
 ## Fim do dia 15/12/2026
 

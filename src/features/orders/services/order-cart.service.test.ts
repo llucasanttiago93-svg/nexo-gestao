@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   addProductToCart,
+  calculateLineTotal,
   calculateOrderTotal,
   calculateSubtotal,
   changeCartItemQuantity,
@@ -10,6 +11,7 @@ import {
   getAvailableStock,
   parseAmount,
   removeCartItem,
+  updateCartLine,
 } from "@/features/orders/services/order-cart.service";
 
 import type { OrderCreateProduct } from "@/features/orders/orders.types";
@@ -22,7 +24,7 @@ describe("carrinho do pedido", () => {
     const items = addProductToCart([], camiseta, 2);
 
     expect(items).toEqual([
-      { productId: "p1", productName: "Camiseta", sku: "CAM", quantity: 2, unitPrice: 50, totalPrice: 100 },
+      { productId: "p1", productName: "Camiseta", sku: "CAM", quantity: 2, unitPrice: 50, discount: 0, totalPrice: 100 },
     ]);
   });
 
@@ -88,5 +90,25 @@ describe("totais do pedido", () => {
     expect(parseAmount("12.5")).toBe(12.5);
     expect(parseAmount("abc")).toBe(0);
     expect(parseAmount("-3")).toBe(0);
+  });
+});
+
+describe("preço e desconto do item (PDV)", () => {
+  const product = { id: "p1", name: "Batom", sku: "BT", barcode: null, price: 30, stock: 5 };
+
+  it("calcula o valor do item com desconto, sem passar do valor", () => {
+    expect(calculateLineTotal(30, 2, 5)).toBe(55);
+    expect(calculateLineTotal(30, 1, 50)).toBe(0);
+  });
+
+  it("adiciona com preço e desconto escolhidos na hora", () => {
+    const items = addProductToCart([], product, 2, { unitPrice: 25, discount: 4 });
+    expect(items?.[0]).toMatchObject({ unitPrice: 25, discount: 4, totalPrice: 46 });
+  });
+
+  it("muda quantidade, preço e desconto de um item", () => {
+    const items = addProductToCart([], product, 1) ?? [];
+    const changed = updateCartLine(items, product, { quantity: 9, unitPrice: 28, discount: 3 });
+    expect(changed[0]).toMatchObject({ quantity: 5, unitPrice: 28, discount: 3, totalPrice: 137 });
   });
 });

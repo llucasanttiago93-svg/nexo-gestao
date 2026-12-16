@@ -29,7 +29,7 @@ interface SavedOpenOrderRow {
   total: number | string;
 }
 
-/** Função do banco que cria ou grava de novo o pedido em aberto (migração 056). */
+/** Função do banco que cria ou grava de novo o pedido em aberto (migração 057). */
 export async function callSaveOpenOrder(params: SaveOpenOrderParams): Promise<SavedOpenOrder> {
   const { data, error } = await supabase.rpc("save_open_order", {
     p_order_id: params.orderId,
@@ -40,10 +40,11 @@ export async function callSaveOpenOrder(params: SaveOpenOrderParams): Promise<Sa
     p_notes: params.notes,
     p_sales_channel: params.salesChannel,
     p_payment_method: params.paymentMethod ?? null,
+    p_shipping_details: params.shippingDetails ?? null,
   });
 
   if (error?.code === "PGRST202") {
-    throw new SystemError("Salvar pedido em aberto ainda não está pronto nesta conta", "Função save_open_order não existe (migração 056).");
+    throw new SystemError("Salvar pedido em aberto ainda não está pronto nesta conta", "Função save_open_order não existe (migração 057).");
   }
 
   throwIfError(error, "Não foi possível salvar o pedido");

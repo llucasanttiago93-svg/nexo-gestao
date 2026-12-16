@@ -12,7 +12,7 @@ export function PosCustomerCredit({ customerId }: { customerId: string }) {
       {credit.open > 0 && <span className="text-amber-700">Deve {formatCurrency(credit.open)}</span>}
       {credit.saved > 0 && (
         <span className="font-medium text-emerald-700">
-          Tem {formatCurrency(credit.saved)} de saldo: use "Saldo do cliente" (Alt+6)
+          Tem {formatCurrency(credit.saved)} de saldo: use "Saldo do cliente" no pagamento
         </span>
       )}
     </p>

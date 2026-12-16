@@ -1,4 +1,5 @@
 import { PosCart } from "@/features/pos/components/PosCart";
+import { PosItemEditModal } from "@/features/pos/components/PosItemEditModal";
 
 import type { PosSale } from "@/features/pos/hooks/usePosSale";
 
@@ -13,7 +14,8 @@ export function PosSummary({ sale }: { sale: PosSale }) {
         </h2>
         <span className="truncate text-xs text-slate-500">{customerName ?? "Consumidor final"}</span>
       </div>
-      <PosCart items={cart.items} stockOf={cart.stockOf} onQuantityChange={cart.changeQuantity} onRemove={cart.removeItem} />
+      <PosCart items={cart.items} onEdit={sale.itemEditor.open} />
+      <PosItemEditModal editor={sale.itemEditor} />
     </div>
   );
 }

@@ -1,7 +1,9 @@
 import { CustomerPicker } from "@/features/orders/components/customer-picker/CustomerPicker";
 import { PosCustomerCredit } from "@/features/pos/components/PosCustomerCredit";
+import { PosCustomerEditModal } from "@/features/pos/components/PosCustomerEditModal";
 import { PosQuickCustomerModal } from "@/features/pos/components/PosQuickCustomerModal";
 import { POS_LABEL } from "@/features/pos/components/pos.styles";
+import { usePosCustomerEdit } from "@/features/pos/hooks/usePosCustomerEdit";
 import { usePosQuickCustomer } from "@/features/pos/hooks/usePosQuickCustomer";
 import { formatDocument } from "@/utils/documents";
 
@@ -23,7 +25,7 @@ function InfoField({ label, value, wide = false }: { label: string; value: strin
 }
 
 /** Dados do cliente escolhido, como no Bling: documento, telefone, CEP e endereço. */
-function CustomerInfo({ customer }: { customer: OrderCreateCustomer }) {
+function CustomerInfo({ customer, onEdit }: { customer: OrderCreateCustomer; onEdit: () => void }) {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -32,9 +34,9 @@ function CustomerInfo({ customer }: { customer: OrderCreateCustomer }) {
         <InfoField label="CEP" value={customer.zipCode} />
         <InfoField label="Endereço" value={customer.address} wide />
       </div>
-      <a href={`/customers/${customer.id}/edit`} target="_blank" rel="noreferrer" className="inline-block text-sm font-medium text-blue-700 hover:underline">
-        Corrigir cadastro do cliente (abre em outra aba)
-      </a>
+      <button type="button" onClick={onEdit} className="inline-flex h-10 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-blue-700 hover:bg-blue-50">
+        Alterar cadastro
+      </button>
     </div>
   );
 }
@@ -42,6 +44,7 @@ function CustomerInfo({ customer }: { customer: OrderCreateCustomer }) {
 /** Aba Cliente: quem compra. Sem cliente, a venda sai como consumidor final. */
 export function PosCustomerTab({ checkout, customers }: PosCustomerTabProps) {
   const quick = usePosQuickCustomer(checkout.setCustomerId);
+  const edit = usePosCustomerEdit(checkout.customerId);
   const customer = customers.find((item) => item.id === checkout.customerId);
 
   return (
@@ -59,9 +62,10 @@ export function PosCustomerTab({ checkout, customers }: PosCustomerTabProps) {
           emptyHint="Em branco, a venda sai como consumidor final."
         />
       </div>
-      {customer && <CustomerInfo customer={customer} />}
+      {customer && <CustomerInfo customer={customer} onEdit={edit.show} />}
       <PosCustomerCredit customerId={checkout.customerId} />
       <PosQuickCustomerModal quick={quick} />
+      <PosCustomerEditModal key={checkout.customerId} edit={edit} />
     </div>
   );
 }

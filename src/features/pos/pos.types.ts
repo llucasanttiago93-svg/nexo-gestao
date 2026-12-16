@@ -1,3 +1,6 @@
+import type { OrderLineInput, OrderShippingDetails } from "@/features/orders/orders.types";
+import type { SaleInstallment } from "@/features/pos/pos.installments.rules";
+
 /** on_account = fiado: o cliente paga depois (fica em aberto na conta a receber dele). */
 export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other" | "on_account" | "customer_credit";
 
@@ -23,19 +26,21 @@ export interface PosPayment {
 
 export interface PosSaleInput {
   sessionId: string;
-  items: { productId: string; quantity: number }[];
-  payments: PosPayment[];
+  /** Com o preço e o desconto escolhidos na hora. */
+  items: OrderLineInput[];
+  /** Parcelas: forma, valor, data e observação (sem o troco). */
+  payments: SaleInstallment[];
   /** Vazio = "Consumidor final". */
   customerId: string | null;
   discount: number;
   /** Frete da venda com entrega (0 = levou na hora). */
   shipping: number;
+  /** Como vai ser entregue (sem frete, valor, Correios, motoboy). */
+  shippingDetails: OrderShippingDetails;
   notes: string | null;
-  /** Vencimento do fiado (AAAA-MM-DD); null sem fiado. */
-  dueDate: string | null;
   /** Pedido em aberto reaberto no PDV; null = venda nova. */
   orderId: string | null;
-  /** Onde foi a venda; null = loja física. */
+  /** Onde foi a venda; null = loja física (ou o canal do pedido reaberto). */
   salesChannel: string | null;
 }
 

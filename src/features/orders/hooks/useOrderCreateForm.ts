@@ -44,7 +44,7 @@ function useOrderFormSubmit(edit: OrderEditTarget | undefined) {
     try {
       const orderId = edit
         ? (await save.mutateAsync({
-          orderId: edit.orderId, customerId: values.customerId, items: values.items.map(({ productId, quantity }) => ({ productId, quantity })),
+          orderId: edit.orderId, customerId: values.customerId, items: values.items.map(({ productId, quantity, unitPrice, discount }) => ({ productId, quantity, unitPrice, discount: discount ?? 0 })),
           subtotal: values.subtotal, discount: values.discount, shipping: values.shipping, notes: values.notes.trim() || null,
           salesChannel: values.salesChannel || null, paymentMethod: values.paymentMethod || null,
         })).orderId
@@ -74,7 +74,7 @@ export function useOrderCreateForm(products: OrderCreateProduct[], edit?: OrderE
   const copy = (useLocation().state as { copy?: OrderCopy } | null)?.copy;
   const initial = resolveStart(edit, copy);
   const { start } = initial;
-  const [prefilled] = useState(() => (initial.prefill ? buildCopiedCart(start, products) : null));
+  const [prefilled] = useState(() => (initial.prefill ? buildCopiedCart(start, products, Boolean(edit)) : null));
   const cart = useOrderCart(products, prefilled?.items);
   const sending = useOrderFormSubmit(edit);
 

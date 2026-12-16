@@ -10,15 +10,19 @@ export interface CalculatedItem {
   taxes: ItemTaxes;
 }
 
-/** Calcula valor, desconto e frete rateados e os impostos de cada item. */
+/** Calcula valor, desconto (do item + do pedido rateado) e frete rateado, e os impostos de cada item. */
 export function calculateItems(
   context: TaxContext,
   items: FiscalItemInput[],
   amounts: { discount: number; shipping: number },
 ): CalculatedItem[] {
   const grosses = items.map((item) => roundMoney(item.quantity * item.unitPrice));
-  const discounts = distributeAmount(amounts.discount, grosses);
-  const shippings = distributeAmount(amounts.shipping, grosses);
+  // Desconto dado no próprio item (PDV) + desconto do pedido rateado pelo valor líquido de cada item.
+  const own = items.map((item) => roundMoney(item.discount ?? 0));
+  const nets = grosses.map((gross, index) => roundMoney(gross - own[index]));
+  const shared = distributeAmount(amounts.discount, nets);
+  const discounts = shared.map((value, index) => roundMoney(value + own[index]));
+  const shippings = distributeAmount(amounts.shipping, nets);
 
   return items.map((input, index) => {
     const taxableAmount = roundMoney(grosses[index] - discounts[index] + shippings[index]);

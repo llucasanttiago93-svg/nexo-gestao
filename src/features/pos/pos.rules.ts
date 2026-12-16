@@ -44,11 +44,6 @@ export function resolveDiscount(subtotal: number, value: number, mode: "value" |
   return round(Math.min(discount, subtotal));
 }
 
-/** Troco do pagamento em dinheiro; nunca negativo. */
-export function calculateChange(total: number, received: number): number {
-  return Math.max(round(received - total), 0);
-}
-
 export interface PaymentSettlement {
   /** Valores que ficam na venda (o dinheiro já sem o troco). */
   payments: PosPayment[];
@@ -132,22 +127,6 @@ export function summarizeSession(session: Pick<PosSession, "openingAmount">, sal
   };
 }
 
-/** Linha de pagamento como a pessoa digitou: valor vazio (null) = "o que falta". */
-export interface PaymentRow {
-  method: PosPaymentMethod;
-  amount: number | null;
-}
-
-/** Transforma as linhas em pagamentos: a primeira linha sem valor recebe o que falta (as outras vazias, nada). */
-export function resolvePaymentRows(total: number, rows: PaymentRow[]): PosPayment[] {
-  const typed = round(rows.reduce((sum, row) => sum + (row.amount && row.amount > 0 ? row.amount : 0), 0));
-  const firstBlank = rows.findIndex((row) => row.amount === null);
-  return rows.map((row, index) => ({
-    method: row.method,
-    amount: row.amount === null ? (index === firstBlank ? Math.max(round(total - typed), 0) : 0) : row.amount,
-  }));
-}
-
 /** Diferença do fechamento (contado - esperado); null enquanto o caixa está aberto. */
 export function getSessionDifference(session: { expectedCash: number | null; countedCash: number | null }): number | null {
   if (session.expectedCash === null || session.countedCash === null) return null;
@@ -161,7 +140,8 @@ export function addDaysIso(from: Date, days: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** A venda tem parte no fiado? */
-export function hasOnAccount(entries: { method: PosPaymentMethod }[]): boolean {
-  return entries.some((entry) => entry.method === "on_account");
-}
+/** Hoje no relógio do aparelho (AAAA-MM-DD). */
+export const todayIso = () => addDaysIso(new Date(), 0);
+
+/** Valor em reais como se digita no campo ("12,50"); zero fica vazio. */
+export const toMoneyText = (value: number) => (value > 0 ? value.toFixed(2).replace(".", ",") : "");

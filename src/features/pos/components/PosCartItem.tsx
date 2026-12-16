@@ -1,48 +1,27 @@
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
 import type { OrderCreateItem } from "@/features/orders/orders.types";
 
-interface PosCartItemProps {
-  item: OrderCreateItem;
-  stock: number;
-  onQuantityChange: (quantity: number) => void;
-  onRemove: () => void;
-}
-
-const STEP_BUTTON =
-  "flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition active:bg-slate-100 disabled:opacity-40";
-
-export function PosCartItem({ item, stock, onQuantityChange, onRemove }: PosCartItemProps) {
+/** Linha do item na venda: clicar abre a janela para mudar quantidade, valor e desconto. */
+export function PosCartItem({ item, onEdit }: { item: OrderCreateItem; onEdit: () => void }) {
   const { formatCurrency } = useSettings();
+  const discount = item.discount ?? 0;
 
   return (
-    <li className="flex items-center gap-3 py-3">
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-slate-900">{item.productName}</p>
-        <p className="text-xs text-slate-500">{formatCurrency(item.unitPrice)} cada</p>
-      </div>
-
-      <div className="flex items-center gap-1.5">
-        <button type="button" aria-label={`Diminuir ${item.productName}`} disabled={item.quantity <= 1}
-          onClick={() => onQuantityChange(item.quantity - 1)} className={STEP_BUTTON}>
-          <Minus size={15} />
-        </button>
-        <span className="w-8 text-center text-sm font-semibold text-slate-900">{item.quantity}</span>
-        <button type="button" aria-label={`Aumentar ${item.productName}`} disabled={item.quantity >= stock}
-          onClick={() => onQuantityChange(item.quantity + 1)} className={STEP_BUTTON}>
-          <Plus size={15} />
-        </button>
-      </div>
-
-      <span className="w-20 shrink-0 text-right text-sm font-semibold text-slate-900 sm:w-24">
-        {formatCurrency(item.totalPrice)}
-      </span>
-
-      <button type="button" aria-label={`Remover ${item.productName}`} onClick={onRemove}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600">
-        <Trash2 size={16} />
+    <li>
+      <button type="button" onClick={onEdit} title="Alterar quantidade, valor ou desconto"
+        className="group flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left transition hover:bg-slate-50">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-slate-900">{item.productName}</span>
+          <span className="block text-xs text-slate-500">
+            {item.quantity} × {formatCurrency(item.unitPrice)}
+            {discount > 0 && <span className="text-green-700"> · desconto {formatCurrency(discount)}</span>}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm font-semibold text-slate-900">{formatCurrency(item.totalPrice)}</span>
+        <Pencil className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-blue-600" aria-hidden="true" />
       </button>
     </li>
   );

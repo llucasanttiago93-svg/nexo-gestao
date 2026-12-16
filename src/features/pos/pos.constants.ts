@@ -7,13 +7,14 @@ export const POS_TABS: { value: PosTab; label: string; key: string }[] = [
   { value: "payment", label: "Pagamento", key: "Alt+B" },
 ];
 
-export const POS_PAYMENT_METHODS: { value: PosPaymentMethod; label: string; key: string }[] = [
-  { value: "cash", label: "Dinheiro", key: "Alt+1" },
-  { value: "pix", label: "Pix", key: "Alt+2" },
-  { value: "debit_card", label: "Débito", key: "Alt+3" },
-  { value: "credit_card", label: "Crédito", key: "Alt+4" },
-  { value: "on_account", label: "Fiado", key: "Alt+5" },
-  { value: "customer_credit", label: "Saldo do cliente", key: "Alt+6" },
+/** Formas de pagamento da parcela. Depois vão vir do cadastro da empresa (Crédito Máquina 2x, Pix Inter...). */
+export const POS_PAYMENT_METHODS: { value: PosPaymentMethod; label: string }[] = [
+  { value: "cash", label: "Dinheiro" },
+  { value: "pix", label: "Pix" },
+  { value: "debit_card", label: "Débito" },
+  { value: "credit_card", label: "Crédito" },
+  { value: "on_account", label: "Fiado (pagar depois)" },
+  { value: "customer_credit", label: "Saldo do cliente" },
 ];
 
 export const POS_METHOD_LABELS: Record<PosPaymentMethod, string> = {
@@ -26,15 +27,11 @@ export const POS_METHOD_LABELS: Record<PosPaymentMethod, string> = {
   customer_credit: "Saldo do cliente",
 };
 
-/** Prazo padrão do fiado, em dias. */
-export const ON_ACCOUNT_DEFAULT_DAYS = 30;
-
 /** Atalhos de teclado do caixa (aparecem na tela para quem quiser usar). */
 export const POS_SHORTCUTS: { key: string; label: string }[] = [
   { key: "Alt+Z/C/B", label: "Produto, cliente, pagamento" },
   { key: "F2", label: "Buscar produto" },
   { key: "F4", label: "Desconto" },
-  { key: "Alt+1 a 6", label: "Forma de pagamento" },
   { key: "F9", label: "Finalizar venda" },
   { key: "Esc", label: "Limpar busca" },
 ];

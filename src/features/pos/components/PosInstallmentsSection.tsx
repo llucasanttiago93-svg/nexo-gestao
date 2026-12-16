@@ -1,0 +1,32 @@
+import { Plus } from "lucide-react";
+
+import { PosInstallmentRow } from "@/features/pos/components/PosInstallmentRow";
+import { useSettings } from "@/features/settings/hooks/useSettings";
+
+import type { PosInstallments } from "@/features/pos/hooks/usePosInstallments";
+
+/** Parcelas da venda e o botão para adicionar outra. Valor em branco divide o que falta. */
+export function PosInstallmentsSection({ installments, total }: { installments: PosInstallments; total: number }) {
+  const { formatCurrency } = useSettings();
+  const sum = Math.round(installments.installments.reduce((acc, item) => acc + item.amount, 0) * 100) / 100;
+  const difference = Math.round((total - sum) * 100) / 100;
+
+  return (
+    <section aria-label="Parcelas" className="space-y-2">
+      <h3 className="text-sm font-semibold text-slate-900">Pagamento</h3>
+      <ul className="space-y-2">
+        {installments.rows.map((row, index) => (
+          <PosInstallmentRow key={row.id} row={row} index={index} autoAmount={installments.installments[index]?.amount ?? 0} installments={installments} />
+        ))}
+      </ul>
+      {difference !== 0 && (
+        <p className="text-sm font-medium text-amber-700">
+          {difference > 0 ? `Falta colocar ${formatCurrency(difference)} nas parcelas.` : `As parcelas passam ${formatCurrency(-difference)} do total.`}
+        </p>
+      )}
+      <button type="button" onClick={installments.add} className="inline-flex h-10 items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline">
+        <Plus className="h-4 w-4" aria-hidden="true" /> Adicionar outra parcela
+      </button>
+    </section>
+  );
+}

@@ -11,7 +11,7 @@ export interface SavedNotice extends SavedOpenOrder {
   updated: boolean;
 }
 
-/** "Salvar em aberto": grava o pedido sem receber (estoque sai na hora) e limpa o caixa para a próxima venda. */
+/** "Deixar em aberto": grava o pedido sem receber (estoque sai na hora) e limpa o caixa para a próxima venda. */
 export function usePosSaveOpen(cart: { items: OrderCreateItem[]; subtotal: number }, checkout: PosCheckout) {
   const mutation = useSaveOpenOrderMutation();
   const [saved, setSaved] = useState<SavedNotice | null>(null);
@@ -20,11 +20,13 @@ export function usePosSaveOpen(cart: { items: OrderCreateItem[]; subtotal: numbe
     const result = await mutation.mutateAsync({
       orderId: checkout.editing?.orderId ?? null,
       customerId: checkout.customerId || null,
-      items: cart.items.map(({ productId, quantity }) => ({ productId, quantity })),
+      items: cart.items.map(({ productId, quantity, unitPrice, discount }) => ({ productId, quantity, unitPrice, discount: discount ?? 0 })),
       discount: checkout.discount,
-      shipping: checkout.shipping,
+      shipping: checkout.shippingValue,
+      shippingDetails: checkout.shipping.details,
       notes: checkout.notes.trim() || null,
-      salesChannel: checkout.salesChannel || null,
+      // Venda nova do PDV é da loja física; pedido reaberto mantém o canal dele.
+      salesChannel: checkout.editing ? null : "store",
       subtotal: cart.subtotal,
     });
     setSaved({ ...result, updated: Boolean(checkout.editing) });

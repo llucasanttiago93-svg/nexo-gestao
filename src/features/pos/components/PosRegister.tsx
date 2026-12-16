@@ -45,10 +45,7 @@ function LastSale({ sale }: { sale: PosSale }) {
 function TabContent({ sale, refs }: { sale: PosSale; refs: ReturnType<typeof usePosShortcutRefs> }) {
   const { cart, checkout } = sale;
   if (sale.tab === "customer") return <PosCustomerTab checkout={checkout} customers={sale.customers} />;
-  if (sale.tab === "payment") {
-    const customerZip = sale.customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
-    return <PosPaymentTab checkout={checkout} items={cart.items} subtotal={cart.subtotal} customerZip={customerZip} discountRef={refs.discountRef} />;
-  }
+  if (sale.tab === "payment") return <PosPaymentTab sale={sale} discountRef={refs.discountRef} />;
   return <PosProductTab cart={cart} picker={sale.picker} searchRef={refs.searchRef} />;
 }
 
@@ -60,11 +57,10 @@ export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }:
 
   usePosShortcuts({
     enabled: true,
-    onFinish: sale.advance,
-    onMethod: (method) => { sale.setTab("payment"); sale.checkout.setMethod(method); },
+    onFinish: sale.finish,
     onClearSearch: sale.cart.clearSearch,
     onTab: sale.setTab,
-    onDiscount: () => { sale.setTab("payment"); sale.checkout.setPaymentStep("method"); },
+    onDiscount: () => sale.setTab("payment"),
   }, refs);
 
   return (

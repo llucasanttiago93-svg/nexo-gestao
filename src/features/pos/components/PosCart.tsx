@@ -6,12 +6,10 @@ import type { OrderCreateItem } from "@/features/orders/orders.types";
 
 interface PosCartProps {
   items: OrderCreateItem[];
-  stockOf: (productId: string) => number;
-  onQuantityChange: (productId: string, quantity: number) => void;
-  onRemove: (productId: string) => void;
+  onEdit: (item: OrderCreateItem) => void;
 }
 
-export function PosCart({ items, stockOf, onQuantityChange, onRemove }: PosCartProps) {
+export function PosCart({ items, onEdit }: PosCartProps) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center text-slate-500">
@@ -23,16 +21,11 @@ export function PosCart({ items, stockOf, onQuantityChange, onRemove }: PosCartP
   }
 
   return (
-    <ul className="divide-y divide-slate-100">
-      {items.map((item) => (
-        <PosCartItem
-          key={item.productId}
-          item={item}
-          stock={stockOf(item.productId)}
-          onQuantityChange={(quantity) => onQuantityChange(item.productId, quantity)}
-          onRemove={() => onRemove(item.productId)}
-        />
-      ))}
-    </ul>
+    <div>
+      <p className="mb-1 text-xs text-slate-400">Clique no item para mudar a quantidade, o valor ou o desconto.</p>
+      <ul className="divide-y divide-slate-100">
+        {items.map((item) => <PosCartItem key={item.productId} item={item} onEdit={() => onEdit(item)} />)}
+      </ul>
+    </div>
   );
 }

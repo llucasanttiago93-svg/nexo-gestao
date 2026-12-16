@@ -25,13 +25,11 @@ export type PaymentStep = "delivery" | "method";
 function usePaymentSteps() {
   const [paymentStep, setPaymentStep] = useState<PaymentStep>("delivery");
   const [methodChosen, setMethodChosen] = useState(false);
-  const [discountOpen, setDiscountOpen] = useState(false);
   return {
-    paymentStep, setPaymentStep, methodChosen, setMethodChosen, discountOpen, setDiscountOpen,
+    paymentStep, setPaymentStep, methodChosen, setMethodChosen,
     resetSteps: () => {
       setPaymentStep("delivery");
       setMethodChosen(false);
-      setDiscountOpen(false);
     },
   };
 }

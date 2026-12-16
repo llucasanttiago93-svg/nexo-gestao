@@ -47,7 +47,7 @@ function TabContent({ sale, refs }: { sale: PosSale; refs: ReturnType<typeof use
   if (sale.tab === "customer") return <PosCustomerTab checkout={checkout} customers={sale.customers} />;
   if (sale.tab === "payment") {
     const customerZip = sale.customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
-    return <PosPaymentTab checkout={checkout} items={cart.items} customerZip={customerZip} discountRef={refs.discountRef} />;
+    return <PosPaymentTab checkout={checkout} items={cart.items} subtotal={cart.subtotal} customerZip={customerZip} discountRef={refs.discountRef} />;
   }
   return <PosProductTab cart={cart} picker={sale.picker} searchRef={refs.searchRef} />;
 }
@@ -64,7 +64,7 @@ export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }:
     onMethod: (method) => { sale.setTab("payment"); sale.checkout.setMethod(method); },
     onClearSearch: sale.cart.clearSearch,
     onTab: sale.setTab,
-    onDiscount: () => { sale.setTab("payment"); sale.checkout.setPaymentStep("method"); sale.checkout.setDiscountOpen(true); },
+    onDiscount: () => { sale.setTab("payment"); sale.checkout.setPaymentStep("method"); },
   }, refs);
 
   return (
@@ -75,17 +75,23 @@ export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }:
         <ErrorPanel title="Não foi possível carregar os produtos" error={sale.dataQuery.error} onRetry={() => void sale.dataQuery.refetch()} />
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_240px]">
-        <section className={`${POS_CARD} space-y-4`}>
-          <PosStepTabs value={sale.tab} onChange={sale.setTab} />
-          <TabContent sale={sale} refs={refs} />
-          <PosShortcutsHint />
-        </section>
-        <section className={`${POS_CARD} flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start`}>
-          <PosSummary sale={sale} />
-          <PosActionBar sale={sale} />
-        </section>
-        <aside className={`${POS_CARD} lg:col-span-2 xl:col-span-1`}>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="grid divide-y divide-slate-100 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <section className="min-w-0 space-y-4 p-4 sm:p-5">
+              <PosStepTabs value={sale.tab} onChange={sale.setTab} />
+              <TabContent sale={sale} refs={refs} />
+              <PosShortcutsHint />
+            </section>
+            <section className="min-w-0 p-4 sm:p-5">
+              <PosSummary sale={sale} />
+            </section>
+          </div>
+          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 lg:sticky lg:bottom-0">
+            <PosActionBar sale={sale} />
+          </div>
+        </div>
+        <aside className={`${POS_CARD} xl:self-start`}>
           <PosOpenOrders sale={sale} />
         </aside>
       </div>

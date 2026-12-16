@@ -83,6 +83,8 @@ export interface OrderCreateCustomer {
   document?: string | null;
   /** CEP do endereço (para calcular o frete). */
   zipCode?: string | null;
+  /** Endereço numa linha ("Rua X, 10 - Centro - Cidade/UF"). */
+  address?: string | null;
 }
 
 export interface OrderCreateProduct {

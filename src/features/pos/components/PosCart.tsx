@@ -1,4 +1,4 @@
-import { ShoppingBasket } from "lucide-react";
+import { Store } from "lucide-react";
 
 import { PosCartItem } from "@/features/pos/components/PosCartItem";
 
@@ -14,10 +14,10 @@ interface PosCartProps {
 export function PosCart({ items, stockOf, onQuantityChange, onRemove }: PosCartProps) {
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-14 text-center text-slate-500">
-        <ShoppingBasket className="h-10 w-10 text-slate-300" />
-        <p className="mt-3 text-sm">Nenhum produto na venda.</p>
-        <p className="text-xs text-slate-400">Busque pelo nome ou passe o código de barras.</p>
+      <div className="flex flex-col items-center justify-center py-16 text-center text-slate-500">
+        <Store className="h-20 w-20 text-green-100" strokeWidth={1.5} aria-hidden="true" />
+        <p className="mt-3 text-sm">Nenhum produto na venda ainda.</p>
+        <p className="text-xs text-slate-400">Busque na aba Produto pelo nome, código ou código de barras.</p>
       </div>
     );
   }

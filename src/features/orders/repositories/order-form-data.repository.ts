@@ -1,6 +1,7 @@
 import { throwIfError } from "@/lib/database-error";
 import { fetchAllPages } from "@/lib/fetch-all";
 import { supabase } from "@/lib/supabase";
+import { joinAddress } from "@/utils/address";
 
 import type { TenantScope } from "@/features/organization/organization.types";
 import type {
@@ -15,7 +16,7 @@ export async function findOrderCustomers(
   const { data, error } = await fetchAllPages((from, to) =>
     supabase
       .from("customers")
-      .select("id, name, email, phone, document, zip_code")
+      .select("id, name, email, phone, document, zip_code, address, number, neighborhood, city, state")
       .eq("organization_id", scope.organizationId)
       .order("name", { ascending: true })
       .order("id", { ascending: true })
@@ -24,7 +25,11 @@ export async function findOrderCustomers(
 
   throwIfError(error, "Não foi possível carregar os clientes");
 
-  return data.map(({ zip_code: zipCode, ...customer }) => ({ ...customer, zipCode }));
+  return data.map(({ zip_code: zipCode, address, number, neighborhood, city, state, ...customer }) => ({
+    ...customer,
+    zipCode,
+    address: joinAddress({ street: address, number, district: neighborhood, city, state }),
+  }));
 }
 
 /** Produtos ativos que podem ser vendidos. */

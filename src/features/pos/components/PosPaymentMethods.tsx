@@ -23,7 +23,7 @@ export function PosMethodPicker({ onPick }: { onPick: (method: PosPaymentMethod)
   );
 }
 
-/** Uma forma escolhida: só o que ela precisa (troco no dinheiro, vencimento no fiado). */
+/** Uma forma escolhida: o que ela precisa (vencimento no fiado; o troco fica nos Totais). */
 function SingleMethod({ checkout }: { checkout: PosCheckout }) {
   const { formatCurrency } = useSettings();
   const row = checkout.rows[0];
@@ -37,13 +37,6 @@ function SingleMethod({ checkout }: { checkout: PosCheckout }) {
         <button type="button" onClick={checkout.changeMethod} className="text-sm font-medium text-blue-700 hover:underline">Trocar</button>
       </div>
 
-      {row.method === "cash" && (
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-slate-700">Quanto o cliente deu? <span className="font-normal text-slate-400">(para o troco)</span></span>
-          <input autoFocus inputMode="decimal" placeholder="Em branco = valor exato" value={row.amountText}
-            onChange={(event) => checkout.updateRow(row.id, { amountText: event.target.value })} className={FIELD} />
-        </label>
-      )}
       <PosOnAccountFields checkout={checkout} />
 
       <button type="button" onClick={checkout.addRow} className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">

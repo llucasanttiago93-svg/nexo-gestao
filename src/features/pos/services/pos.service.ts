@@ -1,14 +1,16 @@
 import { callFinishPosSale } from "@/features/pos/repositories/pos.repository";
 import { getCreditLimitError, getSavedCreditError } from "@/features/pos/pos.credit.rules";
-import { getInstallmentsError } from "@/features/pos/pos.installments.rules";
+import { getInstallmentsError, hasMethod } from "@/features/pos/pos.installments.rules";
 import { getCheckoutError } from "@/features/pos/pos.rules";
 import { getCustomerCredit } from "@/features/pos/services/pos-credit.service";
 import { formatMoneyBRL } from "@/utils/decimal";
 
-import type { SaleInstallment } from "@/features/pos/pos.installments.rules";
+import type { DraftInstallment, SaleInstallment } from "@/features/pos/pos.installments.rules";
 import type { PosSaleInput, PosSaleResult } from "@/features/pos/pos.types";
 
-export interface FinishPosSaleInput extends PosSaleInput {
+export interface FinishPosSaleInput extends Omit<PosSaleInput, "payments"> {
+  /** Parcelas como estão na tela (a forma pode estar em branco: aí a venda não sai). */
+  payments: DraftInstallment[];
   subtotal: number;
   total: number;
   /** Hoje (AAAA-MM-DD), para conferir as datas das parcelas. */
@@ -24,21 +26,23 @@ export async function finishPosSale(input: FinishPosSaleInput): Promise<PosSaleR
   }
 
   const hasCustomer = Boolean(input.customerId);
+  const payments = input.payments.filter(hasMethod);
   const problem =
+    getInstallmentsError({ total: input.total, installments: input.payments, today: input.today, hasCustomer, receivedCash: input.receivedCash }) ??
     getCheckoutError({
       itemsCount: input.items.length,
       subtotal: input.subtotal,
       discount: input.discount,
       shipping: input.shipping,
       total: input.total,
-      entries: input.payments,
+      entries: payments,
       hasSession: Boolean(input.sessionId),
       hasCustomer,
-    }) ?? getInstallmentsError({ total: input.total, installments: input.payments, today: input.today, hasCustomer, receivedCash: input.receivedCash });
+    });
   if (problem) throw new Error(problem);
 
-  await assertWithinCreditLimit(input.customerId, input.payments);
-  return callFinishPosSale(input);
+  await assertWithinCreditLimit(input.customerId, payments);
+  return callFinishPosSale({ ...input, payments });
 }
 
 const sumOf = (payments: SaleInstallment[], method: SaleInstallment["method"]) =>

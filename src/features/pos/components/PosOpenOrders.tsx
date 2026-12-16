@@ -37,7 +37,7 @@ export function PosOpenOrders({ sale }: { sale: PosSale }) {
   };
 
   return (
-    <section aria-label="Pedidos em aberto" className="space-y-2">
+    <section aria-label="Pedidos em aberto" className="space-y-2 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
       <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
         <ClipboardList className="h-4 w-4 text-slate-500" aria-hidden="true" />
         Pedidos em aberto {orders.length > 0 && <span className="font-normal text-slate-500">({orders.length})</span>}
@@ -49,9 +49,9 @@ export function PosOpenOrders({ sale }: { sale: PosSale }) {
         </p>
       )}
       {!query.isLoading && !query.isError && orders.length === 0 && (
-        <p className="text-xs text-slate-500">Nenhum pedido em aberto. Use "Salvar em aberto" para guardar uma venda e terminar depois.</p>
+        <p className="text-xs text-slate-500">Nenhum pedido em aberto. Use "Deixar em aberto" para guardar uma venda e terminar depois.</p>
       )}
-      <ul className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
+      <ul className="max-h-[28rem] space-y-2 overflow-y-auto pr-1 xl:max-h-none xl:min-h-0 xl:flex-1">
         {orders.map((order) => (
           <li key={order.id}>
             <OpenOrderButton order={order} current={checkout.editing?.orderId === order.id} loading={reopen.loadingId === order.id} onOpen={() => open(order)} />

@@ -1,32 +1,35 @@
 import { useState } from "react";
 
 import { toMoneyText } from "@/features/pos/pos.rules";
-import { buildShippingDetails, resolveShippingValue, restoreShipping, type CorreiosChoice } from "@/features/pos/pos.shipping.rules";
+import { buildShippingDetails, kindFor, resolveShippingValue, restoreShipping, shippingModeFor, type CorreiosChoice, type ShippingKind } from "@/features/pos/pos.shipping.rules";
 import { parseBrazilianDecimal } from "@/utils/decimal";
 
-import type { OrderShippingDetails, ShippingMode } from "@/features/orders/orders.types";
+import type { OrderShippingDetails } from "@/features/orders/orders.types";
 
-/** Frete da venda: sem frete, valor digitado, Correios (caixa + serviço) ou motoboy próprio. */
+/** Frete da venda: campo de valor (vazio = sem frete) ou outro tipo (Correios com caixa e serviço, motoboy da loja). */
 export function usePosShipping() {
-  const [mode, setModeState] = useState<ShippingMode>("none");
+  const [kind, setKindState] = useState<ShippingKind>("typed");
   const [valueText, setValueText] = useState("");
   const [correios, setCorreios] = useState<CorreiosChoice | null>(null);
+  const typed = parseBrazilianDecimal(valueText) || 0;
+  const mode = shippingModeFor(kind, typed);
 
-  function setMode(next: ShippingMode) {
-    setModeState(next);
-    if (next !== mode) {
-      setCorreios(null);
-      setValueText("");
-    }
+  function setKind(next: ShippingKind) {
+    if (next === kind) return;
+    setKindState(next);
+    setCorreios(null);
+    // Nos Correios o valor vem do serviço escolhido; nos outros, o que já foi digitado continua.
+    if (next === "correios") setValueText("");
   }
 
   return {
+    kind,
+    setKind,
     mode,
-    setMode,
     valueText,
     setValueText,
     correios,
-    value: resolveShippingValue(mode, parseBrazilianDecimal(valueText) || 0),
+    value: resolveShippingValue(mode, typed),
     details: buildShippingDetails(mode, correios),
     /** Serviço dos Correios escolhido: o preço vai para o frete (dá para mudar depois). */
     chooseCorreios: (choice: CorreiosChoice, price: number) => {
@@ -35,12 +38,12 @@ export function usePosShipping() {
     },
     load: (details: OrderShippingDetails | null | undefined, shipping: number) => {
       const restored = restoreShipping(details, shipping);
-      setModeState(restored.mode);
+      setKindState(kindFor(restored.mode));
       setCorreios(restored.correios);
-      setValueText(toMoneyText(shipping));
+      setValueText(shipping > 0 ? toMoneyText(shipping) : "");
     },
     reset: () => {
-      setModeState("none");
+      setKindState("typed");
       setCorreios(null);
       setValueText("");
     },

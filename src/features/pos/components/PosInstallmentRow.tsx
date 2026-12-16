@@ -35,7 +35,9 @@ export function PosInstallmentRow({ row, index, autoAmount, installments }: PosI
       <div className="grid grid-cols-2 gap-2 @xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_5rem_minmax(0,1.2fr)]">
         <div className="col-span-2 @xl:col-span-1">
           <label htmlFor={`${id}-method`} className={SMALL_LABEL}>Forma de pagamento</label>
-          <select id={`${id}-method`} value={row.method} onChange={(event) => installments.setMethod(row.id, event.target.value as PosPaymentMethod)} className={POS_FIELD}>
+          <select id={`${id}-method`} value={row.method ?? ""} onChange={(event) => { if (event.target.value) installments.setMethod(row.id, event.target.value as PosPaymentMethod); }}
+            className={`${POS_FIELD} ${row.method ? "" : "text-slate-400"}`}>
+            {!row.method && <option value="" disabled>Escolha a forma</option>}
             {POS_PAYMENT_METHODS.map((method) => <option key={method.value} value={method.value}>{method.label}</option>)}
           </select>
         </div>

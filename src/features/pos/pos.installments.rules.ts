@@ -6,15 +6,24 @@ export interface InstallmentRow {
   /** AAAA-MM-DD. */
   dueDate: string;
   amount: number | null;
-  method: PosPaymentMethod;
+  /** null = ainda não escolheu a forma de pagamento. */
+  method: PosPaymentMethod | null;
 }
 
-/** Parcela pronta para gravar. */
-export interface SaleInstallment {
-  method: PosPaymentMethod;
+/** Parcela com o valor já calculado (a forma pode ainda estar em branco). */
+export interface DraftInstallment {
+  method: PosPaymentMethod | null;
   amount: number;
   dueDate: string;
 }
+
+/** Parcela pronta para gravar. */
+export interface SaleInstallment extends DraftInstallment {
+  method: PosPaymentMethod;
+}
+
+/** A parcela já tem a forma de pagamento escolhida. */
+export const hasMethod = (item: DraftInstallment): item is SaleInstallment => item.method !== null;
 
 const round = (value: number) => Math.round(value * 100) / 100;
 const DAY = 86_400_000;
@@ -31,7 +40,7 @@ export function dateAfter(today: string, days: number): string {
 }
 
 /** Valores finais: o que foi digitado fica; o que falta é dividido entre as parcelas em branco (a última leva os centavos). */
-export function resolveInstallments(total: number, rows: InstallmentRow[]): SaleInstallment[] {
+export function resolveInstallments(total: number, rows: InstallmentRow[]): DraftInstallment[] {
   const typed = round(rows.reduce((sum, row) => sum + (row.amount && row.amount > 0 ? row.amount : 0), 0));
   const blanks = rows.filter((row) => row.amount === null).length;
   const left = Math.max(round(total - typed), 0);
@@ -48,7 +57,7 @@ export function resolveInstallments(total: number, rows: InstallmentRow[]): Sale
 }
 
 /** Parte da venda paga em dinheiro (o troco sai do que o cliente deu acima disso). */
-export function cashPortion(installments: SaleInstallment[]): number {
+export function cashPortion(installments: DraftInstallment[]): number {
   return round(installments.filter((item) => item.method === "cash").reduce((sum, item) => sum + item.amount, 0));
 }
 
@@ -60,7 +69,7 @@ export function calculateCashChange(received: number | null, cash: number): numb
 /** Nova parcela: mesma forma da última, 30 dias depois dela, valor em branco (divide o que falta). */
 export function nextInstallment(rows: InstallmentRow[], today: string, id: number): InstallmentRow {
   const last = rows[rows.length - 1];
-  const method = last?.method === "cash" ? "on_account" : (last?.method ?? "cash");
+  const method = last?.method === "cash" ? "on_account" : (last?.method ?? null);
   return { id, method, dueDate: dateAfter(last?.dueDate ?? today, last ? 30 : 0), amount: null };
 }
 
@@ -73,7 +82,7 @@ export function withMethod(row: InstallmentRow, method: PosPaymentMethod, today:
 
 export interface InstallmentsCheck {
   total: number;
-  installments: SaleInstallment[];
+  installments: DraftInstallment[];
   today: string;
   hasCustomer: boolean;
   /** Dinheiro que o cliente deu; null = valor exato. */
@@ -85,6 +94,7 @@ export function getInstallmentsError(check: InstallmentsCheck): string | null {
   const { installments, today } = check;
   for (const [index, item] of installments.entries()) {
     const label = installments.length > 1 ? `A parcela ${index + 1}` : "O pagamento";
+    if (!item.method) return `${label} está sem forma de pagamento. Escolha como o cliente vai pagar.`;
     if (item.amount <= 0) return `${label} está sem valor. Tire a parcela ou coloque o valor.`;
     if (item.dueDate < today) return `${label} está com uma data que já passou.`;
     if (item.method === "cash" && item.dueDate !== today) return "Dinheiro é recebido na hora: a data tem que ser hoje.";

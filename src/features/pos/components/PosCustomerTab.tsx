@@ -24,15 +24,21 @@ function InfoField({ label, value, wide = false }: { label: string; value: strin
   );
 }
 
-/** Dados do cliente escolhido, como no Bling: documento, telefone, CEP e endereço. */
+/** Dados do cliente escolhido (documento, telefone, CEP e endereço): escondidos até clicar em "Ver dados". */
 function CustomerInfo({ customer }: { customer: OrderCreateCustomer }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <details className="group">
+      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center text-sm font-medium text-blue-700 hover:underline">
+        <span className="group-open:hidden">Ver dados do cliente</span>
+        <span className="hidden group-open:inline">Esconder dados</span>
+      </summary>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
       <InfoField label="CPF ou CNPJ" value={customer.document ? formatDocument(customer.document) : null} />
       <InfoField label="Telefone" value={customer.phone} />
       <InfoField label="CEP" value={customer.zipCode} />
       <InfoField label="Endereço" value={customer.address} wide />
-    </div>
+      </div>
+    </details>
   );
 }
 
@@ -58,7 +64,7 @@ export function PosCustomerTab({ checkout, customers }: PosCustomerTabProps) {
           onEdit={edit.show}
         />
       </div>
-      {customer && <CustomerInfo customer={customer} />}
+      {customer && <CustomerInfo key={customer.id} customer={customer} />}
       <PosCustomerCredit customerId={checkout.customerId} />
       <PosQuickCustomerModal quick={quick} />
       <PosCustomerEditModal key={checkout.customerId} edit={edit} />

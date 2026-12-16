@@ -3,6 +3,7 @@ import { useState } from "react";
 import { calculateOrderTotal } from "@/features/orders/services/order-cart.service";
 import { useFinishPosSaleMutation } from "@/features/pos/hooks/pos.mutations";
 import { usePosInstallments } from "@/features/pos/hooks/usePosInstallments";
+import { hasMethod } from "@/features/pos/pos.installments.rules";
 import { resolveDiscount } from "@/features/pos/pos.rules";
 import { parseBrazilianDecimal } from "@/utils/decimal";
 import { getErrorMessage } from "@/utils/errors";
@@ -83,8 +84,9 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null, det
       today: installments.today,
       receivedCash: installments.receivedCash,
     });
-    const dueDate = payments.find((payment) => payment.method === "on_account")?.dueDate ?? null;
-    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, shipping, payments, change: installments.change, customerName, dueDate });
+    const done = payments.filter(hasMethod);
+    const dueDate = done.find((payment) => payment.method === "on_account")?.dueDate ?? null;
+    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, shipping, payments: done, change: installments.change, customerName, dueDate });
     reset();
   }
 

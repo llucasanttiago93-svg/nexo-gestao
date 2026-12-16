@@ -8,13 +8,25 @@ export interface CorreiosChoice {
   size: PackageSize;
 }
 
-/** Como o pedido chega ao cliente, na ordem dos botões. */
-export const SHIPPING_MODES: { value: ShippingMode; label: string; hint: string }[] = [
-  { value: "none", label: "Sem frete", hint: "Leva na hora ou retira na loja" },
-  { value: "manual", label: "Frete com valor", hint: "Digite quanto cobrar" },
-  { value: "correios", label: "Correios", hint: "Calcula pela caixa e pelo CEP" },
-  { value: "own_courier", label: "Motoboy próprio", hint: "Entrega da loja" },
+/** Tipo de frete escolhido na tela: valor digitado (vazio = sem frete), Correios ou motoboy da loja. */
+export type ShippingKind = "typed" | "correios" | "own_courier";
+
+export const SHIPPING_KINDS: { value: ShippingKind; label: string }[] = [
+  { value: "typed", label: "Digitar o valor" },
+  { value: "correios", label: "Calcular pelos Correios" },
+  { value: "own_courier", label: "Motoboy da loja" },
 ];
+
+/** O que fica no pedido: valor digitado vira "com valor"; campo vazio ou zero = sem frete. */
+export function shippingModeFor(kind: ShippingKind, value: number): ShippingMode {
+  if (kind === "typed") return value > 0 ? "manual" : "none";
+  return kind;
+}
+
+/** Pedido reaberto: qual tipo mostrar na tela. */
+export function kindFor(mode: ShippingMode): ShippingKind {
+  return mode === "correios" || mode === "own_courier" ? mode : "typed";
+}
 
 /** Valor do frete: sem frete é sempre zero; nunca negativo. */
 export function resolveShippingValue(mode: ShippingMode, typed: number): number {

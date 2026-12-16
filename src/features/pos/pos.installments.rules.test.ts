@@ -6,6 +6,7 @@ import {
   dateAfter,
   daysUntil,
   getInstallmentsError,
+  hasMethod,
   nextInstallment,
   resolveInstallments,
   withMethod,
@@ -67,6 +68,12 @@ describe("getInstallmentsError", () => {
     expect(check(resolveInstallments(100, [row({ dueDate: "2026-12-01" })]))).toContain("já passou");
     expect(check(resolveInstallments(100, [row({ method: "cash", dueDate: "2027-01-15" })]))).toContain("hoje");
     expect(check(resolveInstallments(100, [row({ method: "on_account", dueDate: "2027-01-15" })]), { hasCustomer: false })).toContain("cliente");
+  });
+
+  it("pede a forma de pagamento quando ficou em branco", () => {
+    expect(check(resolveInstallments(100, [row({ method: null })]))).toContain("sem forma de pagamento");
+    expect(hasMethod({ method: null, amount: 10, dueDate: today })).toBe(false);
+    expect(hasMethod({ method: "pix", amount: 10, dueDate: today })).toBe(true);
   });
 
   it("recusa dinheiro recebido menor que a parte em dinheiro", () => {

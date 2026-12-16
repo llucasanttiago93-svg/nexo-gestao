@@ -1,4 +1,5 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
+import { useFillViewportHeight } from "@/hooks/useFillViewportHeight";
 import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
 import { QuickReceiptButton } from "@/features/fiscal/components/pos-receipt/QuickReceiptButton";
 import { PosActionBar } from "@/features/pos/components/PosActionBar";
@@ -53,6 +54,8 @@ function TabContent({ sale, refs }: { sale: PosSale; refs: ReturnType<typeof use
 export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }: PosRegisterProps) {
   const sale = usePosSale(sessionId);
   const refs = usePosShortcutRefs();
+  // Do notebook para cima (1280px) a página não rola: cada parte rola por dentro e o total fica sempre à vista.
+  const { setElement, style: fillStyle } = useFillViewportHeight(1280, 32);
   usePosOrderParam({ orderId: initialOrderId, ready: Boolean(sale.dataQuery.data), open: sale.reopen.reopen, onOpened: onInitialOrderOpened });
 
   usePosShortcuts({
@@ -64,30 +67,34 @@ export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }:
   }, refs);
 
   return (
-    <div className="space-y-5">
-      <LastSale sale={sale} />
-      <PosNotices sale={sale} />
-      {sale.dataQuery.isError && (
-        <ErrorPanel title="Não foi possível carregar os produtos" error={sale.dataQuery.error} onRetry={() => void sale.dataQuery.refetch()} />
-      )}
+    <div ref={setElement} style={fillStyle} className="space-y-5 xl:flex xl:flex-col xl:gap-4 xl:space-y-0">
+      <div className="space-y-5 xl:max-h-[45%] xl:shrink-0 xl:overflow-y-auto empty:hidden">
+        <LastSale sale={sale} />
+        <PosNotices sale={sale} />
+        {sale.dataQuery.isError && (
+          <ErrorPanel title="Não foi possível carregar os produtos" error={sale.dataQuery.error} onRetry={() => void sale.dataQuery.refetch()} />
+        )}
+      </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_220px]">
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="grid divide-y divide-slate-100 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            <section className="min-w-0 space-y-4 p-4 sm:p-5">
+      <div className="grid gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_220px] xl:grid-rows-[minmax(0,1fr)]">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm xl:flex xl:min-h-0 xl:flex-col">
+          <div className="grid divide-y divide-slate-100 lg:grid-cols-2 lg:divide-x lg:divide-y-0 xl:min-h-0 xl:flex-1 xl:grid-rows-[minmax(0,1fr)]">
+            <section className="min-w-0 space-y-4 p-4 sm:p-5 xl:flex xl:min-h-0 xl:flex-col xl:gap-4 xl:space-y-0">
               <PosStepTabs value={sale.tab} onChange={sale.setTab} />
-              <TabContent sale={sale} refs={refs} />
+              <div className="xl:-mx-1 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:px-1 xl:pb-1">
+                <TabContent sale={sale} refs={refs} />
+              </div>
               <PosShortcutsHint />
             </section>
-            <section className="min-w-0 p-4 sm:p-5">
+            <section className="min-w-0 p-4 sm:p-5 xl:flex xl:min-h-0 xl:flex-col">
               <PosSummary sale={sale} />
             </section>
           </div>
-          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 lg:sticky lg:bottom-0">
+          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 xl:shrink-0 xl:py-4">
             <PosActionBar sale={sale} />
           </div>
         </div>
-        <aside className={`${POS_CARD} xl:self-start`}>
+        <aside className={`${POS_CARD} xl:flex xl:min-h-0 xl:flex-col`}>
           <PosOpenOrders sale={sale} />
         </aside>
       </div>

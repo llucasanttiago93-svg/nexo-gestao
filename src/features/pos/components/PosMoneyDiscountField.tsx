@@ -12,7 +12,12 @@ interface PosMoneyDiscountFieldProps {
   inputRef?: Ref<HTMLInputElement>;
 }
 
-/** Campo de desconto com o botão para trocar entre R$ e %. */
+const MODES: { value: DiscountMode; label: string; title: string }[] = [
+  { value: "value", label: "R$", title: "Desconto em reais" },
+  { value: "percent", label: "%", title: "Desconto em porcentagem" },
+];
+
+/** Campo de desconto com os dois botões à vista: R$ (já marcado) e %. */
 export function PosMoneyDiscountField({ id, label, value, mode, onChange, onToggleMode, inputRef }: PosMoneyDiscountFieldProps) {
   return (
     <div className="min-w-0">
@@ -21,10 +26,15 @@ export function PosMoneyDiscountField({ id, label, value, mode, onChange, onTogg
         <input id={id} ref={inputRef} inputMode="decimal" placeholder={mode === "value" ? "0,00" : "0"} value={value}
           onChange={(event) => onChange(event.target.value)}
           className="h-11 w-full min-w-0 rounded-l-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
-        <button type="button" onClick={onToggleMode} title="Trocar entre R$ e %"
-          className="h-11 w-12 shrink-0 rounded-r-lg border border-l-0 border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700 hover:bg-slate-100">
-          {mode === "value" ? "R$" : "%"}
-        </button>
+        {MODES.map((option, index) => {
+          const active = option.value === mode;
+          return (
+            <button key={option.value} type="button" aria-pressed={active} title={option.title} onClick={() => { if (!active) onToggleMode(); }}
+              className={`h-11 w-10 shrink-0 border border-l-0 border-slate-200 text-sm font-semibold transition ${index === MODES.length - 1 ? "rounded-r-lg" : ""} ${active ? "bg-blue-600 text-white" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}`}>
+              {option.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

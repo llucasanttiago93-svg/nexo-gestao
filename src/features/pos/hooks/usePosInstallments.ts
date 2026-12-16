@@ -12,12 +12,12 @@ export interface InstallmentRowState {
   id: number;
   dueDate: string;
   amountText: string;
-  method: PosPaymentMethod;
+  method: PosPaymentMethod | null;
 }
 
 const toAmount = (text: string) => (text.trim() === "" ? null : parseBrazilianDecimal(text) || 0);
 const toRule = (row: InstallmentRowState): InstallmentRow => ({ ...row, amount: toAmount(row.amountText) });
-const firstRow = (today: string): InstallmentRowState[] => [{ id: 1, dueDate: today, amountText: "", method: "cash" }];
+const firstRow = (today: string): InstallmentRowState[] => [{ id: 1, dueDate: today, amountText: "", method: null }];
 
 /** Parcelas como no Bling (Forma de pagamento, Valor, Dias e Data), o dinheiro recebido e o troco. */
 export function usePosInstallments(total: number) {

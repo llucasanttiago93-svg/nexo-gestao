@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildShippingDetails, resolveShippingValue, restoreShipping } from "@/features/pos/pos.shipping.rules";
+import { buildShippingDetails, kindFor, resolveShippingValue, restoreShipping, shippingModeFor } from "@/features/pos/pos.shipping.rules";
 
 const size = { weightKg: 0.5, widthCm: 11, heightCm: 2, lengthCm: 16 };
 const sedex = { serviceCode: "03220", serviceName: "SEDEX", size };
@@ -16,6 +16,20 @@ describe("frete do PDV", () => {
     expect(buildShippingDetails("correios", sedex)).toEqual({ mode: "correios", serviceCode: "03220", serviceName: "SEDEX", ...size });
     expect(buildShippingDetails("own_courier", sedex).serviceCode).toBeNull();
     expect(buildShippingDetails("own_courier", sedex).weightKg).toBeNull();
+  });
+
+  it("valor digitado: vazio é sem frete, com valor é frete com valor", () => {
+    expect(shippingModeFor("typed", 0)).toBe("none");
+    expect(shippingModeFor("typed", 12)).toBe("manual");
+    expect(shippingModeFor("correios", 0)).toBe("correios");
+    expect(shippingModeFor("own_courier", 10)).toBe("own_courier");
+  });
+
+  it("pedido reaberto mostra o tipo certo de frete", () => {
+    expect(kindFor("none")).toBe("typed");
+    expect(kindFor("manual")).toBe("typed");
+    expect(kindFor("correios")).toBe("correios");
+    expect(kindFor("own_courier")).toBe("own_courier");
   });
 
   it("pedido reaberto volta o frete que tinha", () => {

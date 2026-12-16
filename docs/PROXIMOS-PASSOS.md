@@ -3,7 +3,18 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
-## Continuar daqui (16/12/2026, noite): situação ao finalizar, parcelas e cliente
+## Continuar daqui (16/12/2026, fim da noite): PDV sem rolar a página
+
+Sem migração nova (a próxima continua sendo a **059**).
+- Do notebook para cima (1280px), o PDV ocupa a tela inteira e a página não rola. Rolam por dentro a aba da esquerda,
+  os itens da venda e os pedidos em aberto, e o total na barra de baixo fica sempre à vista
+  (`src/hooks/useFillViewportHeight.ts`). Abaixo de 1280px a página rola normalmente.
+- Frete: um campo vazio (vazio = sem frete) e, ao lado, "Tipo de frete": Digitar o valor, Calcular pelos Correios ou Motoboy da loja.
+- Desconto: botões R$ (já marcado) e % à vista.
+- Parcela começa sem forma de pagamento ("Escolha a forma"). "Recebido em dinheiro" e troco só aparecem com parcela em dinheiro.
+- Aba Cliente: os dados ficam escondidos até clicar em "Ver dados do cliente".
+
+## 16/12/2026, noite: situação ao finalizar, parcelas e cliente
 
 **058 rodada e código publicado.** Falta o Lucas testar no site.
 - "Finalizar venda" abre a janela para escolher a situação: Concluído, Em processamento ou Enviado (com entrega já vem

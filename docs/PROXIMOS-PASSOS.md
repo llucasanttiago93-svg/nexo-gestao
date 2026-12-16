@@ -5,7 +5,7 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 
 ## Continuar daqui (16/12/2026): PDV passo a passo e pedido em aberto
 
-Feito no código (ainda **não** enviado para a `main`: o site quebra o PDV sem a 056):
+Feito e publicado (16/12/2026; a 056 já rodou). **Falta o Lucas testar no site:**
 - **PDV com 3 abas** (Produto Alt+Z, Cliente Alt+C, Pagamento Alt+B). Itens e total sempre à vista ao lado.
   Pagamento passo a passo: 1) entrega (retira na loja ou frete digitado/Correios), 2) clicar na forma de pagamento
   (só os campos dela aparecem; "Trocar" volta), desconto num link (F4). O botão principal anda um passo por vez.
@@ -18,7 +18,6 @@ Feito no código (ainda **não** enviado para a `main`: o site quebra o PDV sem 
   Ao mudar, os preços passam a ser os de hoje; parcelas da conta a receber são repartidas no novo total.
   Testes novos no `npm run test:db` (grupo "Pedido em aberto (056)"), ainda não rodados.
 
-**Ordem para publicar:** 1) rodar a 056 no SQL Editor; 2) enviar o código para a `main`; 3) Lucas testa.
 Próxima migração: **057**. Os itens 2 a 6 da lista abaixo continuam valendo (declaração de conteúdo é o próximo).
 
 ## Fim do dia 15/12/2026

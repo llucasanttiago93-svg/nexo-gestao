@@ -41,8 +41,8 @@ export function GlobalSearch() {
       <button type="button" onClick={search.show} title="Buscar no sistema (Ctrl+K)"
         className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 text-sm text-[var(--color-text-secondary)] hover:bg-slate-50">
         <Search size={16} />
-        <span className="hidden sm:inline">Buscar</span>
-        <kbd className="hidden rounded border border-slate-200 px-1 text-[10px] md:inline">Ctrl K</kbd>
+        <span className="hidden sm:inline lg:hidden xl:inline">Buscar</span>
+        <kbd className="hidden rounded border border-slate-200 px-1 text-[10px] md:inline lg:hidden 2xl:inline">Ctrl K</kbd>
       </button>
       {search.open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 p-4 pt-[10vh]" onClick={search.close}>

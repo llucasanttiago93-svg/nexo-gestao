@@ -7,10 +7,12 @@ import { useNavigation } from "@/components/layout/useNavigation";
 
 const ITEM = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50";
 
-/** Avatar do usuário com o menu da conta (assinatura, histórico...) e o botão de sair. */
+/** Nome do usuário no canto direito: abre Equipe, Configurações, Assinatura, Histórico e Sair. */
 export function UserMenu() {
   const user = useCurrentUserDisplay();
-  const { account } = useNavigation();
+  const { footer, account } = useNavigation();
+  // Equipe e Configurações primeiro; depois assinatura, histórico...
+  const items = [...footer, ...account];
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -27,7 +29,7 @@ export function UserMenu() {
           {user.initials}
         </span>
 
-        <span className="hidden max-w-[180px] text-left lg:block">
+        <span className="hidden max-w-[160px] text-left xl:block">
           <span className="block truncate text-sm font-semibold leading-5 text-[var(--color-text-primary)]">
             {user.name}
           </span>
@@ -45,9 +47,9 @@ export function UserMenu() {
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
 
-            {account.length > 0 && (
+            {items.length > 0 && (
               <div className="border-b border-slate-100 py-1">
-                {account.map((item) => {
+                {items.map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link key={item.to} to={item.to} onClick={close} className={ITEM}>

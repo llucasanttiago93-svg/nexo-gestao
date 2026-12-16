@@ -1,8 +1,8 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
-import { useNavigation } from "@/components/layout/useNavigation";
+import { useActivePath, useNavigation } from "@/components/layout/useNavigation";
 
-import { findActivePath, type NavigationItem } from "@/app/navigation";
+import type { NavigationItem } from "@/app/navigation";
 
 interface NavigationListProps {
   /** Chamado ao clicar num item (no celular, fecha o menu). */
@@ -35,14 +35,6 @@ function NavigationLink({ item, active, onNavigate, compact }: NavigationLinkPro
       {!compact && <span className="flex-1 truncate text-left">{item.label}</span>}
     </NavLink>
   );
-}
-
-/** Caminho do item destacado, considerando o menu todo (principal, rodapé e menu do usuário). */
-function useActivePath() {
-  const { pathname } = useLocation();
-  const { sections, footer, account } = useNavigation();
-  const paths = [...sections.flatMap((section) => section.items), ...footer, ...account].map((item) => item.to);
-  return findActivePath(pathname, paths);
 }
 
 /** Itens do menu principal, agrupados por seção. */

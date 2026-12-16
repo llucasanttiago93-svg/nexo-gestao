@@ -1,5 +1,8 @@
+import { useLocation } from "react-router-dom";
+
 import {
   ACCOUNT_NAVIGATION,
+  findActivePath,
   FOOTER_NAVIGATION,
   MAIN_NAVIGATION,
   MOBILE_TAB_PATHS,
@@ -33,4 +36,12 @@ export function useNavigation() {
     account: ACCOUNT_NAVIGATION.filter(isVisible),
     tabs,
   };
+}
+
+/** Caminho do item destacado, considerando o menu todo (principal, equipe/configurações e menu do usuário). */
+export function useActivePath() {
+  const { pathname } = useLocation();
+  const { sections, footer, account } = useNavigation();
+  const paths = [...sections.flatMap((section) => section.items), ...footer, ...account].map((item) => item.to);
+  return findActivePath(pathname, paths);
 }

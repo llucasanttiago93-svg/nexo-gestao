@@ -4,8 +4,6 @@ import { BackLink } from "@/components/layout/BackLink";
 import { Header } from "@/components/layout/Header";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { useStoredState } from "@/hooks/useStoredState";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -15,7 +13,6 @@ interface AppLayoutProps {
 
 export function AppLayout({ children, currentPage }: AppLayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useStoredState("nexo:menu-recolhido", false);
 
   useEffect(() => {
     document.title = currentPage ? `${currentPage} · Nexo` : "Nexo Gestão";
@@ -24,10 +21,6 @@ export function AppLayout({ children, currentPage }: AppLayoutProps) {
   return (
     <div className="min-h-dvh bg-[var(--color-background)]">
       <div className="flex min-h-dvh">
-        <div className="contents print:hidden">
-          <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
-        </div>
-
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="contents print:hidden">
             <Header onMenuClick={() => setMobileMenuOpen(true)} />

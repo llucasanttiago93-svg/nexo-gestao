@@ -47,7 +47,7 @@ export interface NavigationSection {
   items: NavigationItem[];
 }
 
-/** Menu principal, usado na barra lateral (computador) e no menu do celular. Agrupado como no dia a dia da loja. */
+/** Menu principal: no alto da tela (computador, como no Bling) e na gaveta do celular. Agrupado como no dia a dia da loja. */
 export const MAIN_NAVIGATION: NavigationSection[] = [
   { items: [{ to: "/dashboard", label: "Visão geral", icon: LayoutDashboard, module: "dashboard" }] },
   {
@@ -99,13 +99,13 @@ export function findActivePath(pathname: string, paths: string[]): string | null
   return matches.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
-/** Itens fixos no rodapé do menu. */
+/** Equipe e configurações: no menu do nome do usuário (computador) e no fim da gaveta (celular). */
 export const FOOTER_NAVIGATION: NavigationItem[] = [
   { to: "/users", label: "Equipe", icon: UserCog, module: "users", permission: "users.view" },
   { to: "/settings", label: "Configurações", icon: Settings, permission: "settings.view" },
 ];
 
-/** Usados de vez em quando: ficam no menu do usuário (canto de cima), para o menu lateral caber na tela. */
+/** Usados de vez em quando: ficam no menu do nome do usuário, no canto de cima. */
 export const ACCOUNT_NAVIGATION: NavigationItem[] = [
   { to: "/subscription", label: "Assinatura", icon: CreditCard },
   { to: "/activity", label: "Histórico", icon: History, permission: "settings.view" },

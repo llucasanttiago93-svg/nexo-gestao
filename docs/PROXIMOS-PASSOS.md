@@ -3,7 +3,16 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
-## Continuar daqui (16/12/2026, fim da noite): PDV sem rolar a página
+## Continuar daqui (16/12/2026, fim da noite): menu no alto da tela
+
+- Computador e notebook (a partir de 1024px): o menu lateral saiu. O menu fica no alto, como no Bling
+  (`src/components/layout/TopMenu.tsx`): Visão geral, Vendas, Cadastros, Estoque e compras e Financeiro abrem
+  uma lista ao clicar. No nome do usuário (canto direito): Equipe, Configurações, Assinatura, Histórico,
+  Erros do sistema e Sair.
+- Celular e tablet: continuam o menu de gaveta e a barra de baixo.
+- O cabeçalho perdeu o fundo embaçado (ele prendia as janelas e listas abertas dentro dele).
+
+## 16/12/2026, fim da noite: PDV sem rolar a página
 
 Sem migração nova (a próxima continua sendo a **059**).
 - Do notebook para cima (1280px), o PDV ocupa a tela inteira e a página não rola. Rolam por dentro a aba da esquerda,

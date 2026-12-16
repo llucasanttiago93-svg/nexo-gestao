@@ -115,7 +115,7 @@ Edge Function: `npx supabase functions deploy <nome> --project-ref ymhxyscxpfwhh
 ```
 src/
 ├── app/                 → App, providers, rotas (routes.tsx), "Voltar" das telas (page-parents.ts), menu (navigation.ts)
-├── components/layout/   → estrutura da aplicação (Sidebar, Header...)
+├── components/layout/   → estrutura da aplicação (Header, TopMenu no alto, menu do celular...)
 ├── components/ui/       → componentes visuais genéricos (Button, Modal...), sem regra de negócio
 ├── hooks/               → hooks genéricos, sem regra de negócio
 ├── lib/                 → clientes de bibliotecas (supabase, queryClient)

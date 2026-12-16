@@ -8,7 +8,7 @@ Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAU
 - PDV com o caixa aberto desde outro dia (passou da meia-noite): janela "Fechar e abrir um novo" ou "Manter o caixa
   aberto" (vale até o fim do dia; no seguinte pergunta de novo). A faixa do caixa fica amarela. Regra em
   `pos.session.rules.ts`. Abrir caixa: campo de troco pode ficar vazio.
-- Ideia para depois: mostrar o mesmo aviso no Novo pedido e na Visão geral.
+- O mesmo aviso aparece no Novo pedido (`PosStaleSessionGuard`), com fechar e abrir o de hoje ali mesmo. "Manter aberto" vale para as duas telas.
 
 ## 16/12/2026, fim da noite: menu no alto da tela
 

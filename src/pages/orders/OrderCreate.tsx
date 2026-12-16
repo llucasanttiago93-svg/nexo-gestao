@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { OrderCreateForm } from "@/features/orders/components/order-create/OrderCreateForm";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
+import { PosStaleSessionGuard } from "@/features/pos/components/session/PosStaleSessionGuard";
 
 export function OrderCreate() {
   const navigate = useNavigate();
@@ -34,5 +35,11 @@ export function OrderCreate() {
     );
   }
 
-  return <OrderCreateForm data={data} onCancel={goBack} />;
+  return (
+    <>
+      {/* Caixa aberto desde outro dia: o mesmo aviso do PDV (fechar e abrir um novo, ou manter). */}
+      <PosStaleSessionGuard />
+      <OrderCreateForm data={data} onCancel={goBack} />
+    </>
+  );
 }

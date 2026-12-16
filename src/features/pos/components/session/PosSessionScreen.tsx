@@ -24,7 +24,7 @@ export function PosSessionScreen({ initialOrderId, onInitialOrderOpened }: PosSe
   const movementType = pos.dialog === "withdrawal" || pos.dialog === "supply" ? pos.dialog : null;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 xl:space-y-3">
       <PosSessionBar
         session={pos.session}
         summary={summary}

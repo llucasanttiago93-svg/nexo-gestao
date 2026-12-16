@@ -12,7 +12,7 @@ interface PosSessionBarProps {
   onClose: () => void;
 }
 
-const BASE = "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium";
+const BASE = "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium xl:h-8 xl:px-2.5";
 const BUTTON = `${BASE} border-slate-200 bg-white text-slate-700 hover:bg-slate-50`;
 // Cores próprias, sem misturar com as do BUTTON (senão o fundo branco ganha e o texto branco some).
 const CLOSE_BUTTON = `${BASE} border-slate-900 bg-slate-900 text-white hover:bg-slate-800`;
@@ -23,8 +23,9 @@ export function PosSessionBar({ session, summary, onWithdrawal, onSupply, onClos
   const since = new Date(session.openedAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-green-200 bg-green-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-green-900">
+    <div className="flex flex-col gap-3 rounded-xl border border-green-200 bg-green-50/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between xl:py-2">
+      <p className="min-w-0 text-sm text-green-900">
+        <span className="hidden text-base font-bold text-slate-900 xl:inline">PDV · </span>
         <span className="font-semibold">Caixa aberto</span> desde {since}
         {summary && (
           <span className="text-green-800">
@@ -32,7 +33,7 @@ export function PosSessionBar({ session, summary, onWithdrawal, onSupply, onClos
           </span>
         )}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex shrink-0 flex-wrap gap-2">
         <button type="button" onClick={onSupply} className={BUTTON} title="Colocar mais troco na gaveta">
           <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />
           Reforço de troco

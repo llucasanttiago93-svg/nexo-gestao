@@ -15,7 +15,7 @@ export function useFillViewportHeight(minWidth: number, bottomGap: number) {
     const measure = () => {
       if (!media.matches) return setHeight(null);
       const top = element.getBoundingClientRect().top + window.scrollY;
-      setHeight(Math.max(Math.floor(window.innerHeight - top - bottomGap), 420));
+      setHeight(Math.max(Math.floor(window.innerHeight - top - bottomGap), 320));
     };
     measure();
     // O que fica acima (avisos, barra do caixa) pode mudar de tamanho: mede de novo.

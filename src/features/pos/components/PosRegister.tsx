@@ -90,7 +90,7 @@ export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }:
               <PosSummary sale={sale} />
             </section>
           </div>
-          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 xl:shrink-0 xl:py-4">
+          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 xl:shrink-0 xl:py-3">
             <PosActionBar sale={sale} />
           </div>
         </div>

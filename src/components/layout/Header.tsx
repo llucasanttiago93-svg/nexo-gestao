@@ -12,7 +12,7 @@ interface HeaderProps {
 
 export function Header({ onMenuClick }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 pt-[env(safe-area-inset-top)] sm:px-6">
+    <header className="sticky top-0 z-40 flex h-16 shrink-0 lg:h-14 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-surface)] px-4 pt-[env(safe-area-inset-top)] sm:px-6">
       <div className="flex min-w-0 items-center gap-3 lg:gap-2">
         <button
           type="button"

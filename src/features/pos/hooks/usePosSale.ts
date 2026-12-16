@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
 import { usePosCart } from "@/features/pos/hooks/usePosCart";
 import { usePosCheckout } from "@/features/pos/hooks/usePosCheckout";
+import { usePosProductPicker } from "@/features/pos/hooks/usePosProductPicker";
 import { usePosReopen } from "@/features/pos/hooks/usePosReopen";
 import { usePosSaleDetails } from "@/features/pos/hooks/usePosSaleDetails";
 import { usePosSaveOpen } from "@/features/pos/hooks/usePosSaveOpen";
@@ -22,6 +23,7 @@ export function usePosSale(sessionId: string) {
   // Pedido reaberto: o que ele já tirou do estoque volta a contar como disponível.
   const products = useMemo(() => withReservedStock(rawProducts, reserved), [rawProducts, reserved]);
   const cart = usePosCart(products);
+  const picker = usePosProductPicker(cart);
   const checkout = usePosCheckout(cart, sessionId, details);
   const saveOpen = usePosSaveOpen(cart, checkout);
   const reopen = usePosReopen({ products: rawProducts, checkout, loadCart: cart.load });
@@ -46,6 +48,7 @@ export function usePosSale(sessionId: string) {
     dataQuery,
     customers,
     cart,
+    picker,
     checkout,
     saveOpen: { ...saveOpen, save: () => void saveOpen.save().then(backToStart) },
     reopen: { ...reopen, reopen: (orderId: string) => { setTab("product"); void reopen.reopen(orderId); } },

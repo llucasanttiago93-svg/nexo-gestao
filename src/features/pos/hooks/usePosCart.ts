@@ -43,7 +43,8 @@ export function usePosCart(products: PosProduct[]) {
     results,
     warning,
     setTerm,
-    addProduct: (product: PosProduct) => addProduct(product),
+    /** Sem quantidade: 1 (ou a do "3*código"). */
+    addProduct: (product: PosProduct, quantity?: number) => addProduct(product, quantity),
     quantityHint: scan.quantity > 1 ? scan.quantity : null,
     /** Enter na busca: adiciona o primeiro resultado (leitor de código de barras). */
     addFirstResult: () => {

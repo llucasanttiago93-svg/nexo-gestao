@@ -109,10 +109,10 @@ BEGIN
 
     v_base := trunc(v_order.total / v_count, 2);
     UPDATE public.accounts_receivable_installments i
-    SET amount = CASE WHEN n.position = v_count THEN v_order.total - v_base * (v_count - 1) ELSE v_base END,
+    SET amount = CASE WHEN n.line_number = v_count THEN v_order.total - v_base * (v_count - 1) ELSE v_base END,
         updated_at = now()
     FROM (
-        SELECT id, row_number() OVER (ORDER BY installment_number, due_date) AS position
+        SELECT id, row_number() OVER (ORDER BY installment_number, due_date) AS line_number
         FROM public.accounts_receivable_installments
         WHERE receivable_id = v_receivable_id
     ) n

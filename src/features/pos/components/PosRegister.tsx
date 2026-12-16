@@ -7,7 +7,7 @@ import { PosNextSteps } from "@/features/pos/components/PosNextSteps";
 import { PosNotices } from "@/features/pos/components/PosNotices";
 import { PosOpenOrders } from "@/features/pos/components/PosOpenOrders";
 import { PosPaymentTab } from "@/features/pos/components/PosPaymentTab";
-import { PosProductSearch } from "@/features/pos/components/PosProductSearch";
+import { PosProductTab } from "@/features/pos/components/PosProductTab";
 import { PosSaleDone } from "@/features/pos/components/PosSaleDone";
 import { PosShortcutsHint } from "@/features/pos/components/PosShortcutsHint";
 import { PosStepTabs } from "@/features/pos/components/PosStepTabs";
@@ -49,10 +49,7 @@ function TabContent({ sale, refs }: { sale: PosSale; refs: ReturnType<typeof use
     const customerZip = sale.customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
     return <PosPaymentTab checkout={checkout} items={cart.items} customerZip={customerZip} discountRef={refs.discountRef} />;
   }
-  return (
-    <PosProductSearch term={cart.term} results={cart.results} warning={cart.warning} onTermChange={cart.setTerm}
-      onSubmit={cart.addFirstResult} onPick={cart.addProduct} inputRef={refs.searchRef} quantityHint={cart.quantityHint} />
-  );
+  return <PosProductTab cart={cart} picker={sale.picker} searchRef={refs.searchRef} />;
 }
 
 /** Caixa aberto: abas (produto, cliente, pagamento), itens e totais, pedidos em aberto ao lado. */

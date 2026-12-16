@@ -36,7 +36,7 @@ export function PosProductSearch({ term, results, warning, onTermChange, onSubmi
             autoFocus
             value={term}
             onChange={(event) => onTermChange(event.target.value)}
-            placeholder="Buscar produto ou passar o código de barras (F2)"
+            placeholder="Nome, código ou código de barras (F2)"
             aria-label="Buscar produto"
             className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-3 text-base text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
@@ -45,9 +45,6 @@ export function PosProductSearch({ term, results, warning, onTermChange, onSubmi
 
       {quantityHint && <p className="mt-2 text-sm text-blue-700">Vão entrar {quantityHint} unidades do produto escolhido.</p>}
       {warning && <p role="alert" className="mt-2 text-sm text-amber-700">{warning}</p>}
-      {!term && !warning && (
-        <p className="mt-2 text-xs text-slate-400">Dica: digite 3*código para lançar 3 unidades de uma vez.</p>
-      )}
 
       {results.length > 0 && (
         <ul className="absolute inset-x-0 top-14 z-20 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">

@@ -25,7 +25,7 @@ export function PosStepTabs({ value, onChange }: PosStepTabsProps) {
           >
             <span className={`hidden h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs sm:inline-flex ${active ? "bg-white/25" : "bg-slate-200"}`}>{index + 1}</span>
             <span className="truncate">{tab.label}</span>
-            <span className={`hidden text-xs font-normal xl:inline ${active ? "text-green-100" : "text-slate-400"}`}>({tab.key})</span>
+            <span className={`hidden text-xs font-normal 2xl:inline ${active ? "text-green-100" : "text-slate-400"}`}>({tab.key})</span>
           </button>
         );
       })}

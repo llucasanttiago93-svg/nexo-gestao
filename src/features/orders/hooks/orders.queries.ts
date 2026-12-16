@@ -7,6 +7,7 @@ import {
   getOrderDetails,
   getOrders,
 } from "@/features/orders/services/orders.read.service";
+import { getEditableOpenOrders } from "@/features/orders/services/orders.open.service";
 import { getCustomerOrderHistory } from "@/features/orders/services/orders.history.service";
 
 import type { GetOrdersParams } from "@/features/orders/orders.types";
@@ -48,5 +49,13 @@ export function useCustomerOrderHistoryQuery(customerId: string | undefined) {
     queryKey: ordersQueryKeys.customerHistory(customerId ?? ""),
     queryFn: () => getCustomerOrderHistory(customerId as string),
     enabled: Boolean(customerId),
+  });
+}
+
+/** Pedidos em aberto sem nada recebido (para reabrir no PDV). */
+export function useEditableOpenOrdersQuery() {
+  return useQuery({
+    queryKey: ordersQueryKeys.editableOpen(),
+    queryFn: getEditableOpenOrders,
   });
 }

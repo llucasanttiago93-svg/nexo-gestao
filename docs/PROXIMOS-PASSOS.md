@@ -3,7 +3,25 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
-## Continuar daqui (fim do dia 15/12/2026)
+## Continuar daqui (16/12/2026): PDV passo a passo e pedido em aberto
+
+Feito no código (ainda **não** enviado para a `main`: o site quebra o PDV sem a 056):
+- **PDV com 3 abas** (Produto Alt+Z, Cliente Alt+C, Pagamento Alt+B). Itens e total sempre à vista ao lado.
+  Pagamento passo a passo: 1) entrega (retira na loja ou frete digitado/Correios), 2) clicar na forma de pagamento
+  (só os campos dela aparecem; "Trocar" volta), desconto num link (F4). O botão principal anda um passo por vez.
+- **Salvar em aberto** (pedido do WhatsApp): estoque sai na hora; lista "Pedidos em aberto" ao lado do PDV
+  para reabrir, mudar tudo, salvar de novo ou finalizar (recebe no mesmo pedido).
+- Tela do pedido em aberto: **Editar pedido** (`/orders/:id/edit`, mesmo formulário do Novo pedido) e **Abrir no PDV**.
+- Venda com frete finalizada no PDV mostra "Agora, prepare o envio": nota fiscal (se precisar) e etiqueta.
+- Migração **056** (`056_open_orders.sql`): `save_open_order` e `finish_pos_sale` com `p_order_id` e `p_sales_channel`.
+  Só muda pedido em aberto/confirmado sem pagamento, sem nota emitida, sem etiqueta ativa e sem devolução.
+  Ao mudar, os preços passam a ser os de hoje; parcelas da conta a receber são repartidas no novo total.
+  Testes novos no `npm run test:db` (grupo "Pedido em aberto (056)"), ainda não rodados.
+
+**Ordem para publicar:** 1) rodar a 056 no SQL Editor; 2) enviar o código para a `main`; 3) Lucas testa.
+Próxima migração: **057**. Os itens 2 a 6 da lista abaixo continuam valendo (declaração de conteúdo é o próximo).
+
+## Fim do dia 15/12/2026
 
 **Teste completo feito pelo Lucas na Liveno (15/12):** pedido → NF-e de teste (homologação, nº 1 série 777, autorizada)
 → etiqueta real dos Correios (AP910057239BR, PAC) → PDF da etiqueta → etiqueta cancelada. Tudo funcionou.

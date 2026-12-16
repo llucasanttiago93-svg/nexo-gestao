@@ -262,6 +262,65 @@ group = "PDV e caixa";
 }
 
 // ------------------------------------------------------------------
+group = "Pedido em aberto (056)";
+{
+  const A = await product("Batom", { price: 30, initial: 10 });
+  const B = await product("Rímel", { price: 25, initial: 10 });
+  const items = (list) => list.map(([productId, quantity]) => ({ productId, quantity }));
+  const receivableTotal = async (orderId) => {
+    const { data } = await sb.from("accounts_receivable").select("total_amount, accounts_receivable_installments(amount)").eq("order_id", orderId).single();
+    return { total: Number(data.total_amount), parts: data.accounts_receivable_installments.reduce((sum, i) => sum + Number(i.amount), 0) };
+  };
+
+  await step("Salvar em aberto tira do estoque; mudar devolve os antigos e tira os novos", async () => {
+    const c = await customer();
+    const saved = await call("save_open_order", { p_order_id: null, p_customer_id: c, p_items: items([[A.id, 2]]), p_discount: 0, p_shipping: 10, p_notes: null, p_sales_channel: "whatsapp", p_payment_method: "pix" });
+    eq("estoque A depois de salvar", await stock(A.id), 8);
+    await call("save_open_order", { p_order_id: saved.order_id, p_customer_id: c, p_items: items([[A.id, 1], [B.id, 3]]), p_discount: 5, p_shipping: 12, p_notes: "mudou", p_sales_channel: null, p_payment_method: null });
+    eq("estoque A depois de mudar", await stock(A.id), 9);
+    eq("estoque B depois de mudar", await stock(B.id), 7);
+    const o = await row("orders", "total, status, sales_channel, payment_method", saved.order_id);
+    eq("total", o.total, 30 + 75 - 5 + 12);
+    if (o.status !== "pending" || o.sales_channel !== "whatsapp" || o.payment_method !== "pix") throw new Error(JSON.stringify(o));
+    const r = await receivableTotal(saved.order_id);
+    eq("conta a receber", r.total, 112);
+    eq("parcelas", r.parts, 112);
+    return "estoque e conta a receber acompanharam (112)";
+  });
+
+  await step("Pedido em aberto finalizado no PDV vira o mesmo pedido, pago", async () => {
+    const c = await customer();
+    const saved = await call("save_open_order", { p_order_id: null, p_customer_id: c, p_items: items([[A.id, 1]]), p_discount: 0, p_shipping: 0, p_notes: null, p_sales_channel: "whatsapp", p_payment_method: null });
+    const s = await openSession();
+    const r = await call("finish_pos_sale", { p_session_id: s, p_items: items([[A.id, 2]]), p_payments: [{ method: "pix", amount: 60 }], p_customer_id: c, p_discount: 0, p_notes: null, p_due_date: null, p_shipping: 0, p_order_id: saved.order_id, p_sales_channel: null });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    if (r.order_id !== saved.order_id) throw new Error("criou outro pedido");
+    const o = await row("orders", "status, payment_status, total, sales_channel", saved.order_id);
+    if (o.status !== "completed" || o.payment_status !== "paid" || o.sales_channel !== "whatsapp") throw new Error(JSON.stringify(o));
+    eq("total", o.total, 60);
+    return "mesmo número, concluído e pago, canal mantido";
+  });
+
+  await step("Pedido que já recebeu não pode ser mudado", async () => {
+    const c = await customer();
+    const s = await openSession();
+    const done = await sale(s, [[A.id, 1]], [["pix", 30]], c);
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    const msg = await fails("mudar pago", "save_open_order", { p_order_id: done, p_customer_id: c, p_items: items([[A.id, 1]]), p_discount: 0, p_shipping: 0, p_notes: null, p_sales_channel: null, p_payment_method: null });
+    return "recusado: " + msg.slice(0, 60);
+  });
+
+  await step("Mudar pedido acima do estoque é recusado e nada muda", async () => {
+    const c = await customer();
+    const before = await stock(B.id);
+    const saved = await call("save_open_order", { p_order_id: null, p_customer_id: c, p_items: items([[B.id, 1]]), p_discount: 0, p_shipping: 0, p_notes: null, p_sales_channel: null, p_payment_method: null });
+    await fails("acima do estoque", "save_open_order", { p_order_id: saved.order_id, p_customer_id: c, p_items: items([[B.id, before + 5]]), p_discount: 0, p_shipping: 0, p_notes: null, p_sales_channel: null, p_payment_method: null });
+    eq("estoque B", await stock(B.id), before - 1);
+    return "recusado, estoque igual ao do pedido salvo";
+  });
+}
+
+// ------------------------------------------------------------------
 group = "Kits";
 {
   const A = await product("Óleo", { initial: 4 });

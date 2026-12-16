@@ -107,3 +107,23 @@ export interface OrderCreateData {
   customers: OrderCreateCustomer[];
   products: OrderCreateProduct[];
 }
+/** Pedido em aberto para salvar: sem orderId cria um novo; com orderId grava de novo o que existe. */
+export interface SaveOpenOrderParams {
+  orderId: string | null;
+  /** Vazio = "Consumidor final". */
+  customerId: string | null;
+  items: { productId: string; quantity: number }[];
+  discount: number;
+  shipping: number;
+  notes: string | null;
+  /** Onde foi a venda (WhatsApp, loja...); null mantém o que estava. */
+  salesChannel: string | null;
+  /** Forma de pagamento combinada (Pix, cartão...); null mantém a que estava. */
+  paymentMethod?: string | null;
+}
+
+export interface SavedOpenOrder {
+  orderId: string;
+  orderNumber: number;
+  total: number;
+}

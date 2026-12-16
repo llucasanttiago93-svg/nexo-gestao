@@ -2,12 +2,12 @@ import { useState } from "react";
 
 import { calculateOrderTotal } from "@/features/orders/services/order-cart.service";
 import { useFinishPosSaleMutation } from "@/features/pos/hooks/pos.mutations";
-import { ON_ACCOUNT_DEFAULT_DAYS } from "@/features/pos/pos.constants";
-import { addDaysIso, hasOnAccount, resolveDiscount, resolvePaymentRows, settlePayments } from "@/features/pos/pos.rules";
+import { hasOnAccount, resolveDiscount, resolvePaymentRows, settlePayments } from "@/features/pos/pos.rules";
 import { parseBrazilianDecimal } from "@/utils/decimal";
 import { getErrorMessage } from "@/utils/errors";
 
 import type { OrderCreateItem } from "@/features/orders/orders.types";
+import type { PosSaleDetails } from "@/features/pos/hooks/usePosSaleDetails";
 import type { PosPaymentMethod, PosSaleResult } from "@/features/pos/pos.types";
 
 interface CheckoutCart {
@@ -38,52 +38,53 @@ export interface CompletedSale extends PosSaleResult {
   dueDate: string | null;
 }
 
-/** Cliente, frete, observação e vencimento do fiado da venda atual. */
-function useSaleDetails() {
-  const [customerId, setCustomerId] = useState("");
-  const [shippingText, setShippingText] = useState("");
-  const [notes, setNotes] = useState("");
-  const [dueDate, setDueDate] = useState(() => addDaysIso(new Date(), ON_ACCOUNT_DEFAULT_DAYS));
-  return {
-    customerId, setCustomerId, notes, setNotes, dueDate, setDueDate,
-    shippingText, setShippingText,
-    /** Frete escolhido no "Calcular frete". */
-    chooseShipping: (value: number) => setShippingText(value > 0 ? value.toFixed(2).replace(".", ",") : ""),
-    reset: () => {
-      setCustomerId("");
-      setShippingText("");
-      setNotes("");
-      setDueDate(addDaysIso(new Date(), ON_ACCOUNT_DEFAULT_DAYS));
-    },
-  };
-}
-
 const FIRST_ROW: PaymentRowState[] = [{ id: 1, method: "cash", amountText: "" }];
 
-/** Linhas de pagamento: uma forma só ou o pagamento dividido. */
-function usePaymentRows() {
+/** Linhas de pagamento: uma forma só ou o pagamento dividido. Escolher uma forma passa para os campos dela. */
+function usePaymentRows(details: PosSaleDetails) {
   const [rows, setRows] = useState<PaymentRowState[]>(FIRST_ROW);
+  const updateRow = (id: number, patch: Partial<PaymentRowState>) =>
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
   return {
     rows,
-    setRows,
-    updateRow: (id: number, patch: Partial<PaymentRowState>) =>
-      setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row))),
-    addRow: () =>
-      setRows((current) => [...current, { id: Date.now(), method: current.some((row) => row.method === "cash") ? "pix" : "cash", amountText: "" }]),
+    resetRows: () => setRows(FIRST_ROW),
+    updateRow,
+    /** Clicar numa forma (ou Alt+1..6) escolhe e mostra só os campos dela. */
+    setMethod: (method: PosPaymentMethod) => {
+      setRows((current) => [{ ...current[0], method, amountText: "" }]);
+      details.setMethodChosen(true);
+      details.setPaymentStep("method");
+    },
+    /** Volta para a lista de formas de pagamento (uma forma só de novo). */
+    changeMethod: () => {
+      setRows(FIRST_ROW);
+      details.setMethodChosen(false);
+    },
+    addRow: () => {
+      setRows((current) => [...current, { id: Date.now(), method: current.some((row) => row.method === "cash") ? "pix" : "cash", amountText: "" }]);
+      details.setMethodChosen(true);
+    },
     removeRow: (id: number) => setRows((current) => (current.length > 1 ? current.filter((row) => row.id !== id) : current)),
   };
 }
 
-/** Pagamento (uma ou várias formas), cliente, desconto e a finalização da venda. */
-export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
-  const mutation = useFinishPosSaleMutation();
-  const { rows, setRows, updateRow, addRow, removeRow } = usePaymentRows();
-  const details = useSaleDetails();
+/** Desconto digitado em R$ ou %. */
+function useDiscount(subtotal: number) {
   const [discountText, setDiscountText] = useState("");
   const [discountMode, setDiscountMode] = useState<"value" | "percent">("value");
+  const discount = resolveDiscount(subtotal, parseBrazilianDecimal(discountText) || 0, discountMode);
+  return { discountText, setDiscountText, discountMode, setDiscountMode, discount };
+}
+
+/** Pagamento (uma ou várias formas), desconto, totais e a finalização da venda. */
+export function usePosCheckout(cart: CheckoutCart, sessionId: string | null, details: PosSaleDetails) {
+  const mutation = useFinishPosSaleMutation();
+  const { resetRows, ...payment } = usePaymentRows(details);
+  const { rows } = payment;
+  const discountState = useDiscount(cart.subtotal);
   const [lastSale, setLastSale] = useState<CompletedSale | null>(null);
 
-  const discount = resolveDiscount(cart.subtotal, parseBrazilianDecimal(discountText) || 0, discountMode);
+  const { discount } = discountState;
   const shipping = Math.max(parseBrazilianDecimal(details.shippingText) || 0, 0);
   const total = calculateOrderTotal(cart.subtotal, discount, shipping);
   const entries = resolvePaymentRows(total, rows.map((row) => ({ method: row.method, amount: toAmount(row.amountText) })));
@@ -92,42 +93,45 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
 
   function reset() {
     cart.clear();
-    setRows(FIRST_ROW);
-    setDiscountText("");
+    resetRows();
+    discountState.setDiscountText("");
+    discountState.setDiscountMode("value");
     details.reset();
+    mutation.reset();
   }
 
   async function finish(customerName: string | null) {
     if (!sessionId) return;
+    const dueDate = onAccount ? details.dueDate : null;
     const sale = await mutation.mutateAsync({
       sessionId,
+      orderId: details.editing?.orderId ?? null,
+      salesChannel: details.salesChannel || null,
       items: cart.items.map(({ productId, quantity }) => ({ productId, quantity })),
       entries,
       customerId: details.customerId || null,
       discount,
       shipping,
       notes: details.notes.trim() || null,
-      dueDate: onAccount ? details.dueDate : null,
+      dueDate,
       subtotal: cart.subtotal,
       total,
     });
-    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, shipping, payments: settlement.payments, change: settlement.change, customerName, dueDate: onAccount ? details.dueDate : null });
+    setLastSale({ ...sale, items: cart.items, subtotal: cart.subtotal, discount, shipping, payments: settlement.payments, change: settlement.change, customerName, dueDate });
     reset();
   }
 
   return {
-    rows,
-    setMethod: (method: PosPaymentMethod) => updateRow(rows[0].id, { method }),
-    updateRow,
-    addRow,
-    removeRow,
+    ...payment,
     ...details,
+    ...discountState,
     onAccount,
-    discountText, setDiscountText, discountMode, setDiscountMode, discount, shipping,
+    shipping,
     total,
     remaining: settlement.remaining,
     change: settlement.change,
-    finish: (customerName: string | null) => finish(customerName).catch(() => undefined),
+    /** true = venda finalizada; o erro aparece em `error`. */
+    finish: (customerName: string | null) => finish(customerName).then(() => true, () => false),
     isFinishing: mutation.isPending,
     error: mutation.error ? getErrorMessage(mutation.error, "Não foi possível finalizar a venda.") : null,
     clearError: () => mutation.reset(),
@@ -136,3 +140,5 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null) {
     cancelSale: reset,
   };
 }
+
+export type PosCheckout = ReturnType<typeof usePosCheckout>;

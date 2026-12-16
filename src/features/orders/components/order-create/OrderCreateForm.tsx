@@ -3,30 +3,39 @@ import { CustomerSection } from "@/features/orders/components/order-create/Custo
 import { OrderInfoSection } from "@/features/orders/components/order-create/OrderInfoSection";
 import { OrderSummaryPanel } from "@/features/orders/components/order-create/OrderSummaryPanel";
 import { ProductsSection } from "@/features/orders/components/order-create/ProductsSection";
-import { useOrderCreateForm } from "@/features/orders/hooks/useOrderCreateForm";
+import { useOrderCreateForm, type OrderEditTarget } from "@/features/orders/hooks/useOrderCreateForm";
 
 import type { OrderCreateData } from "@/features/orders/orders.types";
 
 interface OrderCreateFormProps {
   data: OrderCreateData;
   onCancel: () => void;
+  /** Pedido em aberto a editar (a tela abre preenchida e salva no mesmo pedido). */
+  edit?: OrderEditTarget;
 }
 
-export function OrderCreateForm({ data, onCancel }: OrderCreateFormProps) {
-  const form = useOrderCreateForm(data.products);
+function headerText(form: { isCopy: boolean; editingNumber: number | null }) {
+  if (form.editingNumber !== null) {
+    return { title: `Editar pedido #${form.editingNumber}`, description: "Mude o que precisar e salve. O estoque e a conta a receber acompanham." };
+  }
+  if (form.isCopy) return { title: "Repetir pedido", description: "Mesmo cliente e produtos do pedido anterior, com o preço de hoje. Confira e salve." };
+  return { title: "Novo pedido", description: "Escolha o cliente e os produtos; o estoque baixa ao salvar." };
+}
+
+export function OrderCreateForm({ data, onCancel, edit }: OrderCreateFormProps) {
+  const form = useOrderCreateForm(data.products, edit);
+  const header = headerText(form);
 
   return (
     <form onSubmit={form.handleSubmit} className="space-y-5 sm:space-y-6">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
-            {form.isCopy ? "Repetir pedido" : "Novo pedido"}
+            {header.title}
           </h1>
 
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            {form.isCopy
-              ? "Mesmo cliente e produtos do pedido anterior, com o preço de hoje. Confira e salve."
-              : "Escolha o cliente e os produtos; o estoque baixa ao salvar."}
+            {header.description}
           </p>
           {form.copyWarnings.length > 0 && (
             <ul role="alert" className="mt-3 list-disc rounded-lg bg-amber-50 py-2 pl-8 pr-3 text-sm text-amber-800">

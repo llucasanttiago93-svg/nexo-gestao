@@ -33,3 +33,20 @@ export function parseStatusFilter(value: string | null): OrderStatusFilter {
   if (value === "pending") return "open";
   return ORDER_STATUS_TABS.find((tab) => tab.value === value)?.value ?? "open";
 }
+
+/**
+ * Pedido em aberto que ainda dá para mudar (produtos, cliente, frete...) ou reabrir no PDV:
+ * em aberto ou confirmado e sem nada recebido. O banco confere de novo (nota, etiqueta, devolução).
+ */
+export function canEditOpenOrder(order: Pick<Order, "status" | "paymentStatus">): boolean {
+  return (order.status === "pending" || order.status === "confirmed") && order.paymentStatus === "pending";
+}
+
+/** Motivo para não salvar o pedido em aberto, ou null se está tudo certo. */
+export function getOpenOrderError(check: { itemsCount: number; subtotal: number; discount: number; shipping: number }): string | null {
+  if (check.itemsCount === 0) return "Adicione pelo menos um produto.";
+  if (check.discount < 0) return "O desconto não pode ser negativo.";
+  if (check.discount > check.subtotal) return "O desconto não pode ser maior que o subtotal.";
+  if (check.shipping < 0) return "O frete não pode ser negativo.";
+  return null;
+}

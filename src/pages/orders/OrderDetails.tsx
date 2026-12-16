@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { OrderDetailsHeader } from "@/features/orders/components/order-details/OrderDetailsHeader";
 import { OrderDocumentActions } from "@/features/orders/components/order-details/OrderDocumentActions";
 import { OrderFinancialSummary } from "@/features/orders/components/order-details/OrderFinancialSummary";
+import { OrderOpenActions } from "@/features/orders/components/order-details/OrderOpenActions";
 import { OrderItemsSection } from "@/features/orders/components/order-details/OrderItemsSection";
 import { OrderSidebar } from "@/features/orders/components/order-details/OrderSidebar";
 import { useOrderDetailsQuery } from "@/features/orders/hooks/orders.queries";
@@ -73,6 +74,7 @@ export function OrderDetails() {
         </div>
 
         <div className="space-y-5">
+          <OrderOpenActions order={order} />
           <OrderDocumentActions order={order} />
           <OrderSidebar order={order} />
           {canAccess("finance") && (

@@ -15,6 +15,9 @@ export const ordersQueryKeys = {
   customerHistory: (customerId: string) =>
     [...ordersQueryKeys.all, "customer-history", customerId] as const,
 
+  editableOpen: () =>
+    [...ordersQueryKeys.all, "editable-open"] as const,
+
   createData: () =>
     [...ordersQueryKeys.all, "create-data"] as const,
 };

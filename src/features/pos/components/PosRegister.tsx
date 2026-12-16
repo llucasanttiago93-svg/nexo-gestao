@@ -1,82 +1,95 @@
 import { ErrorPanel } from "@/components/ui/ErrorPanel";
 import { PixChargeButton } from "@/features/pix/components/PixChargeButton";
 import { QuickReceiptButton } from "@/features/fiscal/components/pos-receipt/QuickReceiptButton";
-import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
-import { PosCart } from "@/features/pos/components/PosCart";
-import { PosCheckoutPanel } from "@/features/pos/components/PosCheckoutPanel";
+import { PosActionBar } from "@/features/pos/components/PosActionBar";
+import { PosCustomerTab } from "@/features/pos/components/PosCustomerTab";
+import { PosNextSteps } from "@/features/pos/components/PosNextSteps";
+import { PosNotices } from "@/features/pos/components/PosNotices";
+import { PosOpenOrders } from "@/features/pos/components/PosOpenOrders";
+import { PosPaymentTab } from "@/features/pos/components/PosPaymentTab";
 import { PosProductSearch } from "@/features/pos/components/PosProductSearch";
 import { PosSaleDone } from "@/features/pos/components/PosSaleDone";
 import { PosShortcutsHint } from "@/features/pos/components/PosShortcutsHint";
-import { usePosCart } from "@/features/pos/hooks/usePosCart";
-import { usePosCheckout } from "@/features/pos/hooks/usePosCheckout";
+import { PosStepTabs } from "@/features/pos/components/PosStepTabs";
+import { PosSummary } from "@/features/pos/components/PosSummary";
+import { POS_CARD } from "@/features/pos/components/pos.styles";
+import { usePosOrderParam } from "@/features/pos/hooks/usePosOrderParam";
+import { usePosSale, type PosSale } from "@/features/pos/hooks/usePosSale";
 import { usePosShortcutRefs, usePosShortcuts } from "@/features/pos/hooks/usePosShortcuts";
 import { useModuleAccess } from "@/features/subscription/hooks/useModuleAccess";
 
-const CARD = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5";
+interface PosRegisterProps {
+  sessionId: string;
+  /** Pedido em aberto para abrir já no caixa (vindo da tela do pedido). */
+  initialOrderId: string | null;
+  onInitialOrderOpened: () => void;
+}
 
-/** Área de venda do caixa aberto: busca, carrinho, pagamento e o aviso da última venda. */
-export function PosRegister({ sessionId }: { sessionId: string }) {
-  const dataQuery = useOrderCreateDataQuery();
-  const customers = dataQuery.data?.customers ?? [];
-  const cart = usePosCart(dataQuery.data?.products ?? []);
-  const checkout = usePosCheckout(cart, sessionId);
+/** Última venda: recibo, nota de balcão, Pix e, se vai entregar, o passo a passo do envio. */
+function LastSale({ sale }: { sale: PosSale }) {
   const { canAccess } = useModuleAccess();
+  const lastSale = sale.checkout.lastSale;
+  if (!lastSale) return null;
+  return (
+    <div className="space-y-3">
+      <PosSaleDone sale={lastSale} onNewSale={sale.checkout.dismissLastSale} />
+      <div className="flex flex-wrap gap-2">
+        {canAccess("invoices") && lastSale.shipping === 0 && <QuickReceiptButton key={lastSale.orderId} orderId={lastSale.orderId} />}
+        <PixChargeButton amount={lastSale.total} reference={`PDV${lastSale.orderNumber}`} title={`Venda #${lastSale.orderNumber}`} />
+      </div>
+      {lastSale.shipping > 0 && <PosNextSteps key={lastSale.orderId} orderId={lastSale.orderId} />}
+    </div>
+  );
+}
+
+function TabContent({ sale, refs }: { sale: PosSale; refs: ReturnType<typeof usePosShortcutRefs> }) {
+  const { cart, checkout } = sale;
+  if (sale.tab === "customer") return <PosCustomerTab checkout={checkout} customers={sale.customers} />;
+  if (sale.tab === "payment") {
+    const customerZip = sale.customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
+    return <PosPaymentTab checkout={checkout} items={cart.items} customerZip={customerZip} discountRef={refs.discountRef} />;
+  }
+  return (
+    <PosProductSearch term={cart.term} results={cart.results} warning={cart.warning} onTermChange={cart.setTerm}
+      onSubmit={cart.addFirstResult} onPick={cart.addProduct} inputRef={refs.searchRef} quantityHint={cart.quantityHint} />
+  );
+}
+
+/** Caixa aberto: abas (produto, cliente, pagamento), itens e totais, pedidos em aberto ao lado. */
+export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }: PosRegisterProps) {
+  const sale = usePosSale(sessionId);
   const refs = usePosShortcutRefs();
-  const canSell = cart.items.length > 0 && !checkout.isFinishing;
+  usePosOrderParam({ orderId: initialOrderId, ready: Boolean(sale.dataQuery.data), open: sale.reopen.reopen, onOpened: onInitialOrderOpened });
 
-  const finish = () => {
-    if (!canSell) return;
-    const customer = customers.find((item) => item.id === checkout.customerId);
-    void checkout.finish(customer?.name ?? null);
-  };
-
-  usePosShortcuts({ enabled: true, onFinish: finish, onMethod: checkout.setMethod, onClearSearch: cart.clearSearch }, refs);
-
-  const lastSale = checkout.lastSale;
+  usePosShortcuts({
+    enabled: true,
+    onFinish: sale.advance,
+    onMethod: (method) => { sale.setTab("payment"); sale.checkout.setMethod(method); },
+    onClearSearch: sale.cart.clearSearch,
+    onTab: sale.setTab,
+    onDiscount: () => { sale.setTab("payment"); sale.checkout.setPaymentStep("method"); sale.checkout.setDiscountOpen(true); },
+  }, refs);
 
   return (
     <div className="space-y-5">
-      {lastSale && (
-        <div className="space-y-3">
-          <PosSaleDone sale={lastSale} onNewSale={checkout.dismissLastSale} />
-          <div className="flex flex-wrap gap-2">
-            {canAccess("invoices") && <QuickReceiptButton key={lastSale.orderId} orderId={lastSale.orderId} />}
-            <PixChargeButton amount={lastSale.total} reference={`PDV${lastSale.orderNumber}`} title={`Venda #${lastSale.orderNumber}`} />
-          </div>
-        </div>
+      <LastSale sale={sale} />
+      <PosNotices sale={sale} />
+      {sale.dataQuery.isError && (
+        <ErrorPanel title="Não foi possível carregar os produtos" error={sale.dataQuery.error} onRetry={() => void sale.dataQuery.refetch()} />
       )}
 
-      {dataQuery.isError && (
-        <ErrorPanel title="Não foi possível carregar os produtos" error={dataQuery.error} onRetry={() => void dataQuery.refetch()} />
-      )}
-
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
-        <section className={`${CARD} space-y-4`}>
-          <PosProductSearch
-            term={cart.term}
-            results={cart.results}
-            warning={cart.warning}
-            onTermChange={cart.setTerm}
-            onSubmit={cart.addFirstResult}
-            onPick={cart.addProduct}
-            inputRef={refs.searchRef}
-            quantityHint={cart.quantityHint}
-          />
-          <PosCart items={cart.items} stockOf={cart.stockOf} onQuantityChange={cart.changeQuantity} onRemove={cart.removeItem} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_240px]">
+        <section className={`${POS_CARD} space-y-4`}>
+          <PosStepTabs value={sale.tab} onChange={sale.setTab} />
+          <TabContent sale={sale} refs={refs} />
           <PosShortcutsHint />
         </section>
-
-        <aside className={`${CARD} lg:sticky lg:top-4 lg:self-start`}>
-          <PosCheckoutPanel
-            checkout={checkout}
-            subtotal={cart.subtotal}
-            items={cart.items}
-            hasItems={cart.items.length > 0}
-            canSell={canSell}
-            customers={customers}
-            discountRef={refs.discountRef}
-            onFinish={finish}
-          />
+        <section className={`${POS_CARD} flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start`}>
+          <PosSummary sale={sale} />
+          <PosActionBar sale={sale} />
+        </section>
+        <aside className={`${POS_CARD} lg:col-span-2 xl:col-span-1`}>
+          <PosOpenOrders sale={sale} />
         </aside>
       </div>
     </div>

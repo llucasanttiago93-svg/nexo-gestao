@@ -7,7 +7,13 @@ import { PosSessionBar } from "@/features/pos/components/session/PosSessionBar";
 import { usePosSession } from "@/features/pos/hooks/usePosSession";
 
 /** Frente de caixa: pede para abrir o caixa e, com ele aberto, mostra a venda e as ações do caixa. */
-export function PosSessionScreen() {
+interface PosSessionScreenProps {
+  /** Pedido em aberto para abrir no caixa (link "Abrir no PDV"). */
+  initialOrderId: string | null;
+  onInitialOrderOpened: () => void;
+}
+
+export function PosSessionScreen({ initialOrderId, onInitialOrderOpened }: PosSessionScreenProps) {
   const pos = usePosSession();
 
   if (pos.isLoading) return <p className="text-sm text-slate-500">Carregando o caixa...</p>;
@@ -26,7 +32,7 @@ export function PosSessionScreen() {
         onSupply={() => pos.openDialog("supply")}
         onClose={() => pos.openDialog("close")}
       />
-      <PosRegister key={pos.session.id} sessionId={pos.session.id} />
+      <PosRegister key={pos.session.id} sessionId={pos.session.id} initialOrderId={initialOrderId} onInitialOrderOpened={onInitialOrderOpened} />
       <PosMovementModal type={movementType} error={pos.error} isSaving={pos.isSaving} onSave={pos.recordMovement} onClose={pos.closeDialog} />
       <PosCloseSessionModal
         open={pos.dialog === "close"}

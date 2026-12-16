@@ -61,5 +61,11 @@ export function usePosCart(products: PosProduct[]) {
       setItems([]);
       setWarning(null);
     },
+    /** Pedido reaberto: o carrinho vem pronto. */
+    load: (next: OrderCreateItem[]) => {
+      setItems(next);
+      setTerm("");
+      setWarning(null);
+    },
   };
 }

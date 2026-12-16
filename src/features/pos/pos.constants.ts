@@ -1,4 +1,11 @@
-import type { PosPaymentMethod } from "@/features/pos/pos.types";
+import type { PosPaymentMethod, PosTab } from "@/features/pos/pos.types";
+
+/** Abas da venda: produto, cliente e pagamento (atalhos como no Bling). */
+export const POS_TABS: { value: PosTab; label: string; key: string }[] = [
+  { value: "product", label: "Produto", key: "Alt+Z" },
+  { value: "customer", label: "Cliente", key: "Alt+C" },
+  { value: "payment", label: "Pagamento", key: "Alt+B" },
+];
 
 export const POS_PAYMENT_METHODS: { value: PosPaymentMethod; label: string; key: string }[] = [
   { value: "cash", label: "Dinheiro", key: "Alt+1" },
@@ -24,6 +31,7 @@ export const ON_ACCOUNT_DEFAULT_DAYS = 30;
 
 /** Atalhos de teclado do caixa (aparecem na tela para quem quiser usar). */
 export const POS_SHORTCUTS: { key: string; label: string }[] = [
+  { key: "Alt+Z/C/B", label: "Produto, cliente, pagamento" },
   { key: "F2", label: "Buscar produto" },
   { key: "F4", label: "Desconto" },
   { key: "Alt+1 a 6", label: "Forma de pagamento" },

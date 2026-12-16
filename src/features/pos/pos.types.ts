@@ -1,6 +1,9 @@
 /** on_account = fiado: o cliente paga depois (fica em aberto na conta a receber dele). */
 export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other" | "on_account" | "customer_credit";
 
+/** Abas da venda no caixa, na ordem do atendimento. */
+export type PosTab = "product" | "customer" | "payment";
+
 /** Produto disponível para venda no caixa. */
 export interface PosProduct {
   id: string;
@@ -30,6 +33,10 @@ export interface PosSaleInput {
   notes: string | null;
   /** Vencimento do fiado (AAAA-MM-DD); null sem fiado. */
   dueDate: string | null;
+  /** Pedido em aberto reaberto no PDV; null = venda nova. */
+  orderId: string | null;
+  /** Onde foi a venda; null = loja física. */
+  salesChannel: string | null;
 }
 
 export interface PosSaleResult {

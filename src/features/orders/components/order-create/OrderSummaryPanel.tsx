@@ -13,6 +13,11 @@ interface OrderSummaryPanelProps {
   onCancel: () => void;
 }
 
+function submitLabel(form: OrderCreateForm): string {
+  if (form.editingNumber !== null) return form.isSubmitting ? "Salvando..." : "Salvar mudanças";
+  return form.isSubmitting ? "Criando pedido..." : "Criar pedido";
+}
+
 /** Coluna lateral: subtotal, desconto, frete, total e botões. */
 export function OrderSummaryPanel({ form, customerZip, onCancel }: OrderSummaryPanelProps) {
   const { formatCurrency, currencySymbol: symbol } = useSettings();
@@ -35,7 +40,7 @@ export function OrderSummaryPanel({ form, customerZip, onCancel }: OrderSummaryP
 
         {form.errorMessage && (
           <div className="mb-3 rounded-lg border border-red-100 bg-red-50 p-3">
-            <p className="text-sm font-medium text-red-800">Não foi possível criar o pedido</p>
+            <p className="text-sm font-medium text-red-800">Não foi possível salvar o pedido</p>
             <p className="mt-1 text-xs leading-5 text-red-700">{form.errorMessage}</p>
           </div>
         )}
@@ -55,7 +60,7 @@ export function OrderSummaryPanel({ form, customerZip, onCancel }: OrderSummaryP
             disabled={!form.canSubmit || form.isSubmitting}
             className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[var(--color-primary)] px-4 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {form.isSubmitting ? "Criando pedido..." : "Criar pedido"}
+            {submitLabel(form)}
           </button>
 
           <button

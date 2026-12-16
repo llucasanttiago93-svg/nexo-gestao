@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canChargeOrder, getStatusChangeWarning, parseStatusFilter } from "@/features/orders/orders.rules";
+import { canChargeOrder, canEditOpenOrder, getOpenOrderError, getStatusChangeWarning, parseStatusFilter } from "@/features/orders/orders.rules";
 
 describe("cobrar pedido por PIX", () => {
   it("cobra pedido ativo que ainda não foi pago", () => {
@@ -43,5 +43,33 @@ describe("situação vinda do link da lista de pedidos", () => {
   it("aceita as abas da tela", () => {
     expect(parseStatusFilter("shipped")).toBe("shipped");
     expect(parseStatusFilter("all")).toBe("all");
+  });
+});
+
+describe("canEditOpenOrder", () => {
+  it("deixa mudar pedido em aberto ou confirmado sem nada recebido", () => {
+    expect(canEditOpenOrder({ status: "pending", paymentStatus: "pending" })).toBe(true);
+    expect(canEditOpenOrder({ status: "confirmed", paymentStatus: "pending" })).toBe(true);
+  });
+
+  it("não deixa mudar pedido que já recebeu, saiu ou foi cancelado", () => {
+    expect(canEditOpenOrder({ status: "pending", paymentStatus: "partially_paid" })).toBe(false);
+    expect(canEditOpenOrder({ status: "processing", paymentStatus: "pending" })).toBe(false);
+    expect(canEditOpenOrder({ status: "completed", paymentStatus: "paid" })).toBe(false);
+    expect(canEditOpenOrder({ status: "cancelled", paymentStatus: "pending" })).toBe(false);
+  });
+});
+
+describe("getOpenOrderError", () => {
+  const ok = { itemsCount: 2, subtotal: 100, discount: 10, shipping: 20 };
+
+  it("aceita pedido com produto e valores certos", () => {
+    expect(getOpenOrderError(ok)).toBeNull();
+  });
+
+  it("recusa pedido sem produto, desconto acima do subtotal ou frete negativo", () => {
+    expect(getOpenOrderError({ ...ok, itemsCount: 0 })).toContain("produto");
+    expect(getOpenOrderError({ ...ok, discount: 150 })).toContain("desconto");
+    expect(getOpenOrderError({ ...ok, shipping: -1 })).toContain("frete");
   });
 });

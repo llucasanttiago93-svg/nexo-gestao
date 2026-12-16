@@ -26,6 +26,7 @@ import { Invoices } from "@/pages/invoices/Invoices";
 import { InvoiceClosing } from "@/pages/invoices/InvoiceClosing";
 import { InvoiceSettings } from "@/pages/invoices/InvoiceSettings";
 import { OrderCreate } from "@/pages/orders/OrderCreate";
+import { OrderEdit } from "@/pages/orders/OrderEdit";
 import { OrderDetails } from "@/pages/orders/OrderDetails";
 import { Orders } from "@/pages/orders/Orders";
 import { ProductCreate } from "@/pages/products/ProductCreate";
@@ -86,6 +87,7 @@ export const protectedRoutes: ProtectedAppRoute[] = [
   { path: "/pos/sessions", title: "Caixas fechados", module: "pos", permission: "orders.view", element: <PosSessions /> },
   { path: "/orders", title: "Pedidos", module: "orders", permission: "orders.view", element: <Orders /> },
   { path: "/orders/new", title: "Novo pedido", module: "orders", permission: "orders.create", element: <OrderCreate /> },
+  { path: "/orders/:id/edit", title: "Editar pedido", module: "orders", permission: "orders.edit", element: <OrderEdit /> },
   { path: "/orders/:id", title: "Detalhes do pedido", module: "orders", permission: "orders.view", element: <OrderDetails /> },
 
   { path: "/invoices", title: "Notas fiscais", module: "invoices", permission: "invoices.view", element: <Invoices /> },

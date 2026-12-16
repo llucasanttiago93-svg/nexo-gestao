@@ -1,43 +1,53 @@
 import { useState } from "react";
 
+import { POS_FIELD } from "@/features/pos/components/pos.styles";
 import { FreightQuote } from "@/features/shipping/components/freight-quote/FreightQuote";
 
-import type { usePosCheckout } from "@/features/pos/hooks/usePosCheckout";
 import type { OrderCreateItem } from "@/features/orders/orders.types";
+import type { PosCheckout } from "@/features/pos/hooks/usePosCheckout";
 
 interface PosShippingFieldProps {
-  checkout: ReturnType<typeof usePosCheckout>;
+  checkout: PosCheckout;
   items: OrderCreateItem[];
   /** CEP do cliente escolhido. */
   customerZip: string;
 }
 
-const FIELD = "h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+const OPTION = "h-11 rounded-lg border px-3 text-sm font-medium transition";
 
-/** Venda para entregar: frete digitado ou calculado pelos Correios. Fechado, a venda é levada na hora. */
+/** Primeiro passo do pagamento: retira na loja (segue direto) ou entregar (frete digitado ou calculado pelos Correios). */
 export function PosShippingField({ checkout, items, customerZip }: PosShippingFieldProps) {
-  const [open, setOpen] = useState(false);
-  const showing = open || checkout.shipping > 0;
+  const [chosen, setChosen] = useState(false);
+  const delivering = chosen || checkout.shipping > 0;
 
-  if (!showing) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="text-sm font-medium text-blue-700 hover:underline">
-        + Vai entregar? Adicionar frete
-      </button>
-    );
-  }
+  const pickup = () => {
+    checkout.setShippingText("");
+    setChosen(false);
+    // Retirada não tem mais nada a preencher: segue direto para a forma de pagamento.
+    checkout.setPaymentStep("method");
+  };
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label htmlFor="pos-shipping" className="block text-sm font-medium text-slate-700">Frete</label>
-        <button type="button" onClick={() => { checkout.setShippingText(""); setOpen(false); }} className="text-xs font-medium text-slate-500 hover:text-red-700">
-          Tirar frete
+    <fieldset aria-label="Entrega" className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" aria-pressed={!delivering} onClick={pickup}
+          className={`${OPTION} ${!delivering ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+          Retira na loja
+        </button>
+        <button type="button" aria-pressed={delivering} onClick={() => setChosen(true)}
+          className={`${OPTION} ${delivering ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+          Entregar (frete)
         </button>
       </div>
-      <input id="pos-shipping" inputMode="decimal" placeholder="0,00" value={checkout.shippingText}
-        onChange={(event) => checkout.setShippingText(event.target.value)} className={FIELD} />
-      <FreightQuote key={customerZip} customerZip={customerZip} lines={items} onChoose={checkout.chooseShipping} />
-    </div>
+
+      {delivering && (
+        <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+          <label htmlFor="pos-shipping" className="block text-sm font-medium text-slate-700">Valor do frete (R$)</label>
+          <input id="pos-shipping" inputMode="decimal" placeholder="0,00" value={checkout.shippingText}
+            onChange={(event) => checkout.setShippingText(event.target.value)} className={POS_FIELD} />
+          <FreightQuote key={customerZip} customerZip={customerZip} lines={items} onChoose={checkout.chooseShipping} />
+        </div>
+      )}
+    </fieldset>
   );
 }

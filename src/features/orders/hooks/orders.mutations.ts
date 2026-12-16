@@ -8,6 +8,7 @@ import {
   updateOrderPaymentStatus,
   updateOrderStatus,
 } from "@/features/orders/services/orders.write.service";
+import { saveOpenOrder } from "@/features/orders/services/orders.open.service";
 
 import type {
   OrderStatus,
@@ -43,6 +44,14 @@ export function useCreateOrderMutation() {
   return useMutation({
     mutationFn: createOrder,
     onSuccess: () => invalidateSequentially(AFTER_CREATE_KEYS),
+  });
+}
+
+/** Salvar pedido em aberto mexe nos mesmos lugares que criar um pedido (e no estoque dos produtos trocados). */
+export function useSaveOpenOrderMutation() {
+  return useMutation({
+    mutationFn: saveOpenOrder,
+    onSuccess: () => invalidateSequentially([...AFTER_CREATE_KEYS, ["inventory"]]),
   });
 }
 

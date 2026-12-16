@@ -17,6 +17,7 @@ const PAGE_PARENTS: [pattern: string, parent: PageParent][] = [
   ["/products/stock-count", { to: "/inventory", label: "Estoque" }],
   ["/products/:id/edit", { to: "/products", label: "Produtos" }],
   ["/orders/new", { to: "/orders", label: "Pedidos" }],
+  ["/orders/:id/edit", { to: "/orders", label: "Pedidos" }],
   ["/orders/:id", { to: "/orders", label: "Pedidos" }],
   ["/invoices/settings", { to: "/invoices", label: "Notas fiscais" }],
   ["/invoices/closing", { to: "/invoices", label: "Notas fiscais" }],

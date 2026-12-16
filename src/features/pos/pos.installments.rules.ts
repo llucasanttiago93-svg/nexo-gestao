@@ -7,7 +7,6 @@ export interface InstallmentRow {
   dueDate: string;
   amount: number | null;
   method: PosPaymentMethod;
-  notes: string;
 }
 
 /** Parcela pronta para gravar. */
@@ -15,7 +14,6 @@ export interface SaleInstallment {
   method: PosPaymentMethod;
   amount: number;
   dueDate: string;
-  notes: string;
 }
 
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -45,7 +43,7 @@ export function resolveInstallments(total: number, rows: InstallmentRow[]): Sale
       blankIndex += 1;
       amount = blankIndex === blanks ? round(left - share * (blanks - 1)) : share;
     }
-    return { method: row.method, amount: round(amount), dueDate: row.dueDate, notes: row.notes.trim() };
+    return { method: row.method, amount: round(amount), dueDate: row.dueDate };
   });
 }
 
@@ -63,7 +61,7 @@ export function calculateCashChange(received: number | null, cash: number): numb
 export function nextInstallment(rows: InstallmentRow[], today: string, id: number): InstallmentRow {
   const last = rows[rows.length - 1];
   const method = last?.method === "cash" ? "on_account" : (last?.method ?? "cash");
-  return { id, method, dueDate: dateAfter(last?.dueDate ?? today, last ? 30 : 0), amount: null, notes: "" };
+  return { id, method, dueDate: dateAfter(last?.dueDate ?? today, last ? 30 : 0), amount: null };
 }
 
 /** Trocar a forma da parcela: dinheiro é hoje; fiado que estava para hoje vai para daqui a 30 dias. */

@@ -13,14 +13,13 @@ export interface InstallmentRowState {
   dueDate: string;
   amountText: string;
   method: PosPaymentMethod;
-  notes: string;
 }
 
 const toAmount = (text: string) => (text.trim() === "" ? null : parseBrazilianDecimal(text) || 0);
 const toRule = (row: InstallmentRowState): InstallmentRow => ({ ...row, amount: toAmount(row.amountText) });
-const firstRow = (today: string): InstallmentRowState[] => [{ id: 1, dueDate: today, amountText: "", method: "cash", notes: "" }];
+const firstRow = (today: string): InstallmentRowState[] => [{ id: 1, dueDate: today, amountText: "", method: "cash" }];
 
-/** Parcelas como no Bling (Dias, Data, Valor, Forma, Observação), o dinheiro recebido e o troco. */
+/** Parcelas como no Bling (Forma de pagamento, Valor, Dias e Data), o dinheiro recebido e o troco. */
 export function usePosInstallments(total: number) {
   const today = todayIso();
   const [rows, setRows] = useState<InstallmentRowState[]>(() => firstRow(today));
@@ -44,7 +43,6 @@ export function usePosInstallments(total: number) {
     setDays: (id: number, text: string) => update(id, (row) => ({ ...row, dueDate: dateAfter(today, Math.max(Number(text) || 0, 0)) })),
     setDate: (id: number, dueDate: string) => update(id, (row) => ({ ...row, dueDate })),
     setAmount: (id: number, amountText: string) => update(id, (row) => ({ ...row, amountText })),
-    setNotes: (id: number, notes: string) => update(id, (row) => ({ ...row, notes })),
     setMethod: (id: number, method: PosPaymentMethod) =>
       update(id, (row) => { const next = withMethod(toRule(row), method, today); return { ...row, method: next.method, dueDate: next.dueDate }; }),
     add: () => setRows((current) => {

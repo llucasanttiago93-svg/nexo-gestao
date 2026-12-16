@@ -1,5 +1,6 @@
 import type { OrderLineInput, OrderShippingDetails } from "@/features/orders/orders.types";
 import type { SaleInstallment } from "@/features/pos/pos.installments.rules";
+import type { FinishStatus } from "@/features/pos/pos.status.rules";
 
 /** on_account = fiado: o cliente paga depois (fica em aberto na conta a receber dele). */
 export type PosPaymentMethod = "cash" | "pix" | "debit_card" | "credit_card" | "other" | "on_account" | "customer_credit";
@@ -28,7 +29,7 @@ export interface PosSaleInput {
   sessionId: string;
   /** Com o preço e o desconto escolhidos na hora. */
   items: OrderLineInput[];
-  /** Parcelas: forma, valor, data e observação (sem o troco). */
+  /** Parcelas: forma, valor e data (sem o troco). */
   payments: SaleInstallment[];
   /** Vazio = "Consumidor final". */
   customerId: string | null;
@@ -42,6 +43,8 @@ export interface PosSaleInput {
   orderId: string | null;
   /** Onde foi a venda; null = loja física (ou o canal do pedido reaberto). */
   salesChannel: string | null;
+  /** Situação do pedido escolhida ao finalizar. */
+  status: FinishStatus;
 }
 
 export interface PosSaleResult {

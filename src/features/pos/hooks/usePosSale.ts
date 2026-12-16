@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useOrderCreateDataQuery } from "@/features/orders/hooks/orders.queries";
 import { usePosCart } from "@/features/pos/hooks/usePosCart";
 import { usePosCheckout } from "@/features/pos/hooks/usePosCheckout";
+import { usePosFinishDialog } from "@/features/pos/hooks/usePosFinishDialog";
 import { usePosItemEditor } from "@/features/pos/hooks/usePosItemEditor";
 import { usePosProductPicker } from "@/features/pos/hooks/usePosProductPicker";
 import { usePosReopen } from "@/features/pos/hooks/usePosReopen";
@@ -35,6 +36,11 @@ export function usePosSale(sessionId: string) {
   const canSell = cart.items.length > 0 && !busy;
   const customerName = customers.find((customer) => customer.id === checkout.customerId)?.name ?? null;
   const backToStart = (done: boolean) => { if (done) setTab("product"); };
+  const finishDialog = usePosFinishDialog({
+    shippingMode: checkout.shipping.mode,
+    shipping: checkout.shippingValue,
+    onConfirm: (status) => void checkout.finish(customerName, status).then(backToStart),
+  });
 
   return {
     dataQuery,
@@ -50,11 +56,12 @@ export function usePosSale(sessionId: string) {
     hasItems: cart.items.length > 0,
     canSell,
     customerName,
-    /** Botão "Finalizar venda" (aba Pagamento) e F9: fora do Pagamento, o F9 leva até ele. */
+    finishDialog,
+    /** Botão "Finalizar venda" (aba Pagamento) e F9: abre a escolha da situação; fora do Pagamento, o F9 leva até ele. */
     finish: () => {
       if (!canSell) return;
       if (tab !== "payment") setTab("payment");
-      else void checkout.finish(customerName).then(backToStart);
+      else finishDialog.show();
     },
     /** "Limpar" (depois de confirmar): tira tudo da tela. Pedido reaberto continua em aberto como estava. */
     clear: () => {

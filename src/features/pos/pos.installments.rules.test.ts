@@ -13,7 +13,7 @@ import {
 } from "@/features/pos/pos.installments.rules";
 
 const today = "2026-12-16";
-const row = (patch: Partial<InstallmentRow>): InstallmentRow => ({ id: 1, dueDate: today, amount: null, method: "pix", notes: "", ...patch });
+const row = (patch: Partial<InstallmentRow>): InstallmentRow => ({ id: 1, dueDate: today, amount: null, method: "pix", ...patch });
 
 describe("datas das parcelas", () => {
   it("converte dias em data e data em dias", () => {
@@ -46,7 +46,7 @@ describe("dinheiro e troco", () => {
 
 describe("nextInstallment", () => {
   it("nova parcela 30 dias depois da última, valor em branco", () => {
-    expect(nextInstallment([row({ method: "pix" })], today, 9)).toEqual({ id: 9, method: "pix", dueDate: "2027-01-15", amount: null, notes: "" });
+    expect(nextInstallment([row({ method: "pix" })], today, 9)).toEqual({ id: 9, method: "pix", dueDate: "2027-01-15", amount: null });
   });
 
   it("depois de dinheiro, a próxima vira fiado (dinheiro é só na hora)", () => {

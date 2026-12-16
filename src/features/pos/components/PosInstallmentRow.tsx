@@ -17,7 +17,7 @@ interface PosInstallmentRowProps {
 
 const SMALL_LABEL = "mb-1 block text-xs font-medium text-slate-500";
 
-/** Uma parcela: Dias, Data, Valor, Forma de pagamento e Observação (como no Bling). */
+/** Uma parcela: Forma de pagamento, Valor, Dias e Data. */
 export function PosInstallmentRow({ row, index, autoAmount, installments }: PosInstallmentRowProps) {
   const id = `pos-parcel-${row.id}`;
   const many = installments.rows.length > 1;
@@ -32,7 +32,18 @@ export function PosInstallmentRow({ row, index, autoAmount, installments }: PosI
           </button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2 @xl:grid-cols-[5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
+      <div className="grid grid-cols-2 gap-2 @xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_5rem_minmax(0,1.2fr)]">
+        <div className="col-span-2 @xl:col-span-1">
+          <label htmlFor={`${id}-method`} className={SMALL_LABEL}>Forma de pagamento</label>
+          <select id={`${id}-method`} value={row.method} onChange={(event) => installments.setMethod(row.id, event.target.value as PosPaymentMethod)} className={POS_FIELD}>
+            {POS_PAYMENT_METHODS.map((method) => <option key={method.value} value={method.value}>{method.label}</option>)}
+          </select>
+        </div>
+        <div className="col-span-2 @xl:col-span-1">
+          <label htmlFor={`${id}-amount`} className={SMALL_LABEL}>Valor (R$)</label>
+          <input id={`${id}-amount`} inputMode="decimal" value={row.amountText} placeholder={autoAmount.toFixed(2).replace(".", ",")}
+            onChange={(event) => installments.setAmount(row.id, event.target.value)} className={POS_FIELD} />
+        </div>
         <div>
           <label htmlFor={`${id}-days`} className={SMALL_LABEL}>Dias</label>
           <input id={`${id}-days`} type="number" min="0" inputMode="numeric" value={daysUntil(installments.today, row.dueDate)}
@@ -43,20 +54,7 @@ export function PosInstallmentRow({ row, index, autoAmount, installments }: PosI
           <input id={`${id}-date`} type="date" min={installments.today} value={row.dueDate}
             onChange={(event) => installments.setDate(row.id, event.target.value || installments.today)} className={POS_FIELD} />
         </div>
-        <div>
-          <label htmlFor={`${id}-amount`} className={SMALL_LABEL}>Valor (R$)</label>
-          <input id={`${id}-amount`} inputMode="decimal" value={row.amountText} placeholder={autoAmount.toFixed(2).replace(".", ",")}
-            onChange={(event) => installments.setAmount(row.id, event.target.value)} className={POS_FIELD} />
-        </div>
-        <div>
-          <label htmlFor={`${id}-method`} className={SMALL_LABEL}>Forma de pagamento</label>
-          <select id={`${id}-method`} value={row.method} onChange={(event) => installments.setMethod(row.id, event.target.value as PosPaymentMethod)} className={POS_FIELD}>
-            {POS_PAYMENT_METHODS.map((method) => <option key={method.value} value={method.value}>{method.label}</option>)}
-          </select>
-        </div>
       </div>
-      <input aria-label={`Observação da parcela ${index + 1}`} placeholder="Observação (opcional)" maxLength={200} value={row.notes}
-        onChange={(event) => installments.setNotes(row.id, event.target.value)} className={POS_FIELD} />
     </li>
   );
 }

@@ -3,7 +3,21 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
-## Continuar daqui (16/12/2026, fim do dia): PDV com preço no item, parcelas e frete
+## Continuar daqui (16/12/2026, noite): situação ao finalizar, parcelas e cliente
+
+**058 rodada e código publicado.** Falta o Lucas testar no site.
+- "Finalizar venda" abre a janela para escolher a situação: Concluído, Em processamento ou Enviado (com entrega já vem
+  "Em processamento"). "Em aberto" e "Cancelado" não entram: para isso existem "Deixar em aberto" e "Limpar".
+- Parcelas na ordem Forma de pagamento, Valor, Dias e Data; a observação ficou só a do pedido, no fim.
+- Aba Cliente: "Editar cadastro" e "Trocar cliente" no cartão do cliente escolhido.
+- Frete pelos Correios no PDV deu "Os Correios não aceitaram o acesso" (o login guardado foi recusado; no dia 15 a
+  etiqueta funcionou). Não é o código: refazer em Configurações › Envio e etiquetas › "Testar e salvar de novo";
+  se falhar, gerar um código de acesso novo no CWS dos Correios.
+- Teste novo no `npm run test:db` (grupo "PDV: situação escolhida ao finalizar (058)"), não rodado.
+
+Próxima migração depois da 058: **059**.
+
+## 16/12/2026, fim do dia: PDV com preço no item, parcelas e frete
 
 **057 rodada e código publicado.** Falta o Lucas testar no site (venda com desconto no item, parcelas com data
 futura e fiado, frete pelos Correios com caixa digitada, editar cadastro do cliente, reabrir pedido em aberto).
@@ -24,7 +38,6 @@ futura e fiado, frete pelos Correios com caixa digitada, editar cadastro do clie
 - Depois: formas de pagamento cadastráveis (Crédito Máquina 2x, Pix Inter...), etiqueta já preenchida com a caixa
   guardada no pedido, pedidos do site e marketplaces.
 
-Próxima migração depois da 057: **058**.
 
 ## 16/12/2026 (manhã): PDV passo a passo e pedido em aberto
 

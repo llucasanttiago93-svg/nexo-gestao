@@ -25,18 +25,13 @@ function InfoField({ label, value, wide = false }: { label: string; value: strin
 }
 
 /** Dados do cliente escolhido, como no Bling: documento, telefone, CEP e endereço. */
-function CustomerInfo({ customer, onEdit }: { customer: OrderCreateCustomer; onEdit: () => void }) {
+function CustomerInfo({ customer }: { customer: OrderCreateCustomer }) {
   return (
-    <div className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <InfoField label="CPF ou CNPJ" value={customer.document ? formatDocument(customer.document) : null} />
-        <InfoField label="Telefone" value={customer.phone} />
-        <InfoField label="CEP" value={customer.zipCode} />
-        <InfoField label="Endereço" value={customer.address} wide />
-      </div>
-      <button type="button" onClick={onEdit} className="inline-flex h-10 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-blue-700 hover:bg-blue-50">
-        Alterar cadastro
-      </button>
+    <div className="grid gap-3 sm:grid-cols-3">
+      <InfoField label="CPF ou CNPJ" value={customer.document ? formatDocument(customer.document) : null} />
+      <InfoField label="Telefone" value={customer.phone} />
+      <InfoField label="CEP" value={customer.zipCode} />
+      <InfoField label="Endereço" value={customer.address} wide />
     </div>
   );
 }
@@ -60,9 +55,10 @@ export function PosCustomerTab({ checkout, customers }: PosCustomerTabProps) {
           onChange={checkout.setCustomerId}
           notFound={<button type="button" onClick={quick.show} className="font-medium text-blue-700 hover:underline">Cadastrar agora</button>}
           emptyHint="Em branco, a venda sai como consumidor final."
+          onEdit={edit.show}
         />
       </div>
-      {customer && <CustomerInfo customer={customer} onEdit={edit.show} />}
+      {customer && <CustomerInfo customer={customer} />}
       <PosCustomerCredit customerId={checkout.customerId} />
       <PosQuickCustomerModal quick={quick} />
       <PosCustomerEditModal key={checkout.customerId} edit={edit} />

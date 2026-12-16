@@ -389,6 +389,38 @@ group = "PDV: preço e desconto no item, parcelas e frete (057)";
 }
 
 // ------------------------------------------------------------------
+group = "PDV: situação escolhida ao finalizar (058)";
+{
+  const A = await product("Batom", { price: 20, initial: 10 });
+  const finish = (session, extra) => call("finish_pos_sale", { p_session_id: session, p_items: [{ productId: A.id, quantity: 1 }], p_payments: [{ method: "pix", amount: 20, due_date: today }], p_customer_id: null, p_discount: 0, p_notes: null, p_due_date: null, p_shipping: 0, p_order_id: null, p_sales_channel: null, p_shipping_details: null, ...extra });
+
+  await step("Venda no balcão marcada como Enviado fica Enviado", async () => {
+    const s = await openSession();
+    const r = await finish(s, { p_status: "shipped" });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    const status = (await row("orders", "status", r.order_id)).status;
+    if (status !== "shipped") throw new Error("situação: " + status);
+    return "enviado";
+  });
+
+  await step("Sem escolher, continua como antes (sem entrega = Concluído)", async () => {
+    const s = await openSession();
+    const r = await finish(s, {});
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    const status = (await row("orders", "status", r.order_id)).status;
+    if (status !== "completed") throw new Error("situação: " + status);
+    return "concluído";
+  });
+
+  await step("Situação que não existe no caixa (ex.: cancelado) é recusada", async () => {
+    const s = await openSession();
+    const msg = await fails("situação", "finish_pos_sale", { p_session_id: s, p_items: [{ productId: A.id, quantity: 1 }], p_payments: [{ method: "pix", amount: 20, due_date: today }], p_status: "cancelled" });
+    await call("close_pos_session", { p_session_id: s, p_counted_cash: 0, p_notes: null });
+    return "recusado: " + msg.slice(0, 60);
+  });
+}
+
+// ------------------------------------------------------------------
 group = "Kits";
 {
   const A = await product("Óleo", { initial: 4 });

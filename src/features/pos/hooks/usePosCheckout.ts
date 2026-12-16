@@ -11,6 +11,7 @@ import type { DiscountMode } from "@/features/pos/hooks/useLinePricing";
 import type { OrderCreateItem } from "@/features/orders/orders.types";
 import type { PosSaleDetails } from "@/features/pos/hooks/usePosSaleDetails";
 import type { SaleInstallment } from "@/features/pos/pos.installments.rules";
+import type { FinishStatus } from "@/features/pos/pos.status.rules";
 import type { PosSaleResult } from "@/features/pos/pos.types";
 
 interface CheckoutCart {
@@ -62,13 +63,14 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null, det
     mutation.reset();
   }
 
-  async function finish(customerName: string | null) {
+  async function finish(customerName: string | null, status: FinishStatus) {
     if (!sessionId) return;
     const payments = installments.installments;
     const sale = await mutation.mutateAsync({
       sessionId,
       orderId: details.editing?.orderId ?? null,
       salesChannel: null,
+      status,
       items: cart.items.map(({ productId, quantity, unitPrice, discount: itemDiscount }) => ({ productId, quantity, unitPrice, discount: itemDiscount ?? 0 })),
       payments,
       customerId: details.customerId || null,
@@ -93,7 +95,7 @@ export function usePosCheckout(cart: CheckoutCart, sessionId: string | null, det
     shippingValue: shipping,
     total,
     /** true = venda finalizada; o erro aparece em `error`. */
-    finish: (customerName: string | null) => finish(customerName).then(() => true, () => false),
+    finish: (customerName: string | null, status: FinishStatus) => finish(customerName, status).then(() => true, () => false),
     isFinishing: mutation.isPending,
     error: mutation.error ? getErrorMessage(mutation.error, "Não foi possível finalizar a venda.") : null,
     clearError: () => mutation.reset(),

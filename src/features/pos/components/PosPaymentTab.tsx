@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 
+import { PosFinishDialog } from "@/features/pos/components/PosFinishDialog";
 import { PosInstallmentsSection } from "@/features/pos/components/PosInstallmentsSection";
 import { PosPaymentTotals } from "@/features/pos/components/PosPaymentTotals";
 import { PosShippingSection } from "@/features/pos/components/PosShippingSection";
@@ -39,6 +40,7 @@ export function PosPaymentTab({ sale, discountRef }: PosPaymentTabProps) {
         className="h-12 w-full rounded-xl bg-green-600 text-base font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
         {checkout.isFinishing ? "Finalizando..." : "Finalizar venda (F9)"}
       </button>
+      <PosFinishDialog dialog={sale.finishDialog} total={checkout.total} />
     </div>
   );
 }

@@ -32,8 +32,8 @@ export function PosInstallmentRow({ row, index, autoAmount, installments }: PosI
           </button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2 @xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_5rem_minmax(0,1.2fr)]">
-        <div className="col-span-2 @xl:col-span-1">
+      <div className="grid grid-cols-2 gap-2 @lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_minmax(0,1.3fr)]">
+        <div className="col-span-2 @lg:col-span-1">
           <label htmlFor={`${id}-method`} className={SMALL_LABEL}>Forma de pagamento</label>
           <select id={`${id}-method`} value={row.method ?? ""} onChange={(event) => { if (event.target.value) installments.setMethod(row.id, event.target.value as PosPaymentMethod); }}
             className={`${POS_FIELD} ${row.method ? "" : "text-slate-400"}`}>
@@ -41,7 +41,7 @@ export function PosInstallmentRow({ row, index, autoAmount, installments }: PosI
             {POS_PAYMENT_METHODS.map((method) => <option key={method.value} value={method.value}>{method.label}</option>)}
           </select>
         </div>
-        <div className="col-span-2 @xl:col-span-1">
+        <div className="col-span-2 @lg:col-span-1">
           <label htmlFor={`${id}-amount`} className={SMALL_LABEL}>Valor (R$)</label>
           <input id={`${id}-amount`} inputMode="decimal" value={row.amountText} placeholder={autoAmount.toFixed(2).replace(".", ",")}
             onChange={(event) => installments.setAmount(row.id, event.target.value)} className={POS_FIELD} />

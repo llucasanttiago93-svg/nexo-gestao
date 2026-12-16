@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 
 import { PosFinishDialog } from "@/features/pos/components/PosFinishDialog";
+import { PosMoneyDiscountField } from "@/features/pos/components/PosMoneyDiscountField";
 import { PosInstallmentsSection } from "@/features/pos/components/PosInstallmentsSection";
 import { PosPaymentTotals } from "@/features/pos/components/PosPaymentTotals";
 import { PosShippingSection } from "@/features/pos/components/PosShippingSection";
@@ -24,15 +25,17 @@ function OrderNotes({ notes, onChange }: { notes: string; onChange: (value: stri
   );
 }
 
-/** Aba Pagamento (como no Bling): frete, totais, parcelas e finalizar. */
+/** Aba Pagamento (como no Bling): frete e desconto numa linha, a conta, as parcelas e finalizar. */
 export function PosPaymentTab({ sale, discountRef }: PosPaymentTabProps) {
   const { checkout, cart } = sale;
   const customerZip = sale.customers.find((customer) => customer.id === checkout.customerId)?.zipCode ?? "";
 
   return (
-    <div className="space-y-5 @container">
-      <PosShippingSection shipping={checkout.shipping} items={cart.items} customerZip={customerZip} />
-      <PosPaymentTotals checkout={checkout} subtotal={cart.subtotal} discountRef={discountRef} />
+    <div className="space-y-4 @container">
+      <PosShippingSection shipping={checkout.shipping} items={cart.items} customerZip={customerZip}
+        sideField={<PosMoneyDiscountField id="pos-discount" label="Desconto (F4)" value={checkout.discountText} mode={checkout.discountMode}
+          onChange={checkout.setDiscountText} onToggleMode={checkout.toggleDiscountMode} inputRef={discountRef} />} />
+      <PosPaymentTotals checkout={checkout} subtotal={cart.subtotal} />
       <PosInstallmentsSection installments={checkout.installments} total={checkout.total} />
       <OrderNotes notes={checkout.notes} onChange={checkout.setNotes} />
       {checkout.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{checkout.error}</p>}

@@ -23,7 +23,7 @@ export function PosOpenSession({ error, isSaving, onOpen }: PosOpenSessionProps)
         </span>
         <div>
           <h2 className="text-base font-semibold text-slate-900">Abrir o caixa</h2>
-          <p className="text-sm text-slate-500">Conte o dinheiro da gaveta antes de começar.</p>
+          <p className="text-sm text-slate-500">Comece o dia abrindo o caixa. No fim do dia, feche para conferir.</p>
         </div>
       </div>
 
@@ -38,8 +38,8 @@ export function PosOpenSession({ error, isSaving, onOpen }: PosOpenSessionProps)
           id="opening-amount"
           label="Troco inicial na gaveta (R$)"
           inputMode="decimal"
-          placeholder="0,00"
-          helperText="Pode ser 0. No fechamento, o sistema confere se o dinheiro bate."
+          placeholder="Sem troco"
+          helperText="Sem dinheiro na gaveta? Deixe vazio. Se tiver, conte e digite: no fechamento o sistema confere se bate."
           value={amount}
           autoFocus
           onChange={(event) => setAmount(event.target.value)}

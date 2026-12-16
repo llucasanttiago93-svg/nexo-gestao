@@ -21,7 +21,7 @@ export function PosStepTabs({ value, onChange }: PosStepTabsProps) {
             aria-selected={active}
             title={`${tab.label} (${tab.key})`}
             onClick={() => onChange(tab.value)}
-            className={`flex h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition ${active ? "bg-green-600 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
+            className={`flex h-11 items-center justify-center xl:h-9 gap-1.5 rounded-lg px-2 text-sm font-semibold transition ${active ? "bg-green-600 text-white shadow-sm" : "text-slate-600 hover:bg-white"}`}
           >
             <span className={`hidden h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs sm:inline-flex ${active ? "bg-white/25" : "bg-slate-200"}`}>{index + 1}</span>
             <span className="truncate">{tab.label}</span>

@@ -20,19 +20,22 @@ export function PosProductTab({ cart, picker, searchRef }: PosProductTabProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <label className="flex items-center justify-between gap-3 text-sm text-slate-700">
-        <span>
-          Leitor de código de barras
-          <span className="block text-xs text-slate-400">{picker.scanner ? "Ligado: o produto lido entra direto na venda" : "Desligado: escolha, confira e insira"}</span>
-        </span>
-        <button type="button" role="switch" aria-checked={picker.scanner} onClick={picker.toggleScanner} title="Ligar ou desligar o leitor"
-          className={`relative h-6 w-11 shrink-0 rounded-full transition ${picker.scanner ? "bg-green-600" : "bg-slate-300"}`}>
-          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${picker.scanner ? "left-[22px]" : "left-0.5"}`} />
+    <div className="space-y-3 @container">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <PosProductSearch term={cart.term} results={cart.results} warning={cart.warning} onTermChange={cart.setTerm}
+            onSubmit={picker.submit} onPick={picker.pick} inputRef={searchRef} quantityHint={cart.quantityHint} />
+        </div>
+        {/* Leitor ligado: o produto lido entra direto na venda. Desligado: escolha, confira e insira. */}
+        <button type="button" role="switch" aria-checked={picker.scanner} onClick={picker.toggleScanner}
+          title={picker.scanner ? "Leitor ligado: o produto lido entra direto na venda" : "Leitor desligado: escolha, confira e insira"}
+          className="flex h-11 shrink-0 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-slate-600">
+          <span className={`relative h-5 w-9 rounded-full transition ${picker.scanner ? "bg-green-600" : "bg-slate-300"}`}>
+            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${picker.scanner ? "left-[18px]" : "left-0.5"}`} />
+          </span>
+          Leitor
         </button>
-      </label>
-      <PosProductSearch term={cart.term} results={cart.results} warning={cart.warning} onTermChange={cart.setTerm}
-        onSubmit={picker.submit} onPick={picker.pick} inputRef={searchRef} quantityHint={cart.quantityHint} />
+      </div>
       {!picker.scanner && <PosProductPreview picker={{ ...picker, insert }} />}
     </div>
   );

@@ -4,7 +4,9 @@ import { PosCloseSessionModal } from "@/features/pos/components/session/PosClose
 import { PosMovementModal } from "@/features/pos/components/session/PosMovementModal";
 import { PosOpenSession } from "@/features/pos/components/session/PosOpenSession";
 import { PosSessionBar } from "@/features/pos/components/session/PosSessionBar";
+import { PosStaleSessionDialog } from "@/features/pos/components/session/PosStaleSessionDialog";
 import { usePosSession } from "@/features/pos/hooks/usePosSession";
+import { usePosStaleSession } from "@/features/pos/hooks/usePosStaleSession";
 
 /** Frente de caixa: pede para abrir o caixa e, com ele aberto, mostra a venda e as ações do caixa. */
 interface PosSessionScreenProps {
@@ -15,6 +17,7 @@ interface PosSessionScreenProps {
 
 export function PosSessionScreen({ initialOrderId, onInitialOrderOpened }: PosSessionScreenProps) {
   const pos = usePosSession();
+  const stale = usePosStaleSession(pos.session);
 
   if (pos.isLoading) return <p className="text-sm text-slate-500">Carregando o caixa...</p>;
   if (pos.loadError) return <ErrorPanel title="Não foi possível abrir o caixa" error={pos.loadError} onRetry={pos.retry} />;
@@ -28,11 +31,13 @@ export function PosSessionScreen({ initialOrderId, onInitialOrderOpened }: PosSe
       <PosSessionBar
         session={pos.session}
         summary={summary}
+        staleDay={stale.stale ? stale.openedDay : null}
         onWithdrawal={() => pos.openDialog("withdrawal")}
         onSupply={() => pos.openDialog("supply")}
         onClose={() => pos.openDialog("close")}
       />
       <PosRegister key={pos.session.id} sessionId={pos.session.id} initialOrderId={initialOrderId} onInitialOrderOpened={onInitialOrderOpened} />
+      <PosStaleSessionDialog stale={stale} onCloseSession={() => pos.openDialog("close")} />
       <PosMovementModal type={movementType} error={pos.error} isSaving={pos.isSaving} onSave={pos.recordMovement} onClose={pos.closeDialog} />
       <PosCloseSessionModal
         open={pos.dialog === "close"}

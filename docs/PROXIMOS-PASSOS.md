@@ -3,7 +3,14 @@
 Este arquivo existe para continuar o trabalho em qualquer computador.
 Quem for continuar (pessoa ou Claude): leia este arquivo e o [CLAUDE.md](../CLAUDE.md) primeiro.
 
-## Continuar daqui (16/12/2026, fim da noite): menu no alto da tela
+## Continuar daqui (16/12/2026, fim da noite): caixa de outro dia
+
+- PDV com o caixa aberto desde outro dia (passou da meia-noite): janela "Fechar e abrir um novo" ou "Manter o caixa
+  aberto" (vale até o fim do dia; no seguinte pergunta de novo). A faixa do caixa fica amarela. Regra em
+  `pos.session.rules.ts`. Abrir caixa: campo de troco pode ficar vazio.
+- Ideia para depois: mostrar o mesmo aviso no Novo pedido e na Visão geral.
+
+## 16/12/2026, fim da noite: menu no alto da tela
 
 - Computador e notebook (a partir de 1024px): o menu lateral saiu. O menu fica no alto, como no Bling
   (`src/components/layout/TopMenu.tsx`): Visão geral, Vendas, Cadastros, Estoque e compras e Financeiro abrem

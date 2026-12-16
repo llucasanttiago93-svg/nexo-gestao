@@ -22,7 +22,7 @@ export function PosLinePricingFields({ idPrefix, productName, quantity, max, onQ
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 @xl:grid-cols-4">
         <div>
           <span className={POS_LABEL}>Quantidade</span>
           <QuantityStepper value={quantity} max={Math.max(max, 1)} onChange={onQuantityChange} labelSuffix={`de ${productName}`}

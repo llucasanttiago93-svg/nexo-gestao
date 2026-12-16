@@ -49,7 +49,7 @@ export function PosCustomerTab({ checkout, customers }: PosCustomerTabProps) {
   const customer = customers.find((item) => item.id === checkout.customerId);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div>
         <div className="flex items-center justify-between">
           <span className={POS_LABEL}>Nome do cliente</span>

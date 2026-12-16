@@ -10,7 +10,6 @@ import { PosOpenOrders } from "@/features/pos/components/PosOpenOrders";
 import { PosPaymentTab } from "@/features/pos/components/PosPaymentTab";
 import { PosProductTab } from "@/features/pos/components/PosProductTab";
 import { PosSaleDone } from "@/features/pos/components/PosSaleDone";
-import { PosShortcutsHint } from "@/features/pos/components/PosShortcutsHint";
 import { PosStepTabs } from "@/features/pos/components/PosStepTabs";
 import { PosSummary } from "@/features/pos/components/PosSummary";
 import { POS_CARD } from "@/features/pos/components/pos.styles";
@@ -78,19 +77,18 @@ export function PosRegister({ sessionId, initialOrderId, onInitialOrderOpened }:
 
       <div className="grid gap-5 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_220px] xl:grid-rows-[minmax(0,1fr)]">
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm xl:flex xl:min-h-0 xl:flex-col">
-          <div className="grid divide-y divide-slate-100 lg:grid-cols-2 lg:divide-x lg:divide-y-0 xl:min-h-0 xl:flex-1 xl:grid-rows-[minmax(0,1fr)]">
-            <section className="min-w-0 space-y-4 p-4 sm:p-5 xl:flex xl:min-h-0 xl:flex-col xl:gap-4 xl:space-y-0">
+          <div className="grid divide-y divide-slate-100 lg:grid-cols-2 lg:divide-x lg:divide-y-0 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)]">
+            <section className="min-w-0 space-y-4 p-4 sm:p-5 xl:flex xl:min-h-0 xl:flex-col xl:gap-3 xl:space-y-0 xl:p-4">
               <PosStepTabs value={sale.tab} onChange={sale.setTab} />
               <div className="xl:-mx-1 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:px-1 xl:pb-1">
                 <TabContent sale={sale} refs={refs} />
               </div>
-              <PosShortcutsHint />
             </section>
-            <section className="min-w-0 p-4 sm:p-5 xl:flex xl:min-h-0 xl:flex-col">
+            <section className="min-w-0 p-4 sm:p-5 xl:flex xl:min-h-0 xl:flex-col xl:p-4">
               <PosSummary sale={sale} />
             </section>
           </div>
-          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 xl:shrink-0 xl:py-3">
+          <div className="rounded-b-xl border-t border-slate-200 bg-white p-4 sm:p-5 xl:shrink-0 xl:px-4 xl:py-2.5">
             <PosActionBar sale={sale} />
           </div>
         </div>

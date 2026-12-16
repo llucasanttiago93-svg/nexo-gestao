@@ -2,11 +2,12 @@ import { Eraser, Save } from "lucide-react";
 import { useState } from "react";
 
 import { PosClearConfirm } from "@/features/pos/components/PosClearConfirm";
+import { PosShortcutsHint } from "@/features/pos/components/PosShortcutsHint";
 import { useSettings } from "@/features/settings/hooks/useSettings";
 
 import type { PosSale } from "@/features/pos/hooks/usePosSale";
 
-const BUTTON = "inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+const BUTTON = "inline-flex h-12 min-w-0 xl:h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Barra de baixo, como no Bling: limpar, deixar em aberto e o total da venda. Finalizar fica na aba Pagamento. */
 export function PosActionBar({ sale }: { sale: PosSale }) {
@@ -31,6 +32,7 @@ export function PosActionBar({ sale }: { sale: PosSale }) {
             <span className="truncate">{saveOpen.isSaving ? "Salvando..." : "Deixar em aberto"}</span>
           </button>
         </div>
+        <PosShortcutsHint />
         <div className="flex items-baseline justify-between gap-3 sm:ml-auto sm:justify-end">
           <span className="text-base text-slate-600">Total</span>
           <span className="text-3xl font-bold text-slate-900">{formatCurrency(checkout.total)}</span>

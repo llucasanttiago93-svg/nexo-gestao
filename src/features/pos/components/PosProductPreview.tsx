@@ -12,7 +12,7 @@ export function PosProductPreview({ picker }: { picker: PosProductPicker }) {
 
   if (!product) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-4 py-10 text-center">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center">
         <PackageSearch className="h-10 w-10 text-slate-300" aria-hidden="true" />
         <p className="mt-2 text-sm text-slate-500">Busque um produto para ver o preço e o estoque antes de lançar.</p>
       </div>
@@ -21,7 +21,7 @@ export function PosProductPreview({ picker }: { picker: PosProductPicker }) {
 
   const blocked = picker.available < 1;
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 p-4">
+    <div className="space-y-3 rounded-xl border border-slate-200 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-base font-semibold text-slate-900">{product.name}</p>

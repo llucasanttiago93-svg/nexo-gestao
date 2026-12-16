@@ -38,7 +38,7 @@ export function PosProductSearch({ term, results, warning, onTermChange, onSubmi
             onChange={(event) => onTermChange(event.target.value)}
             placeholder="Nome, código ou código de barras (F2)"
             aria-label="Buscar produto"
-            className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-3 text-base text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-3 text-base text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
         </label>
       </form>
@@ -47,7 +47,7 @@ export function PosProductSearch({ term, results, warning, onTermChange, onSubmi
       {warning && <p role="alert" className="mt-2 text-sm text-amber-700">{warning}</p>}
 
       {results.length > 0 && (
-        <ul className="absolute inset-x-0 top-14 z-20 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
+        <ul className="absolute inset-x-0 top-12 z-20 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
           {results.map((product) => (
             <li key={product.id}>
               <button
